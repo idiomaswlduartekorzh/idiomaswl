@@ -100,6 +100,37 @@ const topic: GrammarTopic = {
       ],
     },
     {
+      heading: 'Más verbos irregulares del tercer grupo',
+      paragraphs: [
+        "En el presente, verbos como pouvoir y boire cambian de raíz según la persona. Para formar el imparfait, parte de nous. En croire, conserva la y delante de la i de -ions y -iez, como en nous croyions y vous croyiez.",
+      ],
+      tables: [
+        {
+          caption: 'Modelos en -ir y -oir',
+          intro: 'Je peux → nous pouvons → je pouvais.',
+          kind: 'conjugation',
+          endings,
+          columnNotes: ['nous venons', 'nous tenons', 'nous pouvons', 'nous voulons', 'nous devons', 'nous savons'],
+          rows: conjugationRows([
+            ['venir', 'ven'], ['tenir', 'ten'], ['pouvoir', 'pouv'],
+            ['vouloir', 'voul'], ['devoir', 'dev'], ['savoir', 'sav'],
+          ]),
+        },
+        {
+          caption: 'Modelos en -re',
+          intro: 'Je bois → nous buvons → je buvais.',
+          kind: 'conjugation',
+          endings,
+          columnNotes: ['nous disons', 'nous écrivons', 'nous mettons', 'nous buvons', 'nous croyons'],
+          highlightedSubjects: { croire: ['nous', 'vous'] },
+          rows: conjugationRows([
+            ['dire', 'dis'], ['écrire', 'écriv'], ['mettre', 'mett'],
+            ['boire', 'buv'], ['croire', 'croy'],
+          ]),
+        },
+      ],
+    },
+    {
       heading: 'La raíz irregular de être',
       paragraphs: [
         "Être tiene una raíz propia en el imparfait, ét-. Añádele las mismas terminaciones. Como étais empieza por vocal, je se convierte en j’. Escribe j’étais, como en J’étais à la maison (estaba en casa).",
