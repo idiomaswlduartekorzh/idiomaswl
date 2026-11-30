@@ -112,6 +112,15 @@ export interface WriteLevel extends LevelBase {
 
 export type Level = ChoiceLevel | DualLevel | GuidedTextLevel | FreeTextLevel | WriteLevel
 
+type NamedGrammarTable = { caption: string; rows: string[][] }
+
+export type GrammarConjugationTable = NamedGrammarTable & {
+  kind: 'conjugation'
+  endings: readonly string[]
+  patterns?: readonly string[]
+  highlightedSubjects?: Record<string, readonly string[]>
+}
+
 export interface GrammarTopic {
   slug: string
   order: string
@@ -137,7 +146,7 @@ export interface GrammarTopic {
     heading: string
     paragraphs: string[]
     table?: string[][]
-    tables?: Array<{ caption: string; rows: string[][]; kind?: 'conjugation' }>
+    tables?: Array<(NamedGrammarTable & { kind?: never }) | GrammarConjugationTable>
     examples?: string[][]
     clockReading?: boolean
     clockConversations?: ClockConversation[]

@@ -1,6 +1,7 @@
 import type { GrammarTopic } from '../../types'
 
-const conjugationHeader = ['Verbo', 'je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles']
+const endings = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'] as const
+const singularAndThirdPlural = ['je / j’', 'tu', 'il / elle / on', 'ils / elles'] as const
 
 const topic: GrammarTopic = {
   slug: 'imparfait',
@@ -49,20 +50,24 @@ const topic: GrammarTopic = {
     {
       heading: 'Cómo se forma el imparfait',
       paragraphs: [
-        "Empieza con nous en presente, quita -ons y añade la terminación de la persona. Por ejemplo, nous parlons → parl- → tu parlais. Para encontrar otra forma del mismo verbo, cambia de columna. Con vous queda parl- + -iez → vous parliez.",
-        "Fíjate en nous finissons y nous vendons. Al quitar -ons obtienes finiss- y vend-. Esa es la razón por la que escribimos je finissais con -iss- y je vendais con -d-. Lee la primera fila para ver qué terminación comparten los tres verbos en cada persona.",
+        "Empieza con nous en presente, quita -ons y añade la terminación de la persona. Por ejemplo, nous parlons → parl- → tu parlais. En la tabla, busca parler arriba y baja hasta la fila del sujeto. Con vous queda parl- + -iez → vous parliez.",
+        "Fíjate en nous finissons y nous vendons. Al quitar -ons obtienes finiss- y vend-. Esa es la razón por la que escribimos je finissais con -iss- y je vendais con -d-. Compara una fila de izquierda a derecha para ver cómo los tres verbos comparten la terminación marcada en rojo.",
         "En parler, las formas parlais, parlait y parlaient suenan igual. Al escribir, guíate por el sujeto: La prof parlait lleva -ait porque el sujeto equivale a elle. Les élèves parlaient lleva -aient porque el sujeto equivale a ils. Con nous y vous oirás formas distintas: parlions y parliez.",
       ],
       tables: [
         {
-          caption: 'Terminaciones y modelos en -er, -ir y -re',
+          caption: 'Conjugación del imparfait',
           kind: 'conjugation',
+          endings,
+          patterns: ['-er', '-ir', '-re'],
           rows: [
-            conjugationHeader,
-            ['Terminación', '-ais', '-ais', '-ait', '-ions', '-iez', '-aient'],
-            ['parler', 'parlais', 'parlais', 'parlait', 'parlions', 'parliez', 'parlaient'],
-            ['finir', 'finissais', 'finissais', 'finissait', 'finissions', 'finissiez', 'finissaient'],
-            ['vendre', 'vendais', 'vendais', 'vendait', 'vendions', 'vendiez', 'vendaient'],
+            ['Sujeto', 'parler', 'finir', 'vendre'],
+            ['je / j’', 'parlais', 'finissais', 'vendais'],
+            ['tu', 'parlais', 'finissais', 'vendais'],
+            ['il / elle / on', 'parlait', 'finissait', 'vendait'],
+            ['nous', 'parlions', 'finissions', 'vendions'],
+            ['vous', 'parliez', 'finissiez', 'vendiez'],
+            ['ils / elles', 'parlaient', 'finissaient', 'vendaient'],
           ],
         },
       ],
@@ -76,9 +81,18 @@ const topic: GrammarTopic = {
         {
           caption: 'Être (ser o estar) · raíz irregular ét-',
           kind: 'conjugation',
+          endings,
+          highlightedSubjects: {
+            être: ['je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'],
+          },
           rows: [
-            conjugationHeader,
-            ['être', 'étais', 'étais', 'était', 'étions', 'étiez', 'étaient'],
+            ['Sujeto', 'être'],
+            ['je / j’', 'étais'],
+            ['tu', 'étais'],
+            ['il / elle / on', 'était'],
+            ['nous', 'étions'],
+            ['vous', 'étiez'],
+            ['ils / elles', 'étaient'],
           ],
         },
       ],
@@ -92,13 +106,15 @@ const topic: GrammarTopic = {
         {
           caption: 'Verbos frecuentes que siguen la regla de nous',
           kind: 'conjugation',
+          endings,
           rows: [
-            conjugationHeader,
-            ['avoir', 'avais', 'avais', 'avait', 'avions', 'aviez', 'avaient'],
-            ['aller', 'allais', 'allais', 'allait', 'allions', 'alliez', 'allaient'],
-            ['faire', 'faisais', 'faisais', 'faisait', 'faisions', 'faisiez', 'faisaient'],
-            ['prendre', 'prenais', 'prenais', 'prenait', 'prenions', 'preniez', 'prenaient'],
-            ['lire', 'lisais', 'lisais', 'lisait', 'lisions', 'lisiez', 'lisaient'],
+            ['Sujeto', 'avoir', 'aller', 'faire', 'prendre', 'lire'],
+            ['je / j’', 'avais', 'allais', 'faisais', 'prenais', 'lisais'],
+            ['tu', 'avais', 'allais', 'faisais', 'prenais', 'lisais'],
+            ['il / elle / on', 'avait', 'allait', 'faisait', 'prenait', 'lisait'],
+            ['nous', 'avions', 'allions', 'faisions', 'prenions', 'lisions'],
+            ['vous', 'aviez', 'alliez', 'faisiez', 'preniez', 'lisiez'],
+            ['ils / elles', 'avaient', 'allaient', 'faisaient', 'prenaient', 'lisaient'],
           ],
         },
       ],
@@ -108,16 +124,27 @@ const topic: GrammarTopic = {
       paragraphs: [
         "Con manger, conserva la e de mange- delante de a para mantener el sonido de la g: je mangeais. Delante de i, escribe nous mangions y vous mangiez. Con commencer, usa ç delante de a, como en je commençais, y c delante de i, como en nous commencions.",
         "En étudier, la raíz étudi- ya termina en i. Al añadir -ions o -iez aparecen dos íes seguidas: nous étudiions y vous étudiiez. Puedes comprobarlo comparando el presente nous étudions con el imparfait nous étudiions.",
+        "Las celdas amarillas muestran dónde debes prestar atención a la escritura. La terminación sigue marcada en rojo.",
       ],
       tables: [
         {
           caption: 'Modelos de ortografía en las seis personas',
           kind: 'conjugation',
+          endings,
+          patterns: ['-ger', '-cer', '-ier'],
+          highlightedSubjects: {
+            manger: singularAndThirdPlural,
+            commencer: singularAndThirdPlural,
+            étudier: ['nous', 'vous'],
+          },
           rows: [
-            conjugationHeader,
-            ['manger', 'mangeais', 'mangeais', 'mangeait', 'mangions', 'mangiez', 'mangeaient'],
-            ['commencer', 'commençais', 'commençais', 'commençait', 'commencions', 'commenciez', 'commençaient'],
-            ['étudier', 'étudiais', 'étudiais', 'étudiait', 'étudiions', 'étudiiez', 'étudiaient'],
+            ['Sujeto', 'manger', 'commencer', 'étudier'],
+            ['je / j’', 'mangeais', 'commençais', 'étudiais'],
+            ['tu', 'mangeais', 'commençais', 'étudiais'],
+            ['il / elle / on', 'mangeait', 'commençait', 'étudiait'],
+            ['nous', 'mangions', 'commencions', 'étudiions'],
+            ['vous', 'mangiez', 'commenciez', 'étudiiez'],
+            ['ils / elles', 'mangeaient', 'commençaient', 'étudiaient'],
           ],
         },
       ],
@@ -155,7 +182,7 @@ const topic: GrammarTopic = {
     {
       heading: 'Errores frecuentes',
       paragraphs: [
-        "Para revisar una frase, identifica el sujeto y comprueba su columna. On usa la misma forma que il y elle, incluso cuando significa «nosotros»: On allait à la plage. Si cambias on por nous, cambia también el verbo: Nous allions à la plage.",
+        "Para revisar una frase, identifica el sujeto y busca su fila. On usa la misma forma que il y elle, incluso cuando significa «nosotros»: On allait à la plage. Si cambias on por nous, cambia también el verbo: Nous allions à la plage.",
         "Practica con una frase corta. Empieza por Avant, je lisais le soir, pásala a nous y vuelve a escribirla con votre famille como sujeto. Después inventa un hecho que ocurrió en uno de esos momentos y combínalo con la escena. Por ejemplo, Nous lisions quand quelqu’un a frappé à la porte.",
       ],
       table: [

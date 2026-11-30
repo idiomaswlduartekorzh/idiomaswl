@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import Link from 'next/link'
-import type { GrammarTopic } from '@/data/grammar/types'
+import type { GrammarConjugationTable, GrammarTopic } from '@/data/grammar/types'
 import { getFrenchGrammarResource, type FrenchGrammarLevel } from '@/data/french-grammar-resources'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
 import GrammarTopicVisual from '@/components/grammar/GrammarTopicVisual'
@@ -79,9 +79,9 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
               <h2>{section.heading}</h2>
               {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {section.table && <ReferenceTable rows={section.table} />}
-              {section.tables?.map(({ caption, kind, rows }) => (
-                <ReferenceTable key={caption} caption={caption} conjugation={kind === 'conjugation'} rows={rows} />
-              ))}
+              {section.tables?.map((table) => table.kind === 'conjugation'
+                ? <ConjugationTable key={table.caption} table={table} />
+                : <ReferenceTable key={table.caption} caption={table.caption} rows={table.rows} />)}
               {section.examples && <div className={styles.exampleRows}>{section.examples.map((row, rowIndex) => <div key={`${rowIndex}-${row.join('|')}`}>{row.map((cell, cellIndex) => <span key={`${cellIndex}-${cell}`}>{cell}</span>)}</div>)}</div>}
             </section>
           ))}
@@ -92,7 +92,7 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
           <div className={styles.formula} aria-label={`Formule : ${topic.guide.formula}`}>{formulaParts.map((part, index) => <div key={`${part}-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}><span>{String(index + 1).padStart(2, '0')}</span><b>{part}</b></div>)}</div>
           <div className={styles.sceneGrid}>{topic.visual.scene.map(([pattern, meaning], index) => <div key={pattern} style={{ '--delay': `${index * 110}ms` } as React.CSSProperties}><strong lang="fr">{pattern}</strong><span>→</span><p>{meaning}</p></div>)}</div>
           {hasConjugations
-            ? conjugationTables.map(({ caption, rows }) => <ReferenceTable key={caption} caption={caption} conjugation rows={rows} />)
+            ? conjugationTables.map((table) => <ConjugationTable key={table.caption} table={table} />)
             : <ReferenceTable rows={topic.guide.table} />}
           <div className={styles.modeRow}>{topic.visual.learnerModes.map((mode) => <span key={mode}>{mode}</span>)}</div>
         </section> : null}
@@ -133,14 +133,14 @@ function SectionIntro({ kicker, title, copy, titleId }: { kicker: string; title:
   return <div className={styles.sectionIntro}><div><span>{kicker}</span><h2 id={titleId}>{title}</h2></div>{copy ? <p>{copy}</p> : null}</div>
 }
 
-function ReferenceTable({ rows, caption, conjugation = false }: { rows: string[][]; caption?: string; conjugation?: boolean }) {
+function ReferenceTable({ rows, caption }: { rows: string[][]; caption?: string }) {
   const captionId = useId()
   const [headers, ...body] = rows
   if (!headers) return null
 
   const table = (
     <div
-      className={conjugation ? frenchStyles.conjugationTable : styles.tableWrap}
+      className={styles.tableWrap}
       role="region"
       aria-labelledby={caption ? captionId : undefined}
       aria-label={caption ? undefined : 'Tableau de référence'}
@@ -149,15 +149,13 @@ function ReferenceTable({ rows, caption, conjugation = false }: { rows: string[]
       <table aria-labelledby={caption ? captionId : undefined}>
         <thead>
           <tr>{headers.map((cell, index) => (
-            <th key={`${index}-${cell}`} scope="col" lang={conjugation && index > 0 ? 'fr' : undefined}>{cell}</th>
+            <th key={`${index}-${cell}`} scope="col">{cell}</th>
           ))}</tr>
         </thead>
         <tbody>
           {body.map((row, rowIndex) => (
             <tr key={`${rowIndex}-${row.join('|')}`}>
-              {row.map((cell, index) => conjugation && index === 0
-                ? <th key={index} scope="row">{cell}</th>
-                : <td key={index} lang={conjugation ? 'fr' : undefined}>{cell}</td>)}
+              {row.map((cell, index) => <td key={index}>{cell}</td>)}
             </tr>
           ))}
         </tbody>
@@ -169,8 +167,55 @@ function ReferenceTable({ rows, caption, conjugation = false }: { rows: string[]
   return (
     <figure className={frenchStyles.tableFigure}>
       <figcaption id={captionId}>{caption}</figcaption>
-      {conjugation && <span className={frenchStyles.scrollHint}>Desliza la tabla para ver todas las personas <span aria-hidden="true">→</span></span>}
       {table}
+    </figure>
+  )
+}
+
+function ConjugationTable({ table }: { table: GrammarConjugationTable }) {
+  const captionId = useId()
+  const { caption, rows: [headers, ...body], endings, patterns, highlightedSubjects } = table
+  if (!headers) return null
+  const [subjectLabel, ...verbs] = headers
+
+  return (
+    <figure className={frenchStyles.conjugationFigure}>
+      <figcaption id={captionId}>{caption}</figcaption>
+      <div className={frenchStyles.conjugationTable} role="region" aria-labelledby={captionId} tabIndex={0}>
+        <table aria-labelledby={captionId}>
+          <thead>
+            {patterns && (
+              <tr className={frenchStyles.patterns}>
+                <td />
+                {patterns.map((pattern, index) => <td key={verbs[index]}>{pattern}</td>)}
+              </tr>
+            )}
+            <tr>
+              <th scope="col">{subjectLabel}</th>
+              {verbs.map((verb) => <th key={verb} scope="col" lang="fr">{verb}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {body.map(([subject, ...forms], rowIndex) => (
+              <tr key={subject}>
+                <th scope="row" lang="fr">{subject}</th>
+                {forms.map((form, columnIndex) => {
+                  const verb = verbs[columnIndex]
+                  const ending = endings[rowIndex]
+                  const special = highlightedSubjects?.[verb]?.includes(subject)
+                  const hasEnding = ending && form.endsWith(ending)
+                  return (
+                    <td key={verb} lang="fr" data-special={special || undefined}>
+                      {hasEnding ? <>{form.slice(0, -ending.length)}<strong className={frenchStyles.ending}>{ending}</strong></> : form}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {verbs.length > 2 && <span className={frenchStyles.scrollHint}>Desliza para ver todos los verbos <span aria-hidden="true">→</span></span>}
     </figure>
   )
 }
