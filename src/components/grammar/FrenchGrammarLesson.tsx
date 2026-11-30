@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getFrenchGrammarResource, type FrenchGrammarLevel } from '@/data/french-grammar-resources'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
 import GrammarTopicVisual from '@/components/grammar/GrammarTopicVisual'
 import { protectedMaterialHref } from '@/lib/material-download'
+import frenchStyles from './FrenchGrammarLesson.module.css'
 import styles from './KoreanGrammarLesson.module.css'
 
 type SectionId = 'comprendre' | 'carte' | 'demarche' | 'pratique' | 'ressources'
@@ -23,6 +24,11 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
   const [active, setActive] = useState<SectionId>('comprendre')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
   const activityCount = countPracticeActivities(topic)
+  const conjugationTables = topic.seo.flatMap((section) =>
+    (section.tables ?? []).filter((table) => table.kind === 'conjugation'),
+  )
+  const hasConjugations = conjugationTables.length > 0
+  const infographic = <GrammarTopicVisual topic={topic} idioma="frances" nivel={level} uiLanguage="fr" />
 
   function selectSection(id: SectionId) {
     setActive(id)
@@ -43,8 +49,9 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
           <h1 id="french-grammar-title">{topic.shortTitle}</h1>
           <p className={styles.lead}>{topic.lead}</p>
           <div className={styles.heroActions}>
-            <button type="button" onClick={() => selectSection('pratique')}>Commencer la pratique <span>→</span></button>
-            <button type="button" className={styles.secondary} onClick={() => selectSection('carte')}>Voir la carte visuelle</button>
+            {hasConjugations && <button type="button" onClick={() => selectSection('comprendre')}>Voir les conjugaisons <span>↓</span></button>}
+            <button type="button" className={hasConjugations ? styles.secondary : undefined} onClick={() => selectSection('pratique')}>Commencer la pratique <span>→</span></button>
+            {!hasConjugations && <button type="button" className={styles.secondary} onClick={() => selectSection('carte')}>Voir la carte visuelle</button>}
           </div>
           <div className={styles.metrics}><span><b>{topic.practice.levels.length}</b> étapes</span><span><b>{activityCount}</b> activités</span><span><b>{resource.studyMinutes}</b> min</span></div>
         </div>
@@ -57,7 +64,7 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
         </div>
       </header>
 
-      <GrammarTopicVisual topic={topic} idioma="frances" nivel={level} uiLanguage="fr" />
+      {!hasConjugations && infographic}
 
       <nav id="french-grammar-nav" className={styles.tabs} aria-label="Contenu de la leçon">
         {sections.map((section) => <button key={section.id} type="button" data-french-section={section.id} className={active === section.id ? styles.active : ''} onClick={() => selectSection(section.id)}><span>{section.number}</span>{section.label}</button>)}
@@ -66,15 +73,27 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
       <div className={styles.panel}>
         {active === 'comprendre' ? <article className={styles.article}>
           <SectionIntro kicker="Explication pédagogique" title={topic.title} copy={topic.description} />
-          <div className={styles.outcomeGrid}>{topic.outcomes.map((outcome, index) => <div key={outcome}><span>{index + 1}</span><p>{outcome}</p></div>)}</div>
-          {topic.seo.map((section) => <section key={section.heading} className={styles.explainBlock}><h2>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{section.table ? <ReferenceTable rows={section.table} /> : null}{section.examples ? <div className={styles.exampleRows}>{section.examples.map((row, rowIndex) => <div key={`${rowIndex}-${row.join('|')}`}>{row.map((cell, cellIndex) => <span key={`${cellIndex}-${cell}`}>{cell}</span>)}</div>)}</div> : null}</section>)}
+          {!hasConjugations && <div className={styles.outcomeGrid}>{topic.outcomes.map((outcome, index) => <div key={outcome}><span>{index + 1}</span><p>{outcome}</p></div>)}</div>}
+          {topic.seo.map((section) => (
+            <section key={section.heading} className={styles.explainBlock}>
+              <h2>{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {section.table && <ReferenceTable rows={section.table} />}
+              {section.tables?.map(({ caption, kind, rows }) => (
+                <ReferenceTable key={caption} caption={caption} conjugation={kind === 'conjugation'} rows={rows} />
+              ))}
+              {section.examples && <div className={styles.exampleRows}>{section.examples.map((row, rowIndex) => <div key={`${rowIndex}-${row.join('|')}`}>{row.map((cell, cellIndex) => <span key={`${cellIndex}-${cell}`}>{cell}</span>)}</div>)}</div>}
+            </section>
+          ))}
         </article> : null}
 
         {active === 'carte' ? <section className={styles.visualSection} aria-labelledby="french-visual-title">
           <SectionIntro kicker="Laboratoire visuel" title="La règle en un coup d’œil" copy={topic.visual.teacherLens} titleId="french-visual-title" />
           <div className={styles.formula} aria-label={`Formule : ${topic.guide.formula}`}>{formulaParts.map((part, index) => <div key={`${part}-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}><span>{String(index + 1).padStart(2, '0')}</span><b>{part}</b></div>)}</div>
           <div className={styles.sceneGrid}>{topic.visual.scene.map(([pattern, meaning], index) => <div key={pattern} style={{ '--delay': `${index * 110}ms` } as React.CSSProperties}><strong lang="fr">{pattern}</strong><span>→</span><p>{meaning}</p></div>)}</div>
-          <ReferenceTable rows={topic.guide.table} />
+          {hasConjugations
+            ? conjugationTables.map(({ caption, rows }) => <ReferenceTable key={caption} caption={caption} conjugation rows={rows} />)
+            : <ReferenceTable rows={topic.guide.table} />}
           <div className={styles.modeRow}>{topic.visual.learnerModes.map((mode) => <span key={mode}>{mode}</span>)}</div>
         </section> : null}
 
@@ -103,6 +122,8 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
         </section> : null}
       </div>
 
+      {hasConjugations && infographic}
+
       <aside className="english-conversion" aria-label="Étape suivante pour apprendre le français"><div><span>Envie d’un parcours adapté à votre niveau ?</span><h2>Transformez cette pratique en progrès mesurable</h2><p>Évaluez votre niveau et choisissez un accompagnement cohérent avec vos objectifs.</p></div><div><Link href="/nivel-radar" data-french-cta="level-test">Évaluer mon niveau</Link><Link href="/clases-de-frances" data-french-cta="classes">Découvrir les cours</Link></div></aside>
     </section>
   )
@@ -112,9 +133,46 @@ function SectionIntro({ kicker, title, copy, titleId }: { kicker: string; title:
   return <div className={styles.sectionIntro}><div><span>{kicker}</span><h2 id={titleId}>{title}</h2></div>{copy ? <p>{copy}</p> : null}</div>
 }
 
-function ReferenceTable({ rows }: { rows: string[][] }) {
-  if (rows.length === 0) return null
-  return <div className={styles.tableWrap} role="region" aria-label="Tableau de référence" tabIndex={0}><table><thead><tr>{rows[0].map((cell, index) => <th key={`${index}-${cell}`}>{cell}</th>)}</tr></thead><tbody>{rows.slice(1).map((row, rowIndex) => <tr key={`${rowIndex}-${row.join('|')}`}>{row.map((cell, cellIndex) => <td key={`${cellIndex}-${cell}`}>{cell}</td>)}</tr>)}</tbody></table></div>
+function ReferenceTable({ rows, caption, conjugation = false }: { rows: string[][]; caption?: string; conjugation?: boolean }) {
+  const captionId = useId()
+  const [headers, ...body] = rows
+  if (!headers) return null
+
+  const table = (
+    <div
+      className={conjugation ? frenchStyles.conjugationTable : styles.tableWrap}
+      role="region"
+      aria-labelledby={caption ? captionId : undefined}
+      aria-label={caption ? undefined : 'Tableau de référence'}
+      tabIndex={0}
+    >
+      <table aria-labelledby={caption ? captionId : undefined}>
+        <thead>
+          <tr>{headers.map((cell, index) => (
+            <th key={`${index}-${cell}`} scope="col" lang={conjugation && index > 0 ? 'fr' : undefined}>{cell}</th>
+          ))}</tr>
+        </thead>
+        <tbody>
+          {body.map((row, rowIndex) => (
+            <tr key={`${rowIndex}-${row.join('|')}`}>
+              {row.map((cell, index) => conjugation && index === 0
+                ? <th key={index} scope="row">{cell}</th>
+                : <td key={index} lang={conjugation ? 'fr' : undefined}>{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  if (!caption) return table
+  return (
+    <figure className={frenchStyles.tableFigure}>
+      <figcaption id={captionId}>{caption}</figcaption>
+      {conjugation && <span className={frenchStyles.scrollHint}>Desliza la tabla para ver todas las personas <span aria-hidden="true">→</span></span>}
+      {table}
+    </figure>
+  )
 }
 
 function ResourceCard({ code, title, copy, status, href }: { code: string; title: string; copy: string; status: string; href?: string }) {

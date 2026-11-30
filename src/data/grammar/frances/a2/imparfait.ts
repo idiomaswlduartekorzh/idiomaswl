@@ -1,78 +1,178 @@
 import type { GrammarTopic } from '../../types'
 
+const conjugationHeader = ['Verbo', 'je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles']
+
 const topic: GrammarTopic = {
   slug: 'imparfait',
   order: '03',
   color: '#1a2ecc',
   category: 'Verbos',
   level: 'A2',
-  title: "El Imparfait — descripción y hábitos en el pasado",
+  title: "El imparfait en francés",
   shortTitle: "Imparfait",
   metaTitle: "L'imparfait en français A2 — formation et emploi: il faisait beau, je mangeais toujours",
-  description: "El imparfait describe situaciones pasadas continuas, hábitos repetidos y el contexto de una historia. Se forma tomando la raíz de la forma nous del presente y añadiendo las terminaciones -ais, -ais, -ait, -ions, -iez, -aient.",
-  lead: "Quand j'étais enfant, je jouais au football tous les jours. Il faisait beau et nous allions souvent à la plage. El imparfait pinta el escenario del pasado — aprende a usarlo para describir y narrar.",
+  description: "Usa el imparfait para decir cómo eran las cosas, qué hacías habitualmente o qué estaba pasando en un momento del pasado.",
+  lead: "Quand j’étais enfant, je jouais au football tous les samedis. De niño, jugaba al fútbol todos los sábados.",
 
   outcomes: [
-    "Formar el imparfait de verbos regulares -ER, -IR y -RE a partir de la raíz de nous.",
-    "Conjugar être en imparfait (forme irrégulière: j'étais, tu étais...).",
-    "Usar el imparfait para descripciones, hábitos pasados y contexto narrativo.",
-    "Reconocer los marcadores temporales que señalan el imparfait: toujours, souvent, tous les jours, quand j'étais enfant.",
+    "Formar el imparfait a partir de nous en presente.",
+    "Conjugar être con la raíz ét-.",
+    "Elegir entre imparfait y passé composé en un relato.",
   ],
 
   guide: {
     goal: "Expresar descripciones, estados y hábitos pasados usando el imparfait.",
     model: "Il faisait beau. / Je mangeais toujours des céréales le matin. / Nous habitions à Lyon.",
-    formula: "Raíz de nous (présent) - ons + terminaciones: -ais/-ais/-ait/-ions/-iez/-aient",
+    formula: "Nous en presente − ons + -ais / -ais / -ait / -ions / -iez / -aient",
     decisions: [
-      "Tomar la forma nous del présent: nous parlons → raíz: parl-; nous finissons → raíz: finiss-.",
-      "Añadir las terminaciones: -ais (je/tu), -ait (il/elle/on), -ions (nous), -iez (vous), -aient (ils/elles).",
-      "Único irregular frecuente: être → raíz ét- (j'étais, tu étais, il était, nous étions, vous étiez, ils étaient).",
-      "Imparfait = descripción/estado (il faisait froid) o hábito (je lisais chaque soir).",
-      "Marcadores del imparfait: toujours, souvent, tous les jours/soirs, d'habitude, quand j'étais enfant, autrefois.",
+      "Busca nous en presente. Por ejemplo, nous finissons.",
+      "Quita -ons para obtener la raíz finiss-.",
+      "Elige la terminación del sujeto. Con vous, finiss- + -iez da vous finissiez.",
+      "Para être, parte de ét-. Con je, usa la forma j’étais.",
+      "Identifica qué describes: un hábito, un estado o una acción en curso.",
     ],
     table: [
-      ["Personne", "Terminación", "Ejemplo (parler)"],
-      ["je", "-ais", "je parlais"],
-      ["tu", "-ais", "tu parlais"],
-      ["il / elle / on", "-ait", "il parlait"],
-      ["nous", "-ions", "nous parlions"],
-      ["vous", "-iez", "vous parliez"],
-      ["ils / elles", "-aient", "ils parlaient"],
+      ["Uso", "Ejemplo", "Español"],
+      ["Hábito", "Je lisais tous les soirs.", "Leía todas las noches."],
+      ["Descripción", "Il faisait froid.", "Hacía frío."],
+      ["Estado", "J’étais fatigué.", "Estaba cansado."],
+      ["Acción en curso", "Nous dînions quand il a appelé.", "Estábamos cenando cuando llamó."],
     ],
     mistakes: [
-      "\"Je parlais\" ✓ — pero \"Je parleais\" ❌: la terminación va directamente sobre la raíz de nous, sin -e extra.",
-      "\"Il était\" ✓ — pero \"Il étais\" ❌: 3.ª persona singular del imparfait siempre termina en -ait.",
-      "\"Nous parlions\" ✓ — pero \"Nous parlions\" ✓ — ¡cuidado! Presente: nous parlons / Imparfait: nous parlions (con -i-).",
+      "Je parleais → je parlais. La raíz de nous parlons es parl-.",
+      "Il étais → il était. Con il, la terminación es -ait.",
+      "Nous mangeions → nous mangions. Delante de -ions, escribe mang-.",
     ],
   },
 
   seo: [
     {
-      heading: '¿Qué es el imparfait y para qué se usa en francés?',
+      heading: 'Cómo se forma el imparfait',
       paragraphs: [
-        "El imparfait es el tiempo del pasado que describe situaciones continuas, hábitos repetidos y el contexto de una narración. Mientras el passé composé expresa acciones puntuales y terminadas, el imparfait pinta el escenario: cómo era algo, qué se hacía regularmente, cuál era el estado de las cosas.",
-        "La formación es muy regular: se toma la forma nous del présent, se elimina -ons y se añaden las terminaciones -ais, -ais, -ait, -ions, -iez, -aient. Así, nous mangeons → mang- → je mangeais, tu mangeais, il mangeait. El único verbo realmente irregular es être, con raíz ét-.",
+        "Empieza con nous en presente, quita -ons y añade la terminación de la persona. Por ejemplo, nous parlons → parl- → tu parlais. Para encontrar otra forma del mismo verbo, cambia de columna. Con vous queda parl- + -iez → vous parliez.",
+        "Fíjate en nous finissons y nous vendons. Al quitar -ons obtienes finiss- y vend-. Esa es la razón por la que escribimos je finissais con -iss- y je vendais con -d-. Lee la primera fila para ver qué terminación comparten los tres verbos en cada persona.",
+        "En parler, las formas parlais, parlait y parlaient suenan igual. Al escribir, guíate por el sujeto: La prof parlait lleva -ait porque el sujeto equivale a elle. Les élèves parlaient lleva -aient porque el sujeto equivale a ils. Con nous y vous oirás formas distintas: parlions y parliez.",
+      ],
+      tables: [
+        {
+          caption: 'Terminaciones y modelos en -er, -ir y -re',
+          kind: 'conjugation',
+          rows: [
+            conjugationHeader,
+            ['Terminación', '-ais', '-ais', '-ait', '-ions', '-iez', '-aient'],
+            ['parler', 'parlais', 'parlais', 'parlait', 'parlions', 'parliez', 'parlaient'],
+            ['finir', 'finissais', 'finissais', 'finissait', 'finissions', 'finissiez', 'finissaient'],
+            ['vendre', 'vendais', 'vendais', 'vendait', 'vendions', 'vendiez', 'vendaient'],
+          ],
+        },
       ],
     },
     {
-      heading: '¿Cuándo se usa el imparfait y cuándo el passé composé?',
+      heading: 'La excepción de être',
       paragraphs: [
-        "El imparfait se usa para: 1) describir el contexto o escenario de una historia (il faisait nuit, il y avait beaucoup de monde); 2) expresar hábitos o acciones repetidas en el pasado (tous les étés, nous allions à la mer); 3) indicar un estado mental o físico continuo (j'étais fatigué, elle avait peur).",
-        "Los marcadores temporales te ayudan a identificar qué tiempo usar. El imparfait aparece con: toujours, souvent, d'habitude, tous les jours, chaque matin, quand j'étais enfant, autrefois. El passé composé aparece con: hier, une fois, soudain, tout à coup, ce matin.",
+        "Être tiene una raíz propia en el imparfait: ét-. Añádele las mismas terminaciones. Como étais empieza por vocal, je se convierte en j’. Escribe j’étais, como en J’étais à la maison (estaba en casa).",
+      ],
+      tables: [
+        {
+          caption: 'Être (ser o estar) · raíz irregular ét-',
+          kind: 'conjugation',
+          rows: [
+            conjugationHeader,
+            ['être', 'étais', 'étais', 'était', 'étions', 'étiez', 'étaient'],
+          ],
+        },
       ],
     },
     {
-      heading: '¿Cómo se forma el imparfait en francés?',
+      heading: 'Otros verbos frecuentes',
       paragraphs: [
-        'Se parte de la raíz de la 1ª persona del plural del presente (nous) y se le quitan la terminación -ons, añadiendo -ais/-ais/-ait/-ions/-iez/-aient. Por ejemplo: nous parlons → parl- → je parlais; nous finissons → finiss- → je finissais; nous prenons → pren- → je prenais. Casi no hay irregulares: el único con raíz propia es être (j\'étais, tu étais, il était, nous étions…). Esta regularidad hace del imparfait uno de los tiempos más fáciles de conjugar del francés; la dificultad no está en la forma sino en decidir cuándo usarlo frente al passé composé.',
+        "Avoir, aller, faire, prendre y lire siguen la regla de nous en este tiempo: nous avons → av-, nous allons → all-, nous faisons → fais-, nous prenons → pren- y nous lisons → lis-. Con avoir y aller también se escribe j’ ante vocal: j’avais, j’allais.",
+      ],
+      tables: [
+        {
+          caption: 'Verbos frecuentes que siguen la regla de nous',
+          kind: 'conjugation',
+          rows: [
+            conjugationHeader,
+            ['avoir', 'avais', 'avais', 'avait', 'avions', 'aviez', 'avaient'],
+            ['aller', 'allais', 'allais', 'allait', 'allions', 'alliez', 'allaient'],
+            ['faire', 'faisais', 'faisais', 'faisait', 'faisions', 'faisiez', 'faisaient'],
+            ['prendre', 'prenais', 'prenais', 'prenait', 'prenions', 'preniez', 'prenaient'],
+            ['lire', 'lisais', 'lisais', 'lisait', 'lisions', 'lisiez', 'lisaient'],
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Cambios de ortografía',
+      paragraphs: [
+        "Con manger, conserva la e de mange- delante de a para mantener el sonido de la g: je mangeais. Delante de i, escribe nous mangions y vous mangiez. Con commencer, usa ç delante de a, como en je commençais, y c delante de i, como en nous commencions.",
+        "En étudier, la raíz étudi- ya termina en i. Al añadir -ions o -iez aparecen dos íes seguidas: nous étudiions y vous étudiiez. Puedes comprobarlo comparando el presente nous étudions con el imparfait nous étudiions.",
+      ],
+      tables: [
+        {
+          caption: 'Modelos de ortografía en las seis personas',
+          kind: 'conjugation',
+          rows: [
+            conjugationHeader,
+            ['manger', 'mangeais', 'mangeais', 'mangeait', 'mangions', 'mangiez', 'mangeaient'],
+            ['commencer', 'commençais', 'commençais', 'commençait', 'commencions', 'commenciez', 'commençaient'],
+            ['étudier', 'étudiais', 'étudiais', 'étudiait', 'étudiions', 'étudiiez', 'étudiaient'],
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Cuándo se usa el imparfait',
+      paragraphs: [
+        "Utilízalo para describir un lugar, el clima o el estado de una persona en el pasado. También sirve para contar lo que hacías por costumbre o lo que estaba en curso en un momento dado. En español puede corresponder a formas como jugaba, tenía y estaba leyendo.",
+        "Para hablar del clima puedes usar il pleuvait (llovía). Para decir que hacía falta algo, usa il fallait. Aprende estas formas impersonales como expresiones con il.",
+        "Expresiones como souvent, tous les jours y chaque été ayudan a presentar hábitos. Para describir un momento también puedes usar à ce moment-là. Por ejemplo, À ce moment-là, je travaillais à Lyon sitúa el trabajo en el tiempo que estás contando.",
+      ],
+      table: [
+        ['Uso', 'Ejemplo en francés', 'En español'],
+        ['Hábito', 'Tous les étés, nous allions à la mer.', 'Todos los veranos íbamos al mar.'],
+        ['Descripción', 'Il faisait froid et les rues étaient vides.', 'Hacía frío y las calles estaban vacías.'],
+        ['Estado', 'Elle avait peur du noir.', 'Le daba miedo la oscuridad.'],
+        ['Acción en curso', 'À huit heures, nous dînions.', 'A las ocho estábamos cenando.'],
+      ],
+    },
+    {
+      heading: 'Imparfait o passé composé',
+      paragraphs: [
+        "En un relato, el imparfait puede mostrar lo que ya estaba pasando y el passé composé presentar lo que ocurrió. En Je lisais quand le téléphone a sonné, la lectura estaba en curso cuando sonó el teléfono. La misma frase te permite situar el evento dentro de su contexto.",
+        "Una palabra como hier puede aparecer con los dos tiempos. En Hier à huit heures, je dînais cuentas qué hacías en ese momento. En Hier, j’ai dîné chez Léa cuentas dónde cenaste como un hecho completo. Para elegir, fíjate en cómo quieres presentar la acción.",
+        "Un hecho completo también puede durar mucho tiempo. J’ai habité à Lyon pendant dix ans dice cuánto duró esa etapa de tu vida. J’habitais à Lyon quand j’ai rencontré Léa usa la misma acción para situar otro hecho.",
+      ],
+      table: [
+        ['Qué quieres contar', 'Imparfait', 'Passé composé'],
+        ['Una rutina o una ocasión', 'Le samedi, je jouais au tennis.', 'Samedi dernier, j’ai joué au tennis.'],
+        ['El ambiente y lo que pasó', 'Il pleuvait.', 'J’ai ouvert mon parapluie.'],
+        ['Cómo te sentías y qué hiciste', 'J’étais fatigué.', 'Je suis rentré tôt.'],
+        ['Qué estaba pasando y qué ocurrió', 'Nous dînions.', 'Le téléphone a sonné.'],
+      ],
+    },
+    {
+      heading: 'Errores frecuentes',
+      paragraphs: [
+        "Para revisar una frase, identifica el sujeto y comprueba su columna. On usa la misma forma que il y elle, incluso cuando significa «nosotros»: On allait à la plage. Si cambias on por nous, cambia también el verbo: Nous allions à la plage.",
+        "Practica con una frase corta. Empieza por Avant, je lisais le soir, pásala a nous y vuelve a escribirla con votre famille como sujeto. Después inventa un hecho que ocurrió en uno de esos momentos y combínalo con la escena. Por ejemplo, Nous lisions quand quelqu’un a frappé à la porte.",
+      ],
+      table: [
+        ['Error', 'Forma correcta', 'Qué revisar'],
+        ['je parleais', 'je parlais', 'Nous parlons da parl-.'],
+        ['il étais', 'il était', 'Il lleva -ait.'],
+        ['on allions', 'on allait', 'On se conjuga como il.'],
+        ['nous mangeions', 'nous mangions', 'Delante de -ions se escribe mang-.'],
+        ['vous étudiez', 'vous étudiiez', 'En imparfait aparecen dos íes.'],
       ],
     },
   ],
 
   visual: {
     mode: 'scene',
-    teacherLens: "Imparfait = raíz de nous + terminaciones. Único irregular: être → ét-. Contraste con PC: contexto vs. acción.",
-    graphicPrompt: "Línea de tiempo continua con fondo gris (imparfait = escenario) vs. punto rojo (passé composé = acción). Ejemplo: Il pleuvait / J'ai ouvert mon parapluie.",
+    teacherLens: "Parte de nous en presente y elige la terminación del sujeto. Para être, usa la raíz ét-.",
+    graphicPrompt: "Línea de tiempo con una acción en curso y un hecho que ocurre durante ella: Je lisais quand le téléphone a sonné.",
     scene: [
       ["Quand j'étais enfant, j'habitais à Lyon.", "Cuando era niño(a), vivía en Lyon."],
       ["Il faisait beau et nous jouions dans le jardin.", "Hacía buen tiempo y jugábamos en el jardín."],
@@ -201,9 +301,9 @@ const topic: GrammarTopic = {
         intro: "Escribe las formas correctas del imparfait sin ayuda de opciones.",
         type: 'freeText',
         scene: "Julien compara su vida de antes con la de ahora",
-        text: "Avant, je [[0]] à Lyon. Tous les jours, je [[1]] au bureau à pied. Mes collègues et moi, nous [[2]] souvent au café. Le week-end, il [[3]] généralement beau. Maintenant, tout ça [[4]] un beau souvenir.",
+        text: "Avant, j'[[0]] à Lyon. Tous les jours, j'[[1]] au bureau à pied. Mes collègues et moi, nous [[2]] souvent au café. Le week-end, il [[3]] généralement beau. Maintenant, tout ça [[4]] un beau souvenir.",
         blanks: [
-          { answer: "habitais", accepted: ["habitais"], explain: "Habiter en imparfait: je habitais." },
+          { answer: "habitais", accepted: ["habitais"], explain: "Habiter en imparfait: j'habitais." },
           { answer: "allais", accepted: ["allais"], explain: "Aller en imparfait: j'allais." },
           { answer: "allions", accepted: ["allions"], explain: "Aller en imparfait, nous: nous allions." },
           { answer: "faisait", accepted: ["faisait"], explain: "Faire en imparfait: il faisait (beau)." },

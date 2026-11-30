@@ -5,7 +5,12 @@ type FoundationLevel = 'a1' | 'a2' | 'b1'
 
 const uniqueRows = (rows: string[][]) => Array.from(new Map(rows.map((row) => [row.join('\u241f'), row])).values())
 
-export function closeFrenchFoundationTopic(source: GrammarTopic, level: FoundationLevel, order: number): GrammarTopic {
+export function closeFrenchFoundationTopic(
+  source: GrammarTopic,
+  level: FoundationLevel,
+  order: number,
+  { expandExplanation = true }: { expandExplanation?: boolean } = {},
+): GrammarTopic {
   const topic = structuredClone(source)
   topic.order = String(order).padStart(2, '0')
   const levelLabel = level.toUpperCase()
@@ -14,7 +19,7 @@ export function closeFrenchFoundationTopic(source: GrammarTopic, level: Foundati
   const decisionRows = topic.guide.decisions.map((decision, index) => [String(index + 1), decision, index === 0 ? topic.guide.model : topic.guide.formula])
   const mistakeRows = topic.guide.mistakes.map((mistake, index) => [String(index + 1), mistake, topic.visual.reviewFocus?.[index % (topic.visual.reviewFocus?.length || 1)] ?? 'forma, sentido y contexto'])
 
-  const expansions: GrammarTopic['seo'] = [
+  const expansions: GrammarTopic['seo'] = expandExplanation ? [
     {
       heading: `${topic.shortTitle}: qué significa y qué permite comunicar`,
       paragraphs: [
@@ -71,7 +76,7 @@ export function closeFrenchFoundationTopic(source: GrammarTopic, level: Foundati
       ],
       table: [['Etapa', 'Tarea', 'Evidencia'], ['1 · Reconocer', 'localizar la decisión', 'explica el significado'], ['2 · Completar', 'formar con una señal', 'morfología correcta'], ['3 · Reconstruir', 'ordenar sin copiar', 'arquitectura estable'], ['4 · Integrar', 'usar en diálogo o texto', 'cohesión'], ['5 · Corregir', 'diagnosticar un error', 'regla explicada'], ['6 · Recuperar', 'producir al día siguiente', 'uso sin apoyo']],
     },
-  ]
+  ] : []
 
   topic.seo = [...topic.seo, ...expansions]
   topic.guide.decisions = Array.from(new Set([

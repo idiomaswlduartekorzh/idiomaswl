@@ -67,8 +67,12 @@ for (const [level, topics] of Object.entries(levels)) {
     }
 
     const explanationWords = [topic.description, topic.lead, ...topic.seo.flatMap((section) => section.paragraphs ?? [])].join(' ').split(/\s+/u).filter(Boolean).length
-    const tableCount = 1 + topic.seo.filter((section) => section.table?.length).length
-    const tableRows = topic.guide.table.length + topic.seo.reduce((total, section) => total + (section.table?.length ?? 0), 0)
+    const tables = [topic.guide.table, ...topic.seo.flatMap((section) => [
+      section.table,
+      ...(section.tables ?? []).map(({ rows }) => rows),
+    ])].filter((rows) => rows?.length)
+    const tableCount = tables.length
+    const tableRows = tables.reduce((total, rows) => total + rows.length, 0)
     const interactions = interactionCount(topic)
     const minimumWords = level === 'b1' ? 750 : level === 'a2' ? 650 : 600
     const minimumTables = level === 'b1' ? 8 : level === 'a2' ? 7 : 6

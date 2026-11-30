@@ -43,6 +43,8 @@ const topics: GrammarTopic[] = [
   causeConsequence,
   gerondif,
   accordParticipePasse,
-].map((topic, index) => closeFrenchFoundationTopic(topic, 'a2', index + 1))
+].map((topic, index) => closeFrenchFoundationTopic(topic, 'a2', index + 1, {
+  expandExplanation: topic !== imparfait,
+}))
 
 export default topics

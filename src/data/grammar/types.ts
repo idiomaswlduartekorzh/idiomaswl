@@ -137,7 +137,7 @@ export interface GrammarTopic {
     heading: string
     paragraphs: string[]
     table?: string[][]
-    tables?: Array<{ caption: string; rows: string[][] }>
+    tables?: Array<{ caption: string; rows: string[][]; kind?: 'conjugation' }>
     examples?: string[][]
     clockReading?: boolean
     clockConversations?: ClockConversation[]

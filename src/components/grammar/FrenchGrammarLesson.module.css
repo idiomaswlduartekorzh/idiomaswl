@@ -1,0 +1,76 @@
+.tableFigure {
+  margin: 1.25rem 0 0;
+  min-width: 0;
+}
+
+.tableFigure figcaption {
+  margin-bottom: .5rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.scrollHint {
+  display: none;
+  margin: -.2rem 0 .55rem;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.conjugationTable {
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.conjugationTable:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 3px;
+}
+
+.conjugationTable table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.conjugationTable th,
+.conjugationTable td {
+  padding: .7rem .7rem;
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.conjugationTable thead th {
+  background: #18347a;
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.conjugationTable tr > :first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+.conjugationTable tbody th {
+  background: var(--bg-2);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.conjugationTable tbody tr + tr > * {
+  border-top: 1px solid var(--line-soft);
+}
+
+@media (max-width: 760px) {
+  .scrollHint {
+    display: block;
+  }
+}
