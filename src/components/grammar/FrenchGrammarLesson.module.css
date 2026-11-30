@@ -10,46 +10,92 @@
   font-weight: 750;
 }
 
-.scrollHint {
+.referenceTables {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.referenceTables > figure {
+  margin-top: 0;
+}
+
+@media (min-width: 1040px) {
+  .referenceTables:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .referenceTables:has(> :nth-child(3):last-child) > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.scrollHint,
+.wideScrollHint {
   display: none;
-  margin: .45rem 0 0;
+  padding: .6rem .9rem;
+  border-top: 1px solid var(--grid-line);
   color: var(--muted);
   font-size: .78rem;
 }
 
 .conjugationFigure {
-  --grid-line: color-mix(in srgb, var(--ink) 34%, var(--surface));
-  --grid-stripe: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  --grid-line: color-mix(in srgb, var(--ink) 12%, var(--surface));
+  --grid-stripe: color-mix(in srgb, var(--ink) 3%, var(--surface));
+  --grid-heading: color-mix(in srgb, #345bc7 7%, var(--surface));
+  --grid-subject: color-mix(in srgb, var(--ink) 5%, var(--surface));
   --grid-ending: #b32417;
+  --grid-special: #fff1c2;
+  --grid-special-ink: #402c09;
+  --grid-special-ending: #9c2015;
+  container-type: inline-size;
   min-width: 0;
   margin: 1.25rem 0 0;
+  overflow: hidden;
+  border: 1px solid var(--grid-line);
+  border-radius: 18px;
+  background: var(--surface);
   color: var(--ink);
+  box-shadow: 0 10px 26px rgb(20 33 92 / 5%);
 }
 
 :global([data-theme='dark']) .conjugationFigure {
   --grid-ending: #ff9b89;
+  --grid-special: #544321;
+  --grid-special-ink: #fff4d8;
+  --grid-special-ending: #ffb09b;
 }
 
 .conjugationFigure figcaption {
-  padding: .8rem .75rem;
-  border: 1px solid var(--grid-line);
-  border-bottom: 0;
-  background: var(--surface);
-  text-align: center;
-  font-size: clamp(1rem, 2.1vw, 1.55rem);
+  display: grid;
+  gap: .3rem;
+  padding: 1rem clamp(.9rem, 3vw, 1.4rem);
+  border-bottom: 1px solid var(--grid-line);
+  background: linear-gradient(115deg, var(--grid-heading), var(--surface));
+}
+
+.tableTitle {
+  font-size: clamp(1.14rem, 2.1vw, 1.5rem);
   font-weight: 750;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+
+.tableIntro {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.4;
 }
 
 .conjugationTable {
   overflow-x: auto;
-  border: 1px solid var(--grid-line);
+  scrollbar-width: thin;
   background: var(--surface);
 }
 
 .conjugationTable:focus-visible {
-  outline: 2px solid var(--muted);
-  outline-offset: 3px;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .conjugationTable table {
@@ -60,8 +106,8 @@
 
 .conjugationTable th,
 .conjugationTable td {
-  min-width: 6.75rem;
-  padding: .6rem .65rem;
+  min-width: 6rem;
+  padding: .62rem .55rem;
   border: 0;
   text-align: center;
   font-size: .95rem;
@@ -69,13 +115,11 @@
   white-space: nowrap;
 }
 
-.conjugationTable thead tr,
 .conjugationTable tbody tr {
   --grid-row: var(--surface);
 }
 
-.conjugationTable tbody tr:nth-child(odd),
-.conjugationTable thead tr.patterns {
+.conjugationTable tbody tr:nth-child(even) {
   --grid-row: var(--grid-stripe);
 }
 
@@ -83,12 +127,7 @@
   background: var(--grid-row);
 }
 
-.conjugationTable :is(th, td) + :is(th, td) {
-  border-left: 1px solid var(--grid-line);
-}
-
-.conjugationTable tbody tr > *,
-.conjugationTable thead tr + tr > * {
+.conjugationTable tbody tr > * {
   border-top: 1px solid var(--grid-line);
 }
 
@@ -96,17 +135,23 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  width: clamp(7rem, 18vw, 11rem);
+  min-width: 7rem;
+  width: clamp(7rem, 15cqi, 10rem);
+  background: var(--grid-subject);
   box-shadow: 1px 0 var(--grid-line);
 }
 
 .conjugationTable thead th {
+  background: var(--grid-heading);
   font-weight: 750;
 }
 
-.patterns td {
-  font-style: italic;
-  font-weight: 650;
+.columnNote {
+  display: block;
+  margin-top: .12rem;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 500;
 }
 
 .conjugationTable tbody th {
@@ -119,13 +164,19 @@
 }
 
 .conjugationTable td[data-special] {
-  --grid-ending: #9c2015;
-  background: #ffdc4f;
-  color: #261d06;
+  --grid-ending: var(--grid-special-ending);
+  background: var(--grid-special);
+  color: var(--grid-special-ink);
 }
 
-@media (max-width: 640px) {
+@container (max-width: 420px) {
   .scrollHint {
+    display: block;
+  }
+}
+
+@container (max-width: 800px) {
+  .wideScrollHint {
     display: block;
   }
 }

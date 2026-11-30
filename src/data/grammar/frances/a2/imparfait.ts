@@ -1,7 +1,16 @@
 import type { GrammarTopic } from '../../types'
 
 const endings = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'] as const
+const subjects = ['je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'] as const
 const singularAndThirdPlural = ['je / j’', 'tu', 'il / elle / on', 'ils / elles'] as const
+
+function conjugationRows(verbs: Array<[infinitive: string, stem: string]>): string[][] {
+  const header = ['Sujeto', ...verbs.map(([infinitive]) => infinitive)]
+  return [
+    header,
+    ...subjects.map((subject, index) => [subject, ...verbs.map(([, stem]) => `${stem}${endings[index]}`)]),
+  ]
+}
 
 const topic: GrammarTopic = {
   slug: 'imparfait',
@@ -50,72 +59,61 @@ const topic: GrammarTopic = {
     {
       heading: 'Cómo se forma el imparfait',
       paragraphs: [
-        "Empieza con nous en presente, quita -ons y añade la terminación de la persona. Por ejemplo, nous parlons → parl- → tu parlais. En la tabla, busca parler arriba y baja hasta la fila del sujeto. Con vous queda parl- + -iez → vous parliez.",
-        "Fíjate en nous finissons y nous vendons. Al quitar -ons obtienes finiss- y vend-. Esa es la razón por la que escribimos je finissais con -iss- y je vendais con -d-. Compara una fila de izquierda a derecha para ver cómo los tres verbos comparten la terminación marcada en rojo.",
+        "Empieza con nous en presente, quita -ons y añade la terminación de la persona. Por ejemplo, nous parlons → parl- → tu parlais. En cada cuadro, busca el infinitivo arriba y baja hasta la fila del sujeto. Con vous queda parl- + -iez → vous parliez.",
         "En parler, las formas parlais, parlait y parlaient suenan igual. Al escribir, guíate por el sujeto: La prof parlait lleva -ait porque el sujeto equivale a elle. Les élèves parlaient lleva -aient porque el sujeto equivale a ils. Con nous y vous oirás formas distintas: parlions y parliez.",
       ],
+    },
+    {
+      heading: 'Los tres grupos de verbos',
+      paragraphs: [
+        "Los tres grupos comparten las terminaciones del imparfait, marcadas en rojo. Debajo de cada infinitivo tienes la forma de nous en presente para encontrar la raíz. De nous finissons sale finiss-, y de nous vendons sale vend-. Por eso escribimos je finissais y je vendais.",
+        "Para ubicar un verbo en -ir, compara finir y sortir. Finir pertenece al segundo grupo y tiene nous finissons. Sortir pertenece al tercero y tiene nous sortons. Aller también es del tercer grupo. En el imparfait da j’allais porque su raíz sale de nous allons.",
+      ],
       tables: [
         {
-          caption: 'Conjugación del imparfait',
+          caption: 'Primer grupo',
+          intro: 'Modelo regular en -er, como parler.',
           kind: 'conjugation',
           endings,
-          patterns: ['-er', '-ir', '-re'],
-          rows: [
-            ['Sujeto', 'parler', 'finir', 'vendre'],
-            ['je / j’', 'parlais', 'finissais', 'vendais'],
-            ['tu', 'parlais', 'finissais', 'vendais'],
-            ['il / elle / on', 'parlait', 'finissait', 'vendait'],
-            ['nous', 'parlions', 'finissions', 'vendions'],
-            ['vous', 'parliez', 'finissiez', 'vendiez'],
-            ['ils / elles', 'parlaient', 'finissaient', 'vendaient'],
-          ],
+          columnNotes: ['nous parlons', 'nous aimons', 'nous travaillons'],
+          rows: conjugationRows([['parler', 'parl'], ['aimer', 'aim'], ['travailler', 'travaill']]),
+        },
+        {
+          caption: 'Segundo grupo',
+          intro: 'Modelo regular en -ir, con nous en -issons.',
+          kind: 'conjugation',
+          endings,
+          columnNotes: ['nous finissons', 'nous choisissons', 'nous réussissons'],
+          rows: conjugationRows([['finir', 'finiss'], ['choisir', 'choisiss'], ['réussir', 'réussiss']]),
+        },
+        {
+          caption: 'Tercer grupo',
+          intro: 'Incluye verbos irregulares en presente, como aller y faire. Aquí siguen la regla de nous.',
+          kind: 'conjugation',
+          endings,
+          columnNotes: ['nous allons', 'nous sortons', 'nous voyons', 'nous vendons', 'nous prenons', 'nous faisons', 'nous lisons'],
+          rows: conjugationRows([
+            ['aller', 'all'], ['sortir', 'sort'], ['voir', 'voy'], ['vendre', 'vend'],
+            ['prendre', 'pren'], ['faire', 'fais'], ['lire', 'lis'],
+          ]),
         },
       ],
     },
     {
-      heading: 'La excepción de être',
+      heading: 'La raíz irregular de être',
       paragraphs: [
-        "Être tiene una raíz propia en el imparfait: ét-. Añádele las mismas terminaciones. Como étais empieza por vocal, je se convierte en j’. Escribe j’étais, como en J’étais à la maison (estaba en casa).",
+        "Être tiene una raíz propia en el imparfait, ét-. Añádele las mismas terminaciones. Como étais empieza por vocal, je se convierte en j’. Escribe j’étais, como en J’étais à la maison (estaba en casa).",
+        "Avoir sigue la regla general. Quita -ons de nous avons y obtienes av-. Puedes comparar j’étais fatigué (estaba cansado) con j’avais faim (tenía hambre). Las dos formas llevan -ais y la vocal inicial pide j’.",
       ],
       tables: [
         {
-          caption: 'Être (ser o estar) · raíz irregular ét-',
+          caption: 'Être y avoir',
+          intro: 'Las formas de être con raíz ét- aparecen resaltadas.',
           kind: 'conjugation',
           endings,
-          highlightedSubjects: {
-            être: ['je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'],
-          },
-          rows: [
-            ['Sujeto', 'être'],
-            ['je / j’', 'étais'],
-            ['tu', 'étais'],
-            ['il / elle / on', 'était'],
-            ['nous', 'étions'],
-            ['vous', 'étiez'],
-            ['ils / elles', 'étaient'],
-          ],
-        },
-      ],
-    },
-    {
-      heading: 'Otros verbos frecuentes',
-      paragraphs: [
-        "Avoir, aller, faire, prendre y lire siguen la regla de nous en este tiempo: nous avons → av-, nous allons → all-, nous faisons → fais-, nous prenons → pren- y nous lisons → lis-. Con avoir y aller también se escribe j’ ante vocal: j’avais, j’allais.",
-      ],
-      tables: [
-        {
-          caption: 'Verbos frecuentes que siguen la regla de nous',
-          kind: 'conjugation',
-          endings,
-          rows: [
-            ['Sujeto', 'avoir', 'aller', 'faire', 'prendre', 'lire'],
-            ['je / j’', 'avais', 'allais', 'faisais', 'prenais', 'lisais'],
-            ['tu', 'avais', 'allais', 'faisais', 'prenais', 'lisais'],
-            ['il / elle / on', 'avait', 'allait', 'faisait', 'prenait', 'lisait'],
-            ['nous', 'avions', 'allions', 'faisions', 'prenions', 'lisions'],
-            ['vous', 'aviez', 'alliez', 'faisiez', 'preniez', 'lisiez'],
-            ['ils / elles', 'avaient', 'allaient', 'faisaient', 'prenaient', 'lisaient'],
-          ],
+          columnNotes: ['raíz ét-', 'nous avons'],
+          highlightedSubjects: { être: subjects },
+          rows: conjugationRows([['être', 'ét'], ['avoir', 'av']]),
         },
       ],
     },
@@ -124,14 +122,15 @@ const topic: GrammarTopic = {
       paragraphs: [
         "Con manger, conserva la e de mange- delante de a para mantener el sonido de la g: je mangeais. Delante de i, escribe nous mangions y vous mangiez. Con commencer, usa ç delante de a, como en je commençais, y c delante de i, como en nous commencions.",
         "En étudier, la raíz étudi- ya termina en i. Al añadir -ions o -iez aparecen dos íes seguidas: nous étudiions y vous étudiiez. Puedes comprobarlo comparando el presente nous étudions con el imparfait nous étudiions.",
-        "Las celdas amarillas muestran dónde debes prestar atención a la escritura. La terminación sigue marcada en rojo.",
+        "Fíjate también en voir, del tercer grupo. La raíz voy- termina en y. Al añadir -ions y -iez mantenemos la y seguida de i en nous voyions y vous voyiez.",
       ],
       tables: [
         {
-          caption: 'Modelos de ortografía en las seis personas',
+          caption: 'Ortografía del primer grupo',
+          intro: 'Fíjate en la e de manger, la ç de commencer y la doble i de étudier.',
           kind: 'conjugation',
           endings,
-          patterns: ['-ger', '-cer', '-ier'],
+          columnNotes: ['nous mangeons', 'nous commençons', 'nous étudions'],
           highlightedSubjects: {
             manger: singularAndThirdPlural,
             commencer: singularAndThirdPlural,

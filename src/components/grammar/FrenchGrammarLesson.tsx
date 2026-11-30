@@ -79,9 +79,13 @@ export default function FrenchGrammarLesson({ topic, level }: { topic: GrammarTo
               <h2>{section.heading}</h2>
               {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {section.table && <ReferenceTable rows={section.table} />}
-              {section.tables?.map((table) => table.kind === 'conjugation'
-                ? <ConjugationTable key={table.caption} table={table} />
-                : <ReferenceTable key={table.caption} caption={table.caption} rows={table.rows} />)}
+              {section.tables && (
+                <div className={frenchStyles.referenceTables}>
+                  {section.tables.map((table) => table.kind === 'conjugation'
+                    ? <ConjugationTable key={table.caption} table={table} />
+                    : <ReferenceTable key={table.caption} caption={table.caption} rows={table.rows} />)}
+                </div>
+              )}
               {section.examples && <div className={styles.exampleRows}>{section.examples.map((row, rowIndex) => <div key={`${rowIndex}-${row.join('|')}`}>{row.map((cell, cellIndex) => <span key={`${cellIndex}-${cell}`}>{cell}</span>)}</div>)}</div>}
             </section>
           ))}
@@ -174,25 +178,30 @@ function ReferenceTable({ rows, caption }: { rows: string[][]; caption?: string 
 
 function ConjugationTable({ table }: { table: GrammarConjugationTable }) {
   const captionId = useId()
-  const { caption, rows: [headers, ...body], endings, patterns, highlightedSubjects } = table
+  const descriptionId = useId()
+  const { caption, intro, rows: [headers, ...body], endings, columnNotes, highlightedSubjects } = table
   if (!headers) return null
   const [subjectLabel, ...verbs] = headers
 
   return (
     <figure className={frenchStyles.conjugationFigure}>
-      <figcaption id={captionId}>{caption}</figcaption>
+      <figcaption>
+        <span id={captionId} className={frenchStyles.tableTitle}>{caption}</span>
+        {intro && <span id={descriptionId} className={frenchStyles.tableIntro}>{intro}</span>}
+      </figcaption>
       <div className={frenchStyles.conjugationTable} role="region" aria-labelledby={captionId} tabIndex={0}>
-        <table aria-labelledby={captionId}>
+        <table aria-labelledby={captionId} aria-describedby={intro ? descriptionId : undefined}>
           <thead>
-            {patterns && (
-              <tr className={frenchStyles.patterns}>
-                <td />
-                {patterns.map((pattern, index) => <td key={verbs[index]}>{pattern}</td>)}
-              </tr>
-            )}
             <tr>
               <th scope="col">{subjectLabel}</th>
-              {verbs.map((verb) => <th key={verb} scope="col" lang="fr">{verb}</th>)}
+              {verbs.map((verb, columnIndex) => (
+                <th key={verb} scope="col">
+                  <span lang="fr">{verb}</span>
+                  {columnNotes?.[columnIndex] && (
+                    <span className={frenchStyles.columnNote}>{columnNotes[columnIndex]}</span>
+                  )}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -215,7 +224,11 @@ function ConjugationTable({ table }: { table: GrammarConjugationTable }) {
           </tbody>
         </table>
       </div>
-      {verbs.length > 2 && <span className={frenchStyles.scrollHint}>Desliza para ver todos los verbos <span aria-hidden="true">→</span></span>}
+      {verbs.length > 2 && (
+        <span className={verbs.length > 4 ? frenchStyles.wideScrollHint : frenchStyles.scrollHint}>
+          Desliza para ver todos los verbos <span aria-hidden="true">→</span>
+        </span>
+      )}
     </figure>
   )
 }
