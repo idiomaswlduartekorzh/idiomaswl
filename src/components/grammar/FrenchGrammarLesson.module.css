@@ -18,8 +18,8 @@
 }
 
 .conjugationFigure {
-  --grid-line: color-mix(in srgb, var(--ink) 34%, var(--panel));
-  --grid-stripe: color-mix(in srgb, var(--ink) 5%, var(--panel));
+  --grid-line: color-mix(in srgb, var(--ink) 34%, var(--surface));
+  --grid-stripe: color-mix(in srgb, var(--ink) 5%, var(--surface));
   --grid-ending: #b32417;
   min-width: 0;
   margin: 1.25rem 0 0;
@@ -34,7 +34,7 @@
   padding: .8rem .75rem;
   border: 1px solid var(--grid-line);
   border-bottom: 0;
-  background: var(--panel);
+  background: var(--surface);
   text-align: center;
   font-size: clamp(1rem, 2.1vw, 1.55rem);
   font-weight: 750;
@@ -44,7 +44,7 @@
 .conjugationTable {
   overflow-x: auto;
   border: 1px solid var(--grid-line);
-  background: var(--panel);
+  background: var(--surface);
 }
 
 .conjugationTable:focus-visible {
@@ -71,7 +71,7 @@
 
 .conjugationTable thead tr,
 .conjugationTable tbody tr {
-  --grid-row: var(--panel);
+  --grid-row: var(--surface);
 }
 
 .conjugationTable tbody tr:nth-child(odd),
