@@ -28,6 +28,10 @@ export function isGrammarVisualLevel(value: string): value is GrammarVisualLevel
   return value === 'a1' || value === 'a2' || value === 'b1' || value === 'b2' || value === 'c1' || value === 'c2'
 }
 
+export function frenchVerbPlatePath(level: string, slug: string, index: number) {
+  return '/recursos-visuales/frances-verbos/' + level + '/' + encodeURIComponent(slug) + '/' + (index + 1)
+}
+
 export function grammarVisualPath(idioma: string, nivel: string, slug: string): string {
   return `${GRAMMAR_VISUAL_BASE}/${encodeURIComponent(idioma)}/${encodeURIComponent(nivel)}/${encodeURIComponent(slug)}`
 }

@@ -180,3 +180,214 @@
     display: block;
   }
 }
+
+.verbStudy {
+  display: grid;
+  gap: 1.3rem;
+  min-width: 0;
+  margin: 1rem 0 2rem;
+}
+
+.verbStudy > h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.45rem, 3vw, 2.2rem);
+  letter-spacing: -.035em;
+  line-height: 1.18;
+}
+
+.verbCases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: .8rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.verbCases li {
+  --case-color: #344d9a;
+  display: grid;
+  align-content: start;
+  gap: .7rem;
+  min-width: 0;
+  padding: 1.05rem 1.13rem 1.2rem;
+  border: 1px solid var(--line-soft);
+  border-top: 4px solid var(--case-color);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.verbCases li:nth-child(2) { --case-color: #a64a42; }
+.verbCases li:nth-child(3) { --case-color: #267263; }
+
+:global([data-theme='dark']) .verbCases li { --case-color: #9cafff; }
+:global([data-theme='dark']) .verbCases li:nth-child(2) { --case-color: #ffb0a2; }
+:global([data-theme='dark']) .verbCases li:nth-child(3) { --case-color: #9cd9c4; }
+
+.caseLabel {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--case-color);
+  font-size: .8rem;
+  font-weight: 730;
+}
+
+.caseLabel b {
+  display: inline-grid;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--case-color) 12%, var(--surface));
+}
+
+.verbCases strong {
+  color: var(--ink);
+  font-size: clamp(1.06rem, 2.45vw, 1.5rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.caseDetail,
+.verbNote {
+  color: var(--muted);
+  font-size: .89rem;
+  line-height: 1.55;
+}
+
+.verbNote {
+  margin: 0;
+  padding: .8rem 1.05rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 9px 9px 0;
+  background: var(--surface);
+}
+
+.verbTables {
+  display: grid;
+  gap: .95rem;
+  min-width: 0;
+}
+
+.verbTables > figure {
+  margin: 0;
+}
+
+.studyFigure {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.studyFigure figcaption {
+  padding: .92rem 1.1rem;
+  color: var(--ink);
+  font-weight: 750;
+  background: color-mix(in srgb, #345bc7 7%, var(--surface));
+}
+
+.studyReference {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.studyReference table {
+  width: 100%;
+  min-width: 28rem;
+  border-spacing: 0;
+}
+
+.studyReference th,
+.studyReference td {
+  padding: .75rem .9rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  text-align: left;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.studyReference tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+
+.verbPosterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.verbPoster {
+  display: grid;
+  align-self: center;
+  gap: .55rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.verbPoster a {
+  display: block;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgb(20 33 92 / 9%);
+}
+
+.verbPoster img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.verbPoster figcaption {
+  padding-inline: .25rem;
+  color: var(--muted);
+  font-size: .79rem;
+  line-height: 1.5;
+}
+
+.verbLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.verbLinks a {
+  padding: .45rem .75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: .83rem;
+  font-weight: 660;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.verbPoster a:focus-visible,
+.verbLinks a:focus-visible,
+.explanationDetails summary:focus-visible,
+.studyReference:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.explanationDetails {
+  padding: .3rem clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--line-soft);
+  border-radius: 17px;
+  background: var(--surface);
+}
+
+.explanationDetails summary {
+  padding: .95rem .1rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 750;
+}
