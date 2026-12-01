@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import FoundersBand from '@/components/hub/FoundersBand';
 import PracticeBand from '@/components/hub/PracticeBand';
-import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
+import { AREA_PRESENCIAL, HAS_MAP, SEDE, localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
+import { GOOGLE_REVIEWS_URL } from '../home/home-voices';
 import s from './page.module.css';
 
 // ── WhatsApp ─────────────────────────────────────────────────────────────────
@@ -18,6 +19,8 @@ const WA_TRABAJO = wa('Hola, busco clases de inglés en Bucaramanga para el trab
 const WA_ESTUDIO = wa('Hola, busco clases de inglés en Bucaramanga para estudiar. ¿Cómo es la ruta y cuánto cuesta el diagnóstico?');
 const WA_VIAJE = wa('Hola, quiero aprender inglés en Bucaramanga para viajar. ¿Qué modalidad y horarios tienen?');
 const WA_PAQUETE  = wa('Hola, me interesa un paquete de horas de inglés con WeLearn. ¿Qué opciones tienen?');
+
+const ENGLISH_PLANS = '/precios?idioma=ingles';
 
 // ── Metadata ─────────────────────────────────────────────────────────────────
 export const metadata: Metadata = {
@@ -70,30 +73,31 @@ const buildJsonLd = () => ({
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 const PAQUETES = [
-  {
-    label: '4 horas',
-    desc: 'Ideal para reforzar un tema específico o hacer una prueba antes de comprometerte.',
-    badge: null,
-    highlight: false,
-  },
-  {
-    label: '10 horas',
-    desc: 'El más popular. Cubre una unidad completa de preparación con mejor precio por hora.',
-    badge: 'Más popular',
-    highlight: true,
-  },
-  {
-    label: '20 horas',
-    desc: 'Mejor precio por hora. Para preparación seria de IELTS, TOEFL o nivel completo.',
-    badge: 'Mejor precio/hora',
-    highlight: false,
-  },
+  { label: '4 horas', desc: 'Para reforzar un tema específico o practicar una situación concreta.' },
+  { label: '10 horas', desc: 'Para trabajar una unidad completa de preparación.' },
+  { label: '20 horas', desc: 'Para preparación más extensa de IELTS, TOEFL o un nivel de inglés.' },
 ];
 
-const RESULTADOS = [
-  { name: 'Leonardo Pinto', ciudad: 'Bucaramanga', logro: 'Work & Travel USA', quote: 'Estudié inglés en WeLearn para prepararme e ir a trabajar en USA y me fue de maravilla. Volveré para presentar el TOEFL.' },
-  { name: 'Carlos Torres', ciudad: 'Bucaramanga', logro: 'TOEFL — Maestría', quote: 'Realmente les agradezco a ustedes dos por toda la ayuda, el master dura 2 años pero mi profesor quiere que haga otro curso cuando me gradúe.' },
-  { name: 'Karen Ayala', ciudad: 'Bucaramanga', logro: 'Goethe — Alemán B2', quote: 'David te he recomendado como con 15 personas sin decir mentiras, espero que les salga todo suuuper biennn.' },
+// Enlaces obtenidos con «Compartir» en la tarjeta original de cada reseña.
+const GOOGLE_REVIEWS = [
+  {
+    name: 'Norman Gamboa',
+    context: 'Inglés para trabajo y posgrado',
+    quote: 'Mi experiencia fue espectacular y esencial para aprender inglés.',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tkNVl5MTJiVEY1WVRSaU5rMTRlRk5FV21abGNuYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOkd5Yy12bTF5YTRiNk14eFNEWmZlcnc%7C%7C',
+  },
+  {
+    name: 'Viviana Andrade',
+    context: 'Conversación en inglés',
+    quote: 'Durante las clases se trabaja no solo en gramática sino en potenciar lo conversacional…',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xsMVNXbFdSVXBFZVdScGVqUnBSMmxJYW1WVlRuYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOll1SWlWRUpEeWRpejRpR2lIamVVTnc%7C%7C',
+  },
+  {
+    name: 'Daniel Zuluaga',
+    context: 'Preparación TOEFL',
+    quote: 'Comencé con ellos preparándome para presentar el TOEFL y, gracias a su acompañamiento, logré obtener la nota que necesitaba (90+).',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25BdGR6bGphemRrUkZJeFltYzJWMlppUjJ0Zk9HYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOnAtdzljazdkRFIxYmc2V2ZiR2tfOGc%7C%7C',
+  },
 ];
 
 const FAQS_LOCAL = [
@@ -142,6 +146,15 @@ function faqPageNode() {
   };
 }
 
+function WhatsAppIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.528 5.852L.057 23.273c-.083.311.202.596.513.513l5.421-1.471A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.497-5.197-1.367l-.373-.216-3.216.873.873-3.216-.216-.373A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+    </svg>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function ClasesInglessBucaramangaPage() {
   return (
@@ -151,92 +164,229 @@ export default function ClasesInglessBucaramangaPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd()) }}
       />
 
-      {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section style={{ background: 'var(--bg)', paddingTop: '3.5rem', paddingBottom: '3rem' }}>
-        <div className="wrap">
-          <div className={s.heroGrid}>
-
-            {/* Copy */}
-            <div>
-              <p style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '0.75rem' }}>
-                Clases de inglés · Bucaramanga y Área Metropolitana
-              </p>
-              <h1 style={{ fontSize: 'clamp(1.9rem, 4vw, 3rem)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: 'var(--ink)', marginBottom: '1.25rem' }}>
-                Cursos de inglés<br />{' '}
-                en Bucaramanga,<br />{' '}
-                <span style={{ color: 'var(--accent)' }}>presenciales u online.</span>
-              </h1>
-              <p style={{ fontSize: '1.05rem', color: 'var(--muted)', lineHeight: 1.65, marginBottom: '0.75rem', maxWidth: 440 }}>
-                Tenemos <strong style={{ color: 'var(--ink)' }}>sede física en el barrio Sotomayor</strong>, Calle 47 # 29-33.
-                Ven presencialmente, toma las clases online, o combina las dos según te cuadre la semana.
-                Atendemos Bucaramanga, Floridablanca, Girón y Piedecuesta.
-              </p>
-              <p style={{ fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6, marginBottom: '2rem', maxWidth: 440 }}>
-                Aprende inglés para conversación, estudio o trabajo con tutor asignado.
-                En los <Link href="/precios?idioma=ingles" className={s.pricingLink}>planes por ciclo</Link>, cada clase dura 100 minutos.
-                Consulta la disponibilidad de horarios antes de agendar.
-              </p>
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                <a
-                  href={WA_HORARIOS}
-                  data-wa-cta="ingles-bucaramanga-hero"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: '#25D366', color: '#10261a', fontWeight: 700, fontSize: '1rem', padding: '0.85rem 2rem', borderRadius: 12, textDecoration: 'none' }}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.528 5.852L.057 23.273c-.083.311.202.596.513.513l5.421-1.471A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.497-5.197-1.367l-.373-.216-3.216.873.873-3.216-.216-.373A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
-                  </svg>
-                  Consultar horarios presenciales
-                </a>
-                <a href={WA_PAQUETE} data-wa-cta="ingles-bucaramanga-paquetes" target="_blank" rel="noopener noreferrer" className="btn btn-ghost" style={{ fontSize: '0.9rem' }}>
-                  Consultar paquetes por WhatsApp →
-                </a>
+      <section className={s.heroSection} aria-labelledby="ingles-presencial-titulo">
+        <div className={`wrap ${s.heroGrid}`}>
+          <div>
+            <p className={s.heroEyebrow}>Clases de inglés · Bucaramanga y Área Metropolitana</p>
+            <h1 id="ingles-presencial-titulo" className={s.heroTitle}>
+              Cursos de inglés<br />{' '}
+              en Bucaramanga,<br />{' '}
+              <span>presenciales u online.</span>
+            </h1>
+            <p className={s.heroSummary}>
+              Aprende inglés para conversación, estudio o trabajo con tutor asignado en nuestra sede en Sotomayor.
+              Puedes alternar con clases por videollamada según tu horario.
+            </p>
+            <div className={s.location}>
+              <div>
+                <strong>{SEDE.streetAddress}</strong>
+                <p>{AREA_PRESENCIAL.join(', ')}.</p>
               </div>
-              <p style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '0.8rem', lineHeight: 1.5 }}>
-                La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos;
-                conoces el precio antes de agendar.
-              </p>
-              <p style={{ fontSize: '0.9rem', color: 'var(--muted)', marginTop: '1rem', lineHeight: 1.5 }}>
-                Para familias, consulta las{' '}
-                <Link href="/kids" className={s.pricingLink}>
-                  clases de inglés para niños en Bucaramanga
-                </Link>.
-              </p>
+              <a href={HAS_MAP} target="_blank" rel="noopener noreferrer" className={s.secondaryLink}>
+                Cómo llegar <span aria-hidden="true">↗</span>
+              </a>
             </div>
-
-            {/* Photo */}
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <div style={{ position: 'relative', width: '100%', maxWidth: 340, height: 420, borderRadius: 20, overflow: 'hidden', background: 'var(--bg-2)', boxShadow: '0 24px 64px rgba(20,33,92,0.14)' }}>
-                <Image
-                  src="/images/david-duarte.jpg"
-                  alt="José David Duarte Silva — Políglota en 8 idiomas, co-fundador de Idiomas WeLearn Bucaramanga"
-                  fill
-                  sizes="(max-width: 640px) 90vw, 340px"
-                  style={{ objectFit: 'cover', objectPosition: 'center top' }}
-                  priority
-                />
-              </div>
+            <div className={s.heroActions}>
+              <a
+                href={WA_HORARIOS}
+                data-wa-cta="ingles-bucaramanga-hero"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={s.waButton}
+              >
+                <WhatsAppIcon />
+                Consultar horarios por WhatsApp
+              </a>
+              <Link href={ENGLISH_PLANS} className={s.secondaryLink}>
+                Ver planes y precios <span aria-hidden="true">→</span>
+              </Link>
             </div>
-
+            <p className={s.heroNote}>
+              La orientación por chat es gratis. Las clases y el diagnóstico con tutor son pagos.
+              Te confirmamos el precio antes de agendar.
+            </p>
+            <p className={s.heroNote}>
+              Para familias, consulta las{' '}
+              <Link href="/kids" className={s.secondaryLink}>
+                clases de inglés para niños en Bucaramanga
+              </Link>.
+            </p>
+          </div>
+          <div className={s.heroPhoto}>
+            <Image
+              src="/images/david-duarte.jpg"
+              alt="José David Duarte Silva — Políglota en 8 idiomas, co-fundador de Idiomas WeLearn Bucaramanga"
+              fill
+              sizes="(max-width: 860px) calc(100vw - 64px), 413px"
+              style={{ objectFit: 'cover', objectPosition: '50% 38%' }}
+              priority
+            />
           </div>
         </div>
       </section>
 
-      {/* ── PROOF STRIP ──────────────────────────────────────────────────── */}
-      <div style={{ background: 'var(--ink-bg)', padding: '0.9rem 0' }}>
+      <section className={s.howSection} aria-labelledby="ingles-presencial-empezar">
         <div className="wrap">
-          <ul style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', justifyContent: 'center', listStyle: 'none', margin: 0, padding: 0, fontSize: '0.85rem', fontWeight: 600, color: 'rgba(255,255,255,0.9)' }}>
-            <li>✓ Sede en Bucaramanga</li>
-            <li>✓ Clases presenciales u online</li>
-            <li>✓ Inglés para conversación y trabajo</li>
-            <li>✓ Ruta según tu nivel</li>
-            <li>✓ Clases con tutor asignado</li>
-            <li>✓ Paquetes de horas con descuento</li>
-          </ul>
+          <h2 id="ingles-presencial-empezar" className="wlh-section-h2">Cómo empezar en Sotomayor</h2>
+          <ol className={s.steps}>
+            <li>
+              <span className={s.stepNumber} aria-hidden="true">1</span>
+              <div>
+                <strong>Cuéntanos tu objetivo</strong>
+                <p>Por WhatsApp, dinos para qué necesitas el inglés y cuándo puedes venir.</p>
+              </div>
+            </li>
+            <li>
+              <span className={s.stepNumber} aria-hidden="true">2</span>
+              <div>
+                <strong>Revisa tu punto de partida</strong>
+                <p>Si eliges un diagnóstico con tutor, te confirmamos su precio antes de agendar.</p>
+                <Link className={s.secondaryLink} href="/nivel-radar">Estimar mi nivel con Nivel Radar</Link>
+              </div>
+            </li>
+            <li>
+              <span className={s.stepNumber} aria-hidden="true">3</span>
+              <div>
+                <strong>Acuerda la primera clase</strong>
+                <p>Confirma el horario presencial y la frecuencia. Si lo necesitas, consulta cómo alternar con videollamada.</p>
+              </div>
+            </li>
+          </ol>
         </div>
-      </div>
+      </section>
+
+      {/* ── OBJETIVOS ────────────────────────────────────────────────────── */}
+      <section className="wlh-section">
+        <div className="wrap">
+          <p className="wlh-section-eyebrow">¿Para qué necesitas el inglés?</p>
+          <h2 className="wlh-section-h2">Clases de inglés para lo que necesitas hacer.</h2>
+          <div className={s.objectiveGrid}>
+            {[
+              { icon: '💬', title: 'Conversación', sub: 'Hablar y escuchar', desc: 'Gana seguridad al hablar, mejora la pronunciación y entiende mejor las conversaciones cotidianas.', waUrl: WA_CONVERSACION, practice: '/practica/ingles/b1/habla' },
+              { icon: '💼', title: 'Inglés para el trabajo', sub: 'Entrevistas y reuniones', desc: 'Practica las situaciones de tu empleo o búsqueda laboral con un tutor que adapta las clases a tu nivel.', waUrl: WA_TRABAJO, practice: '/practica/ingles/b1/habla/acompanada/the-client-moved-the-demo-forward' },
+              { icon: '📚', title: 'Inglés para estudiar', sub: 'Lectura y comunicación', desc: 'Trabaja comprensión, vocabulario y expresión para usar el idioma en tus estudios.', waUrl: WA_ESTUDIO, practice: '/practica/ingles/historias' },
+              { icon: '🌍', title: 'Inglés para viajar', sub: 'Situaciones reales', desc: 'Prepárate para pedir información, resolver imprevistos y conversar durante un viaje.', waUrl: WA_VIAJE, practice: '/practica/ingles/a1/vocabulario' },
+            ].map(item => (
+              <div key={item.title} style={{ background: 'var(--surface)', border: '1px solid var(--line-soft)', borderRadius: 16, padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <span style={{ fontSize: '2rem' }}>{item.icon}</span>
+                <div>
+                  <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--ink)', marginBottom: '0.3rem' }}>{item.title}</h3>
+                  <span style={{ display: 'inline-block', fontSize: '0.75rem', background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)', padding: '0.2rem 0.65rem', borderRadius: 20, fontWeight: 700 }}>{item.sub}</span>
+                </div>
+                <p style={{ fontSize: '0.875rem', color: 'var(--muted)', lineHeight: 1.6, flexGrow: 1 }}>{item.desc}</p>
+                <div className={s.objectiveLinks}>
+                  <Link href={item.practice} className={s.secondaryLink}>Practicar ahora</Link>
+                  <a href={item.waUrl} target="_blank" rel="noopener noreferrer" className={s.secondaryLink}>
+                    Consultar por WhatsApp
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className={s.examPaths}>
+            <strong>¿Necesitas preparar un examen?</strong>
+            <Link href="/preparacion-ielts" className={s.secondaryLink}>Preparación IELTS con tutor →</Link>
+            <Link href="/preparacion-toefl" className={s.secondaryLink}>Preparación TOEFL iBT con tutor →</Link>
+            <Link href="/preparacion-icfes" className={s.secondaryLink}>ICFES Inglés →</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className={`wlh-section wlh-section--dark ${s.pricingSection}`} aria-labelledby="ingles-presencial-precios">
+        <div className="wrap">
+          <p className="wlh-section-eyebrow wlh-section-eyebrow--light">Precios en Bucaramanga</p>
+          <h2 id="ingles-presencial-precios" className="wlh-section-h2 wlh-section-h2--light">
+            Planes mensuales y paquetes de horas.
+          </h2>
+          <p className="wlh-section-desc wlh-section-desc--light">
+            Compara los ciclos de cuatro semanas en el selector. Te confirmamos la tarifa presencial,
+            los horarios y el costo del diagnóstico por WhatsApp.
+          </p>
+          <div className={s.plansLink}>
+            <div>
+              <h3>Selector de planes de inglés</h3>
+              <p>Consulta la frecuencia semanal y el precio de cada ciclo. En los planes por ciclo, cada clase dura 100 minutos.</p>
+            </div>
+            <Link href={ENGLISH_PLANS} className={s.secondaryLink}>
+              Abrir selector de precios <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <div className={s.plansGrid}>
+            {[
+              {
+                name: 'Plan Intensivo',
+                desc: 'De 2 a 4 sesiones en vivo por semana con tutor asignado, plan personalizado y evaluación mensual.',
+                cta: 'Consultar disponibilidad presencial',
+                url: WA_HORARIOS,
+              },
+              {
+                name: 'Diagnóstico con tutor',
+                desc: 'Evaluamos tu nivel y definimos un plan según tu objetivo. La sesión es paga.',
+                cta: 'Consultar costo del diagnóstico',
+                url: WA_GENERAL,
+              },
+              {
+                name: 'Plan Preparación',
+                desc: 'Simulacros, feedback escrito por sección y chat con tutor. Sin sesiones en vivo.',
+                cta: 'Consultar Plan Preparación',
+                url: WA_GENERAL,
+              },
+            ].map(plan => (
+              <div key={plan.name} className={s.priceCard}>
+                <h3>{plan.name}</h3>
+                <p>{plan.desc}</p>
+                <a href={plan.url} target="_blank" rel="noopener noreferrer" className={s.secondaryLink}>{plan.cta}</a>
+              </div>
+            ))}
+          </div>
+          <div className={s.packages}>
+            <h3>Paquetes de horas</h3>
+            <p>Compra horas por adelantado. A más horas, menor precio por hora, sin compromiso mensual.</p>
+            <ul className={s.packageGrid}>
+              {PAQUETES.map(pkg => (
+                <li key={pkg.label} className={s.priceCard}>
+                  <strong>{pkg.label}</strong>
+                  <p>{pkg.desc}</p>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={WA_PAQUETE}
+              data-wa-cta="ingles-bucaramanga-paquetes"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={s.secondaryLink}
+            >
+              Consultar paquetes por WhatsApp <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="wlh-section" aria-labelledby="ingles-presencial-opiniones">
+        <div className="wrap">
+          <h2 id="ingles-presencial-opiniones" className="wlh-section-h2">Experiencias de estudiantes de inglés en WeLearn.</h2>
+          <p className="wlh-section-desc">Fragmentos de reseñas públicas. Abre cada tarjeta para leer el comentario completo en Google.</p>
+          <div className={s.reviewsGrid}>
+            {GOOGLE_REVIEWS.map(review => (
+              <a key={review.name} href={review.href} target="_blank" rel="noopener noreferrer" className={s.reviewCard}>
+                <div>
+                  <p className={s.reviewerName}>{review.name}</p>
+                  <p className={s.reviewContext}>{review.context}</p>
+                </div>
+                <blockquote>&ldquo;{review.quote}&rdquo;</blockquote>
+                <span className={s.reviewAction}>Leer reseña en Google <span aria-hidden="true">↗</span></span>
+              </a>
+            ))}
+          </div>
+          <div className={s.reviewLinks}>
+            <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className={s.secondaryLink}>
+              Ver reseñas de WeLearn en Google <span aria-hidden="true">↗</span>
+            </a>
+            <Link href="/#resultados" className={s.secondaryLink}>Ver resultados de estudiantes <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>
 
       {/* ── POR QUÉ WELEARN ──────────────────────────────────────────────── */}
       {/* ── FUNDADORES ──────────────────────────────────────────────────── */}
@@ -268,13 +418,13 @@ export default function ClasesInglessBucaramangaPage() {
 
       <section className="wlh-section wlh-section--alt">
         <div className="wrap">
-          <p className="wlh-section-eyebrow">01 — Por qué WeLearn en Bucaramanga</p>
+          <p className="wlh-section-eyebrow">Por qué WeLearn en Bucaramanga</p>
           <h2 className="wlh-section-h2">Clases con tutores reales y un método propio.</h2>
           <p className="wlh-section-desc" style={{ maxWidth: 580 }}>
             En Bucaramanga hay varias opciones para aprender inglés — grupos masivos, plataformas online genéricas, profesores particulares sin método.
             WeLearn combina plan por objetivo, tutor asignado y una ruta creada por co-fundadores políglotas con dirección académica especializada.
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginTop: '3rem' }}>
+          <div className={s.whyGrid}>
             {[
               { num: '01', title: 'Método estructurado', desc: 'Diseñado específicamente para hispanohablantes. Cada clase sigue un ciclo estructurado: vocabulario, gramática, escucha, producción oral y revisión. Nada improvisado.' },
               { num: '02', title: 'Dirección académica especializada', desc: 'Zhanna Korzh diseña el currículo y controla la calidad de todos los cursos. Rigor académico real, con años de experiencia en preparación de exámenes internacionales.' },
@@ -292,165 +442,10 @@ export default function ClasesInglessBucaramangaPage() {
         </div>
       </section>
 
-      {/* ── OBJETIVOS ────────────────────────────────────────────────────── */}
-      <section className="wlh-section">
-        <div className="wrap">
-          <p className="wlh-section-eyebrow">02 — ¿Para qué necesitas el inglés?</p>
-          <h2 className="wlh-section-h2">Clases de inglés para lo que necesitas hacer.</h2>
-          <div className={s.objectiveGrid}>
-            {[
-              { icon: '💬', title: 'Conversación', sub: 'Hablar y escuchar', desc: 'Gana seguridad al hablar, mejora la pronunciación y entiende mejor las conversaciones cotidianas.', waUrl: WA_CONVERSACION },
-              { icon: '💼', title: 'Inglés para el trabajo', sub: 'Entrevistas y reuniones', desc: 'Practica las situaciones de tu empleo o búsqueda laboral con un tutor que adapta las clases a tu nivel.', waUrl: WA_TRABAJO },
-              { icon: '📚', title: 'Inglés para estudiar', sub: 'Lectura y comunicación', desc: 'Trabaja comprensión, vocabulario y expresión para usar el idioma en tus estudios.', waUrl: WA_ESTUDIO },
-              { icon: '🌍', title: 'Inglés para viajar', sub: 'Situaciones reales', desc: 'Prepárate para pedir información, resolver imprevistos y conversar durante un viaje.', waUrl: WA_VIAJE },
-            ].map(item => (
-              <div key={item.title} style={{ background: 'var(--surface)', border: '1px solid var(--line-soft)', borderRadius: 16, padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <span style={{ fontSize: '2rem' }}>{item.icon}</span>
-                <div>
-                  <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--ink)', marginBottom: '0.3rem' }}>{item.title}</h3>
-                  <span style={{ display: 'inline-block', fontSize: '0.75rem', background: 'color-mix(in srgb, var(--accent) 12%, transparent)', color: 'var(--accent)', padding: '0.2rem 0.65rem', borderRadius: 20, fontWeight: 700 }}>{item.sub}</span>
-                </div>
-                <p style={{ fontSize: '0.875rem', color: 'var(--muted)', lineHeight: 1.6, flexGrow: 1 }}>{item.desc}</p>
-                <a href={item.waUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textAlign: 'center', background: '#25D366', color: '#fff', fontWeight: 700, fontSize: '0.85rem', padding: '0.6rem 1rem', borderRadius: 10, textDecoration: 'none' }}>
-                  Consultar ruta y precio →
-                </a>
-              </div>
-            ))}
-          </div>
-          <div className={s.examPaths}>
-            <strong>¿Necesitas preparar un examen?</strong>
-            <Link href="/preparacion-ielts">Preparación IELTS con tutor →</Link>
-            <Link href="/preparacion-toefl">Preparación TOEFL iBT con tutor →</Link>
-            <Link href="/preparacion-icfes">ICFES Inglés →</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── PRECIOS + PAQUETES ───────────────────────────────────────────── */}
-      <section className="wlh-section wlh-section--dark">
-        <div className="wrap">
-          <p className="wlh-section-eyebrow wlh-section-eyebrow--light">03 — Precios en Bucaramanga</p>
-          <h2 className="wlh-section-h2 wlh-section-h2--light">
-            Planes mensuales y paquetes de horas.
-          </h2>
-          <p className="wlh-section-desc wlh-section-desc--light" style={{ maxWidth: 520 }}>
-            Elige la modalidad que más se adapta a tu presupuesto y ritmo. Sin tarjeta de crédito ni permanencia mínima.
-          </p>
-
-          {/* Planes mensuales */}
-          <div className={s.plansGrid}>
-            {[
-              {
-                name: 'Plan Intensivo',
-                price: 'Consultar',
-                cadence: '/ mes',
-                desc: '2 a 4 sesiones en vivo por semana con tutor asignado, plan personalizado y evaluación mensual. Consulta la disponibilidad presencial.',
-                cta: 'Consultar horarios presenciales',
-                url: WA_HORARIOS,
-                featured: true,
-              },
-              {
-                name: 'Diagnóstico',
-                price: 'Consultar',
-                cadence: '',
-                desc: 'Evaluamos tu nivel, identificamos tu objetivo y te damos un plan. La sesión con tutor es paga; consulta el precio antes de agendar.',
-                cta: 'Consultar ruta y precio',
-                url: WA_GENERAL,
-                featured: false,
-              },
-              {
-                name: 'Plan Preparación',
-                price: 'Consultar',
-                cadence: '/ mes',
-                desc: 'Simulacros ilimitados + feedback escrito por sección + chat con tutor. Sin sesiones en vivo.',
-                cta: 'Consultar por WhatsApp',
-                url: WA_GENERAL,
-                featured: false,
-              },
-            ].map(plan => (
-              <div key={plan.name} style={{ background: plan.featured ? 'var(--accent-action, var(--accent))' : 'rgba(255,255,255,0.06)', border: `1px solid ${plan.featured ? 'var(--accent-action, var(--accent))' : 'rgba(255,255,255,0.12)'}`, borderRadius: 16, padding: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1rem', position: 'relative' }}>
-                {plan.featured && (
-                  <span style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: '#fff', color: 'var(--accent-action, var(--accent))', fontSize: '0.72rem', fontWeight: 700, padding: '0.22rem 0.9rem', borderRadius: 20, whiteSpace: 'nowrap' }}>
-                    Clases en vivo
-                  </span>
-                )}
-                <h3 style={{ fontWeight: 700, color: '#fff', fontSize: '1.05rem' }}>{plan.name}</h3>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.3rem' }}>
-                  <span style={{ fontWeight: 800, fontSize: '1.5rem', color: '#fff' }}>{plan.price}</span>
-                  {plan.cadence && <span style={{ color: 'rgba(255,255,255,0.86)', fontSize: '0.9rem' }}>{plan.cadence}</span>}
-                </div>
-                <p style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.9)', lineHeight: 1.6, flexGrow: 1 }}>{plan.desc}</p>
-                <a href={plan.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textAlign: 'center', padding: '0.65rem 1.25rem', borderRadius: 10, fontWeight: 700, fontSize: '0.875rem', textDecoration: 'none', background: plan.featured ? '#fff' : 'rgba(255,255,255,0.12)', color: plan.featured ? 'var(--accent-action, var(--accent))' : '#fff' }}>
-                  {plan.cta}
-                </a>
-              </div>
-            ))}
-          </div>
-
-          {/* Paquetes de horas */}
-          <div style={{ marginTop: '2.5rem', paddingTop: '2.5rem', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-            <p style={{ fontSize: '1rem', fontWeight: 700, color: 'rgba(255,255,255,0.9)', marginBottom: '0.4rem' }}>
-              ¿Prefieres pagar por horas sin compromiso mensual?
-            </p>
-            <p style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.55)', marginBottom: '1.75rem' }}>
-              Tenemos paquetes prepago con precio por hora más bajo mientras más horas compras.
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
-              {PAQUETES.map(pkg => (
-                <div key={pkg.label} style={{ background: pkg.highlight ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.06)', border: `1px solid ${pkg.highlight ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.12)'}`, borderRadius: 14, padding: '1.25rem', position: 'relative' }}>
-                  {pkg.badge && (
-                    <span style={{ position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', background: '#fff', color: 'var(--accent-action, var(--accent))', fontSize: '0.68rem', fontWeight: 700, padding: '0.18rem 0.75rem', borderRadius: 20, whiteSpace: 'nowrap' }}>
-                      {pkg.badge}
-                    </span>
-                  )}
-                  <p style={{ fontWeight: 800, fontSize: '1.1rem', color: '#fff', marginBottom: '0.4rem' }}>
-                    Paquete {pkg.label}
-                  </p>
-                  <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.6)', lineHeight: 1.55, marginBottom: '1rem' }}>{pkg.desc}</p>
-                  <a href={WA_PAQUETE} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textAlign: 'center', background: 'rgba(255,255,255,0.15)', color: '#fff', fontWeight: 700, fontSize: '0.82rem', padding: '0.5rem', borderRadius: 8, textDecoration: 'none' }}>
-                    Consultar precio →
-                  </a>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <p style={{ textAlign: 'center', marginTop: '1.75rem', color: 'rgba(255,255,255,0.35)', fontSize: '0.8rem' }}>
-            La clase de diagnóstico con tutor es paga · Sin permanencia mínima · Cancela cuando quieras
-          </p>
-        </div>
-      </section>
-
-      {/* ── TESTIMONIOS ──────────────────────────────────────────────────── */}
-      <section className="wlh-section">
-        <div className="wrap">
-          <p className="wlh-section-eyebrow">04 — Resultados reales</p>
-          <h2 className="wlh-section-h2">Estudiantes de Bucaramanga que lo lograron.</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.25rem', marginTop: '2.5rem' }}>
-            {RESULTADOS.map(t => (
-              <div key={t.name} style={{ background: 'var(--surface)', border: '1px solid var(--line-soft)', borderRadius: 16, padding: '1.5rem' }}>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--ink)', marginBottom: '1.25rem' }}>
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--accent-action, var(--accent))', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.95rem', flexShrink: 0 }}>
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--ink)' }}>{t.name} · {t.ciudad}</p>
-                    <p style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 700 }}>{t.logro}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── FAQ LOCAL ────────────────────────────────────────────────────── */}
       <section className="wlh-section wlh-section--alt">
         <div className="wrap" style={{ maxWidth: 720, margin: '0 auto' }}>
-          <p className="wlh-section-eyebrow">05 — Preguntas frecuentes</p>
+          <p className="wlh-section-eyebrow">Preguntas frecuentes</p>
           <h2 className="wlh-section-h2">Clases de inglés en Bucaramanga — FAQ</h2>
           <div style={{ marginTop: '2rem' }}>
             {FAQS_LOCAL.map((f, i) => (
@@ -469,7 +464,7 @@ export default function ClasesInglessBucaramangaPage() {
       {/* ── SIMULACROS ───────────────────────────────────────────────────── */}
       <section className="wlh-section">
         <div className="wrap" style={{ textAlign: 'center' }}>
-          <p className="wlh-section-eyebrow">06 — Practica gratis ahora</p>
+          <p className="wlh-section-eyebrow">Practica gratis ahora</p>
           <h2 className="wlh-section-h2">¿Quieres medir tu nivel antes de empezar?</h2>
           <p className="wlh-section-desc" style={{ maxWidth: 480, margin: '0 auto 2.5rem' }}>
             Explora un simulacro de IELTS, TOEFL o ICFES sin costo. El acceso y los resultados pueden requerir una cuenta o tus datos de contacto.
@@ -509,32 +504,20 @@ export default function ClasesInglessBucaramangaPage() {
         </div>
       </section>
 
-      {/* ── CTA FINAL ────────────────────────────────────────────────────── */}
-      <section className="wlh-section">
-        <div className="wrap" style={{ textAlign: 'center', maxWidth: 560, margin: '0 auto' }}>
-          <p className="wlh-section-eyebrow">Empieza en Bucaramanga</p>
-          <h2 className="wlh-section-h2">
-            Tu diagnóstico es de pago.<br />Empezamos esta semana.
-          </h2>
-          <p style={{ color: 'var(--muted)', fontSize: '1rem', marginBottom: '2rem', lineHeight: 1.6 }}>
-            Cuéntanos tu objetivo por chat sin costo. La sesión con tutor es paga;
-            te informamos la modalidad, la duración y el precio antes de agendar.
+      <section className="wlh-section wlh-section--alt" aria-labelledby="ingles-presencial-contacto">
+        <div className={`wrap ${s.contact}`}>
+          <h2 id="ingles-presencial-contacto" className="wlh-section-h2">Consulta tu primera clase en Bucaramanga.</h2>
+          <p className="wlh-section-desc">
+            Cuéntanos tu objetivo por chat sin costo. Te informamos el horario presencial, el precio
+            y la duración del diagnóstico con tutor antes de agendar.
           </p>
-          <a href={WA_GENERAL} data-wa-cta="ingles-bucaramanga-final" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: '#25D366', color: '#fff', fontWeight: 700, fontSize: '1rem', padding: '0.9rem 2.25rem', borderRadius: 12, textDecoration: 'none' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-              <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.528 5.852L.057 23.273c-.083.311.202.596.513.513l5.421-1.471A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.497-5.197-1.367l-.373-.216-3.216.873.873-3.216-.216-.373A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
-            </svg>
-            Consultar ruta y precio
+          <a href={WA_GENERAL} data-wa-cta="ingles-bucaramanga-final" target="_blank" rel="noopener noreferrer" className={s.waButton}>
+            <WhatsAppIcon />
+            Consultar por WhatsApp
           </a>
-          <p style={{ marginTop: '1rem', fontSize: '0.8rem', color: 'var(--muted)' }}>
-            Respuesta en menos de 2 horas · Lunes–Sábado 7 am–8 pm
-          </p>
-          <p style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--muted)' }}>
-            ¿Prefieres estudiar desde otra ciudad? →{' '}
-            <Link href="/clases-de-ingles" style={{ color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
-              Clases de inglés online para toda Colombia
-            </Link>
+          <p className={s.heroNote}>
+            ¿Prefieres estudiar desde otra ciudad?{' '}
+            <Link href="/clases-de-ingles" className={s.secondaryLink}>Ver clases de inglés online</Link>
           </p>
         </div>
       </section>
