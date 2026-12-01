@@ -1,3 +1,4 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { sameOrigin } from '@/lib/course-pricing/http.server';
 import { parseXpressSubscriptionForm } from '@/lib/xpress-commerce/payment';
 import { xpressUser } from '@/lib/xpress-commerce/payments.server';
@@ -13,6 +14,9 @@ function redirectTo(request: Request, params: Record<string, string>) {
 }
 
 export async function POST(request: Request) {
+  if (openExamPracticeEnabled()) {
+    return Response.json({ code: 'exam_sales_paused', message: 'La práctica de exámenes está abierta. Las compras están pausadas.' }, { status: 409 });
+  }
   if (!sameOrigin(request)) return redirectTo(request, { error: 'solicitud' });
   const user = await xpressUser();
   if (!user) return Response.redirect(new URL('/login?next=%2Fsuscripcion%2Fexamenes', request.url), 303);

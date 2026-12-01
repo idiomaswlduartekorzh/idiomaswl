@@ -1,5 +1,8 @@
 'use client';
 
+import { useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { IcfesPracticeQuestion } from '@/data/icfes/questions';
@@ -135,6 +138,9 @@ export default function IcfesPartPracticeEngine({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [answers, setAnswers] = useState<AttemptAnswer[]>([]);
+  const openPractice = useOpenExamPractice();
+  const requestResult = usePracticeResult();
+  const [resultVisible, setResultVisible] = useState(false);
   const [finished, setFinished] = useState(false);
   const [savedAttempts, setSavedAttempts] = useState(0);
   const [resumedFrom, setResumedFrom] = useState(0);
@@ -181,14 +187,14 @@ export default function IcfesPartPracticeEngine({
   }, [confirmed]);
 
   useEffect(() => {
-    if (!finished || reportTrackedRef.current) return;
+    if (!finished || (openPractice && !resultVisible) || reportTrackedRef.current) return;
     reportTrackedRef.current = true;
     trackIcfesEvent('icfes_report_view', {
       report_type: context === 'guided-simulator' ? 'guided_session' : 'part_practice',
       part: part.part,
       progress_scope: progressScope,
     });
-  }, [context, finished, part.part, progressScope]);
+  }, [context, finished, openPractice, part.part, progressScope, resultVisible]);
 
   /**
    * Al AVANZAR, en cambio, hay que volver arriba.
@@ -299,6 +305,7 @@ export default function IcfesPartPracticeEngine({
       // aterrizaría en la última pregunta de una tanda ya cerrada.
       clearSession(part.part, progressScope);
       setFinished(true);
+      if (openPractice) requestResult(() => setResultVisible(true));
       if (sessionRef.current) {
         void sendAuthenticatedProgress({
           session: {
@@ -338,6 +345,7 @@ export default function IcfesPartPracticeEngine({
     setConfirmed(false);
     setAnswers([]);
     setFinished(false);
+    setResultVisible(false);
     questionStartedAt.current = currentTimeMs();
     trackIcfesEvent('icfes_practice_restart', { part: part.part });
   }
@@ -347,7 +355,7 @@ export default function IcfesPartPracticeEngine({
       <div className={styles.practiceIntro} style={{ '--part-color': part.color } as React.CSSProperties}>
         <div className={styles.practiceIntroIcon} aria-hidden="true">{part.icon}</div>
         <div>
-          <p className={styles.kicker}>Práctica guiada · tu primera cuenta es gratis</p>
+          <p className={styles.kicker}>{openPractice ? 'Práctica guiada gratuita' : 'Práctica guiada'}</p>
           <h2>Aprende con cada respuesta</h2>
           <p>Responde {questions.length} preguntas. Después de confirmar verás la evidencia, la razón correcta, el error de cada distractor y una microlección.</p>
           <div className={styles.practiceMeta}>
@@ -359,6 +367,14 @@ export default function IcfesPartPracticeEngine({
         </div>
       </div>
     );
+  }
+
+  if (finished && openPractice && !resultVisible) {
+    return <div className={styles.resultCard}>
+      <h2>Terminaste la práctica</h2>
+      <p>Confirma tu correo y tus datos para ver el resultado.</p>
+      <button type="button" className={styles.primaryButton} onClick={() => requestResult(() => setResultVisible(true))}>Ver mi resultado</button>
+    </div>;
   }
 
   if (finished) {

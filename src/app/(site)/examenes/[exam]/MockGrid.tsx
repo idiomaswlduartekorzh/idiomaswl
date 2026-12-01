@@ -4,6 +4,7 @@ import { hasGuidedMock, hasGuidedWorkbook } from '@/data/icfes/guided-registry';
 import { hasGoetheA1Audio } from '@/lib/goethe/release';
 import { isGoetheA2Held } from '@/lib/goethe/a2-release';
 import { isGoetheB1Held } from '@/lib/goethe/b1-release';
+import { openExamPracticeEnabled, openPracticeSet } from '@/lib/exams/open-practice.server';
 
 const INITIAL_VISIBLE_MOCKS = 8;
 
@@ -32,6 +33,8 @@ export default function MockGrid({ exam }: { exam: Exam }) {
           : exam.slug === 'celpe-bras' ? 'portugues'
             : 'ingles';
 
+  const openPractice = openExamPracticeEnabled();
+  const openCount = openPractice ? exam.mocks.filter(mock => openPracticeSet(exam.slug, mock.id)).length : 0;
   const isIcfes = exam.slug === 'icfes';
   const icfesUniqueResources = isIcfes ? exam.mocks.length + 1 : 0;
   const icfesModes = isIcfes
@@ -49,7 +52,7 @@ export default function MockGrid({ exam }: { exam: Exam }) {
         {
           id: 'attributed',
           title: 'Bancos históricos atribuidos a material ICFES · 10 recursos',
-          description: 'Banco local pendiente de cotejo primario por ítem. Se ofrece gratis para práctica y no implica afiliación, aval ni reproducción oficial.',
+          description: 'Banco local pendiente de cotejo primario por ítem. No implica afiliación, aval ni reproducción oficial.',
           mocks: exam.mocks.filter(mock => Boolean(mock.badge)),
         },
       ]
@@ -63,8 +66,10 @@ export default function MockGrid({ exam }: { exam: Exam }) {
         const goetheA2Held = exam.slug === 'goethe' && isGoetheA2Held(mock.id);
         const goetheB1Held = exam.slug === 'goethe' && isGoetheB1Held(mock.id);
         const goetheHeld = goetheA2Held || goetheB1Held;
+        const offered = openPracticeSet(exam.slug, mock.id);
+        const held = openPractice ? !offered : goetheHeld;
         return (
-          <article key={mock.id} className={`wl-mock-card${goetheHeld ? ' wl-mock-card--locked' : ''}`}>
+          <article key={mock.id} className={`wl-mock-card${held ? ' wl-mock-card--locked' : ''}`}>
             <div className="wl-mock-card__header">
               <span className="wl-mock-card__num">{String(absoluteIndex + 1).padStart(2, '0')}</span>
               <div className="wl-mock-card__badges">
@@ -72,8 +77,8 @@ export default function MockGrid({ exam }: { exam: Exam }) {
                 {goetheAudioPending ? <span className="wl-exam-status-chip">Audio pendiente</span> : null}
                 {goetheA2Held ? <span className="wl-exam-status-chip">Audio pendiente</span> : null}
                 {goetheB1Held ? <span className="wl-exam-status-chip">Audio pendiente</span> : null}
-                <span className={`wl-mock-card__tag ${goetheHeld ? 'wl-mock-card__tag--pro' : 'wl-mock-card__tag--free'}`}>
-                  {goetheHeld ? 'Bloqueado' : 'Cuenta requerida'}
+                <span className={`wl-mock-card__tag ${held ? 'wl-mock-card__tag--pro' : 'wl-mock-card__tag--free'}`}>
+                  {held ? 'Pendiente de verificación' : offered ? 'Gratis · sin cuenta' : 'Cuenta requerida'}
                 </span>
               </div>
             </div>
@@ -82,7 +87,7 @@ export default function MockGrid({ exam }: { exam: Exam }) {
             <div className="wl-mock-card__stats">
               <span>{mock.parts} {mock.parts === 1 ? 'parte' : 'partes'}</span><span aria-hidden="true">·</span><span>{mock.questions} preguntas</span>
             </div>
-            {!goetheHeld ? (
+            {!held ? (
               <div className="wl-mock-card__actions">
                 <Link
                   href={goetheAudioPending ? `/examenes/goethe/practica/${mock.id}?mode=practice&skill=reading` : mock.href ?? `/examenes/${exam.slug}/practica/${mock.id}`}
@@ -95,6 +100,9 @@ export default function MockGrid({ exam }: { exam: Exam }) {
                     'data-icfes-surface': 'exam-hub-catalog',
                   } : {})}
                 >{goetheAudioPending ? 'Practicar Lesen →' : 'Abrir simulacro →'}</Link>
+                {offered && exam.slug === 'ielts' && Number(mock.id.replace('set-', '')) <= 20 && <Link href={`/examenes/ielts/practica/${mock.id}/guiado`} className="btn btn-sm btn-ghost">Modo guiado</Link>}
+                {offered && exam.slug === 'goethe' && <Link href={`/examenes/goethe/practica/${mock.id}?mode=practice&skill=reading`} className="btn btn-sm btn-ghost">Práctica por habilidad</Link>}
+                {offered && exam.slug === 'toefl' && <Link href={`/practica/toefl/listening/simulacros/practica/${mock.id}`} className="btn btn-sm btn-ghost">Práctica de Listening</Link>}
                 {exam.slug === 'icfes' && hasGuidedMock(mock.id) ? (
                   <Link
                     href={`/examenes/icfes/practica/${mock.id}/guiado`}
@@ -108,7 +116,7 @@ export default function MockGrid({ exam }: { exam: Exam }) {
                 ) : null}
               </div>
             ) : (
-              <button type="button" className="wl-mock-card__cta btn btn-sm btn-ghost" disabled>🔒 {goetheB1Held ? 'B1' : 'A2'} en preparación · audio pendiente</button>
+              <button type="button" className="wl-mock-card__cta btn btn-sm btn-ghost" disabled>{goetheHeld ? 'En preparación · audio pendiente' : 'En revisión'}</button>
             )}
           </article>
         );
@@ -127,7 +135,9 @@ export default function MockGrid({ exam }: { exam: Exam }) {
             </h2>
           </div>
           <p style={{ color: 'var(--muted)', fontSize: '0.9rem', margin: 0 }}>
-            {isIcfes
+            {openPractice
+              ? `${openCount + (isIcfes ? 1 : 0)} actividades gratuitas · confirma tu correo al terminar`
+              : isIcfes
               ? `${icfesUniqueResources} recursos únicos · ${icfesModes} modos disponibles`
               : exam.slug === 'toefl'
               ? `${exam.mocks.length} simulacros · Reading, Listening, Writing y Speaking`

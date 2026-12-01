@@ -1,3 +1,4 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { getMock } from '@/data/mocks/index';
 import { isIeltsSectionalListeningSetId } from '@/data/ielts/sectional-listening-adapter';
 import { IELTS_CHOICE_PRESENTATION_VERSION } from '@/data/mocks/ielts-choice-presentation';
@@ -5,14 +6,14 @@ import { getIeltsObjectiveAllowedKeys } from '@/lib/ielts/listening-practice-con
 import { scoreIeltsReadingPracticeAttempt } from '@/lib/ielts/reading-practice-contract';
 import { getIeltsReviewBlueprint } from '@/lib/ielts/review-blueprint';
 import { consumeIeltsRateLimit } from '@/lib/ielts/rate-limit.server';
-import { hasDetailedExamResultsAccess } from '@/lib/exams/score-access.server';
+import { canScoreExamPractice, hasDetailedExamResultsAccess } from '@/lib/exams/score-access.server';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
 export async function POST(request: Request) {
-  if (!await hasDetailedExamResultsAccess('ielts')) return Response.json({ error: 'detailed_results_required' }, { status: 403 });
+  if (!openExamPracticeEnabled() && !await hasDetailedExamResultsAccess('ielts')) return Response.json({ error: 'detailed_results_required' }, { status: 403 });
   try {
     if (Number(request.headers.get('content-length') ?? 0) > 24_000) {
       return Response.json({ error: 'invalid_ielts_reading_score_request' }, { status: 413 });
@@ -22,6 +23,9 @@ export async function POST(request: Request) {
       || !isIeltsSectionalListeningSetId(body.mockId)
       || typeof body.contentVersion !== 'string' || !isRecord(body.answers)) {
       return Response.json({ error: 'invalid_ielts_reading_score_request' }, { status: 400 });
+    }
+    if (openExamPracticeEnabled() && !await canScoreExamPractice('ielts', body.mockId)) {
+      return Response.json({ error: 'verified_contact_required' }, { status: 403 });
     }
     const blueprint = getIeltsReviewBlueprint(body.mockId);
     const mock = getMock('ielts', body.mockId);

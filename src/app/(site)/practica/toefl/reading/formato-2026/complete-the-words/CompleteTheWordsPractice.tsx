@@ -1,5 +1,7 @@
 'use client';
 
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CompleteWordsScoreResult } from '@/data/toefl/complete-the-words-set-1';
 import { validateMissingLetters } from '@/lib/toefl/complete-words-contract';
@@ -129,7 +131,8 @@ export default function CompleteTheWordsPractice({ practice, setNumber }: { prac
     return 'Use only letters A–Z. Do not enter spaces, numbers, or punctuation.';
   }
 
-  async function closeBlock() {
+  const requestResult = usePracticeResult();
+  async function closeBlockConfirmed() {
     if (submitting || result || !attemptId) return;
     setSubmitting(true);
     setTechnicalError(false);
@@ -156,6 +159,8 @@ export default function CompleteTheWordsPractice({ practice, setNumber }: { prac
       setSubmitting(false);
     }
   }
+
+  function closeBlock() { requestResult(closeBlockConfirmed); }
 
   function startNewAttempt() {
     archiveAttempt(historyKey, { version: 1, attemptId, closeId, values, lastFocusId, result });

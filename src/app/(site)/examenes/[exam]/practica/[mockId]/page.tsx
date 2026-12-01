@@ -16,6 +16,8 @@ import { sanitizeExamMock, sanitizeIeltsMock } from '@/lib/ielts/public-mock';
 import { getIeltsReviewBlueprint } from '@/lib/ielts/review-blueprint';
 import { isIeltsMockOnePilot } from '@/lib/ielts/mock-one-pilot';
 import ExamPracticeLeadGate from '@/components/exams/ExamPracticeLeadGate';
+import { OpenExamPractice } from '@/components/exams/OpenExamPractice';
+import { openExamPracticeEnabled, openPracticeSet } from '@/lib/exams/open-practice.server';
 import ExamAccessGate from '@/components/exams/ExamAccessGate';
 import { createClient } from '@/lib/supabase/server';
 import { hasClaimedFreeExamAccess, parseXpressExamSlug, resolveExamAccessForUser } from '@/lib/xpress-commerce/access.server';
@@ -66,10 +68,12 @@ export default async function PracticePage({ params, searchParams }: { params: P
 
   if (!exam || !mock) notFound();
 
+  const open = openPracticeSet(slug, mock.id);
+  if (openExamPracticeEnabled() && !open) notFound();
   const examSlug = parseXpressExamSlug(slug);
   if (!examSlug) notFound();
   let user: { id: string; email_confirmed_at?: string | null } | null = null;
-  try {
+  if (!open) try {
     const supabase = await createClient();
     const result = await supabase.auth.getUser();
     user = result.data.user;
@@ -103,7 +107,7 @@ export default async function PracticePage({ params, searchParams }: { params: P
         : examSlug === 'topik' ? 'coreano'
           : examSlug === 'celpe-bras' ? 'portugues'
             : 'ingles';
-  const withAccessGate = (content: React.ReactNode) => <ExamAccessGate
+  const withAccessGate = (content: React.ReactNode) => open ? <OpenExamPractice>{content}</OpenExamPractice> : <ExamAccessGate
     access={access}
     authenticated={authenticated}
     freeClaimAvailable={freeClaimAvailable}
@@ -114,7 +118,7 @@ export default async function PracticePage({ params, searchParams }: { params: P
   if (slug === 'icfes') return withAccessGate(<PracticeClient
     exam={exam}
     mock={sanitizeIcfesMock(mock)}
-    secureIcfes={{ offerEnabled: isIcfesPassEnabled() }}
+    secureIcfes={{ offerEnabled: !open && isIcfesPassEnabled() }}
   />);
 
   if (slug === 'ielts') {
@@ -122,8 +126,8 @@ export default async function PracticePage({ params, searchParams }: { params: P
     const practiceSkill = query.mode === 'practice' && ['reading', 'writing', 'speaking'].includes(query.skill ?? '')
       ? query.skill as 'reading' | 'writing' | 'speaking'
       : undefined;
-    const runner = <IELTSPracticeClient exam={exam} mock={sanitizeIeltsMock(mock)} key={`${mock.id}:${practiceSkill ?? 'exam'}`} practiceSkill={practiceSkill} openAiPilot={isIeltsMockOnePilot(mockId)} />;
-    if (isIeltsMockOnePilot(mockId) && !practiceSkill) return runner;
+    const runner = <IELTSPracticeClient exam={exam} mock={sanitizeIeltsMock(mock)} key={`${mock.id}:${practiceSkill ?? 'exam'}`} practiceSkill={practiceSkill} openAiPilot={!open && isIeltsMockOnePilot(mockId)} />;
+    if (!open && isIeltsMockOnePilot(mockId) && !practiceSkill) return runner;
     return withAccessGate(practiceSkill
       ? <ExamPracticeLeadGate examSlug="ielts" mockId={mock.id} examName={`IELTS ${practiceSkill} · ${mock.title}`}>{runner}</ExamPracticeLeadGate>
       : runner);

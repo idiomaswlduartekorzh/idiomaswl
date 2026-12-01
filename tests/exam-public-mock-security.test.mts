@@ -1,3 +1,4 @@
+import { isOpenPracticeSet } from '../src/lib/exams/open-practice.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -5,7 +6,7 @@ import { EXAMS } from '../src/data/exams.ts';
 import { getGoetheA2PracticeMock, getGoetheB1PracticeMock, getMock } from '../src/data/mocks/index.ts';
 import { sanitizeExamMock } from '../src/lib/ielts/public-mock.ts';
 import { createExamLeadReceipt, verifyExamLeadReceipt } from '../src/lib/exams/lead-receipt.server.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import GOETHE_A1_PUBLIC_VISUALS from '../src/data/mocks/goethe-a1-public-visuals.json' with { type: 'json' };
 
 test('all published exam mocks remove objective keys and review insights before browser delivery', () => {
@@ -76,4 +77,34 @@ test('score access is resolved from the authenticated account and exact exam gra
   assert.match(source, /resolveExamAccessForUser\(user\.id, parsedExam\)/);
   assert.match(source, /examCan\(access\.level, 'save-result'\)/);
   assert.doesNotMatch(source.slice(source.indexOf('export async function hasExamScoreAccess')), /cookies\(\)/);
+});
+
+
+test('open practice only includes complete published assessments with locally served media', () => {
+  const expectedCounts: Record<string, number> = {
+    ielts: 20, toefl: 20, sat: 5, icfes: 20, goethe: 10,
+    'cils-celi': 18, 'delf-dalf': 2, topik: 10, 'celpe-bras': 19, 'cambridge-b2': 10,
+  };
+  for (const [slug, exam] of Object.entries(EXAMS)) {
+    const available = exam.mocks.filter(candidate => isOpenPracticeSet(slug, candidate.id));
+    assert.equal(available.length, expectedCounts[slug], slug);
+    for (const { id } of available) {
+      const mock = getMock(slug, id);
+      assert.ok(mock, `${slug}/${id}`);
+      for (const section of mock.sections) {
+        assert.notEqual(section.comingSoon, true, `${slug}/${id} part ${section.part}`);
+        const urls = [section.audioUrl, ...section.questions.flatMap(question => 'audioUrl' in question ? [question.audioUrl] : [])].filter((url): url is string => typeof url === 'string' && url.length > 0);
+        if (section.skill === 'listening') assert.ok(urls.length, `${slug}/${id} part ${section.part}: no listening stimulus`);
+        for (const url of urls) {
+          assert.ok(url.startsWith('/'), `${slug}/${id}: unverified remote media`);
+          const file = statSync(`public${url.split('?')[0]}`, { throwIfNoEntry: false });
+          assert.ok(file?.size, `${slug}/${id}: missing media ${url}`);
+        }
+      }
+    }
+  }
+  assert.ok(isOpenPracticeSet('icfes', 'welearn-2026-2-55'));
+  for (const [exam, id] of [['ielts', 'set-21'], ['goethe', 'a2-1'], ['goethe', 'b2-1'], ['celpe-bras', 'set-1'], ['icfes', 'mock-21'], ['cils-celi', 'cils-c1-4']]) {
+    assert.equal(isOpenPracticeSet(exam, id), false, `${exam}/${id}`);
+  }
 });

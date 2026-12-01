@@ -1,5 +1,6 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { scoreToeflBuildSentenceAttempt } from '@/lib/toefl/build-sentence-contract';
-import { hasDetailedExamResultsAccess } from '@/lib/exams/score-access.server';
+import { canScoreExamPractice, toeflScoringMockId, hasDetailedExamResultsAccess } from '@/lib/exams/score-access.server';
 import { TOEFL_BUILD_SENTENCE_SCORING_BY_OBJECT_ID } from '@/server/toefl/build-sentence-registry';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -14,7 +15,7 @@ function isSafeId(value: unknown): value is string {
 }
 
 export async function POST(request: Request) {
-  if (!await hasDetailedExamResultsAccess('toefl')) return Response.json({ error: 'detailed_results_required' }, { status: 403 });
+  if (!openExamPracticeEnabled() && !await hasDetailedExamResultsAccess('toefl')) return Response.json({ error: 'detailed_results_required' }, { status: 403 });
   try {
     const body: unknown = await request.json();
     if (!isRecord(body)
@@ -28,6 +29,9 @@ export async function POST(request: Request) {
       return Response.json({ error: 'invalid_build_sentence_score_request' }, { status: 400 });
     }
 
+    if (openExamPracticeEnabled() && !await canScoreExamPractice('toefl', toeflScoringMockId(body.objectId))) {
+      return Response.json({ error: 'verified_contact_required' }, { status: 403 });
+    }
     const scoring = Object.hasOwn(TOEFL_BUILD_SENTENCE_SCORING_BY_OBJECT_ID, body.objectId)
       ? TOEFL_BUILD_SENTENCE_SCORING_BY_OBJECT_ID[body.objectId]
       : undefined;

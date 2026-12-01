@@ -40,9 +40,10 @@ function dateLabel(value: string) {
 }
 
 export default function XpressMembershipClient({
-  examSlug, examLabel, initialOfferId, activeMembership, initialSubscription, classPurchasePath,
+  salesPaused, examSlug, examLabel, initialOfferId, activeMembership, initialSubscription, classPurchasePath,
   orderId, transactionId, wompiPublicKey, wompiDocuments, subscriptionIdempotencyKey, setupMessage,
 }: {
+  salesPaused: boolean;
   examSlug: XpressExamSlug;
   examLabel: string;
   initialOfferId: XpressMembershipOfferId;
@@ -71,7 +72,7 @@ export default function XpressMembershipClient({
   const selectedOffer = XPRESS_OFFERS.find((offer) => offer.id === offerId)!;
   const completingSource = subscription?.status === 'creating_source';
   const legacyCoverage = Boolean(activeMembership && (!subscription || completingSource) && activeMembership.examSlug === examSlug);
-  const recurringReady = (!subscription || completingSource) && Boolean(wompiDocuments) && acceptedTerms && acceptedPrivacy && acceptedRecurring && acceptedWompi;
+  const recurringReady = !salesPaused && (!subscription || completingSource) && Boolean(wompiDocuments) && acceptedTerms && acceptedPrivacy && acceptedRecurring && acceptedWompi;
 
   useEffect(() => {
     const form = formRef.current;
@@ -146,7 +147,9 @@ export default function XpressMembershipClient({
       <Link href="/dashboard/student" className={styles.back}>← Volver al panel</Link>
       <p className={styles.eyebrow}>WELEARN · XPRESS</p>
       <h1>Tu preparación para <span>{examLabel}</span></h1>
-      <p>Elige el nivel de acompañamiento para este examen. Todos los planes se renuevan cada 30 días y puedes cancelarlos desde tu panel.</p>
+      {salesPaused
+        ? <p>Las compras y renovaciones de exámenes están pausadas. <Link href={`/examenes/${examSlug}#practica`}>Ir a la práctica gratuita</Link>.</p>
+        : <p>Elige el nivel de acompañamiento para este examen. Todos los planes se renuevan cada 30 días y puedes cancelarlos desde tu panel.</p>}
     </header>
 
     {activeMembership && <section className={styles.active}>
@@ -157,15 +160,15 @@ export default function XpressMembershipClient({
     {subscription && <section className={`${styles.subscription} ${subscription.status === 'past_due' ? styles.subscriptionWarning : ''}`}>
       <div>
         <p className={styles.eyebrow}>SUSCRIPCIÓN</p>
-        <h2>{subscription.status === 'creating_source' ? 'Completa el medio de pago' : subscription.status === 'scheduled' ? 'Renovación programada' : subscription.status === 'pending_initial' ? 'Primer pago en proceso' : subscription.status === 'cancel_at_period_end' ? 'Renovación cancelada' : subscription.status === 'past_due' ? 'Pago pendiente' : 'Renovación automática activa'}</h2>
+        <h2>{salesPaused && subscription.status !== 'cancel_at_period_end' ? 'Renovación pausada' : subscription.status === 'creating_source' ? 'Completa el medio de pago' : subscription.status === 'scheduled' ? 'Renovación programada' : subscription.status === 'pending_initial' ? 'Primer pago en proceso' : subscription.status === 'cancel_at_period_end' ? 'Renovación cancelada' : subscription.status === 'past_due' ? 'Pago pendiente' : 'Renovación automática activa'}</h2>
         <p>{XPRESS_OFFERS.find((item) => item.id === subscription.offerId)?.name} · <strong>{formatCOP(subscription.amountInCents / 100)} COP</strong> por cada 30 días.</p>
-        {subscription.status === 'scheduled' && <p>Primer cobro automático: <strong>{dateLabel(subscription.initialChargeAt)}</strong>.</p>}
+        {!salesPaused && subscription.status === 'scheduled' && <p>Primer cobro automático: <strong>{dateLabel(subscription.initialChargeAt)}</strong>.</p>}
         {subscription.currentPeriodEnd && <p>Acceso pagado hasta: <strong>{dateLabel(subscription.currentPeriodEnd)}</strong>.</p>}
         {subscription.status === 'past_due' && <p>El último cobro no fue aprobado. Nunca generamos dos cobros para una misma orden.</p>}
       </div>
       <div className={styles.subscriptionActions}>
         {subscription.status === 'cancel_at_period_end'
-          ? <button disabled={busy} onClick={() => void manage('reactivate')}>Reactivar renovación</button>
+          ? !salesPaused && <button disabled={busy} onClick={() => void manage('reactivate')}>Reactivar renovación</button>
           : ['scheduled', 'active', 'past_due', 'pending_initial'].includes(subscription.status)
             ? <button disabled={busy} className={styles.cancelButton} onClick={() => void manage('cancel')}>Cancelar renovación</button>
             : null}
@@ -182,7 +185,7 @@ export default function XpressMembershipClient({
       <button className={styles.textButton} disabled={busy} onClick={() => void loadOrder()}>Actualizar estado</button>
     </section>}
 
-    <section className={styles.plans} aria-labelledby="plans-heading">
+    {!salesPaused && <section className={styles.plans} aria-labelledby="plans-heading">
       <p className={styles.eyebrow}>1 · ELIGE TU PLAN</p><h2 id="plans-heading">Elige cuánto quieres practicar</h2>
       <div className={styles.planGrid}>{XPRESS_OFFERS.map((offer) => {
         const disabled = Boolean(subscription);
@@ -199,14 +202,14 @@ export default function XpressMembershipClient({
               : 'Revisiones humanas, retroalimentación integral y plan de mejora personalizado.'}</span>
         </label>;
       })}</div>
-    </section>
+    </section>}
 
     <section className={styles.classes}><div>
       <p className={styles.eyebrow}>2 · CLASES OPCIONALES</p><h2>¿Quieres trabajar tus errores con un docente?</h2>
       <p>Las clases se compran por separado y muestran su propio reglamento antes del pago. Las condiciones de abajo pertenecen solo a Xpress.</p>
     </div><Link href={classPurchasePath}>Ver clases desde $320.000 →</Link></section>
 
-    {(!subscription || completingSource) && <section className={styles.terms}>
+    {!salesPaused && (!subscription || completingSource) && <section className={styles.terms}>
       <p className={styles.eyebrow}>3 · ANTES DEL PAGO</p><h2>Condiciones claras</h2>
       <div className={styles.termGrid}>{XPRESS_TERMS.map((term) => <article key={term.title}><h3>{term.title}</h3><p>{term.text}</p></article>)}</div>
       <label className={styles.check}><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} /><span><strong>Leí y acepto las condiciones de Xpress.</strong></span></label>

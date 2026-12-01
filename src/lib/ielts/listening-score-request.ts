@@ -36,7 +36,7 @@ function validateMultiSelectRecord(value: unknown, allowed: Set<string>): value 
       && item.every(choice => typeof choice === 'string' && /^[A-Z]$/.test(choice)));
 }
 
-export async function scoreIeltsListeningRequest(request: Request, hasDetailedAccess: boolean) {
+export async function scoreIeltsListeningRequest(request: Request, hasDetailedAccess: boolean | ((mockId: string) => Promise<boolean>)) {
   if (!hasDetailedAccess) return Response.json({ error: 'detailed_results_required' }, { status: 403 });
   try {
     const body: unknown = await request.json();
@@ -49,6 +49,9 @@ export async function scoreIeltsListeningRequest(request: Request, hasDetailedAc
       return Response.json({ error: 'invalid_ielts_listening_score_request' }, { status: 400 });
     }
 
+    if (typeof hasDetailedAccess === 'function' && !await hasDetailedAccess(body.mockId)) {
+      return Response.json({ error: 'verified_contact_required' }, { status: 403 });
+    }
     const mock = getMock('ielts', body.mockId);
     const practice = mock ? selectIeltsListeningPractice(mock) : null;
     if (!mock || !practice || practice.objectId !== body.objectId || practice.contentVersion !== body.contentVersion) {

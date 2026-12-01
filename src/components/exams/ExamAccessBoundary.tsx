@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { notFound } from 'next/navigation';
+import { openExamPracticeEnabled, openPracticeSet } from '@/lib/exams/open-practice.server';
+import OpenPracticeScoreGate from './OpenPracticeScoreGate';
 import { createClient } from '@/lib/supabase/server';
 import {
   hasClaimedFreeExamAccess,
@@ -11,6 +14,7 @@ import ExamAccessGate from './ExamAccessGate';
 export default async function ExamAccessBoundary({
   examSlug,
   examLabel,
+  mockId,
   language,
   children,
   lockedFallback,
@@ -18,6 +22,7 @@ export default async function ExamAccessBoundary({
 }: {
   examSlug: XpressExamSlug;
   examLabel: string;
+  mockId?: string;
   language: WelearnLanguage;
   children: ReactNode;
   /** Optional server-rendered shell that contains no protected assessment payload. */
@@ -25,6 +30,11 @@ export default async function ExamAccessBoundary({
   /** Discard protected children from the returned RSC tree unless this user may start. */
   redactLockedChildren?: boolean;
 }) {
+  if (mockId && openExamPracticeEnabled()) {
+    if (!openPracticeSet(examSlug, mockId)) notFound();
+    return <OpenPracticeScoreGate examSlug={examSlug} mockId={mockId} examName={examLabel}>{children}</OpenPracticeScoreGate>;
+  }
+
   let user: { id: string; email_confirmed_at?: string | null } | null = null;
   try {
     const supabase = await createClient();

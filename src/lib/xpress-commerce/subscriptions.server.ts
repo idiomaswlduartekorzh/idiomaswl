@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
+
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { escapeEmailHtml, sendCourseEmail } from '@/lib/course-pricing/email.server';
@@ -336,6 +338,10 @@ export async function deliverXpressSubscriptionNotifications(limit = 20) {
 export async function processDueXpressSubscriptions(limit = 10) {
   const db = createAdminClient();
   await db.rpc('finalize_xpress_subscription_cancellations').abortSignal(AbortSignal.timeout(8000));
+  if (openExamPracticeEnabled()) {
+    const notifications = await deliverXpressSubscriptionNotifications(limit * 2);
+    return { checked: 0, submitted: 0, pending: 0, notifications };
+  }
   const lease = randomUUID();
   const { data, error } = await db.rpc('claim_due_xpress_subscriptions', { p_lease: lease, p_limit: limit })
     .abortSignal(AbortSignal.timeout(10000));

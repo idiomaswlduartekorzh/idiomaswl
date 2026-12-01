@@ -1,3 +1,4 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { isToeflReportPaywallEnabled } from '@/lib/toefl/report-payment-config.server';
@@ -13,6 +14,9 @@ function noStore(response: NextResponse): NextResponse {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (openExamPracticeEnabled()) {
+    return Response.json({ code: 'exam_sales_paused', message: 'La práctica de exámenes está abierta. Las compras están pausadas.' }, { status: 409 });
+  }
   if (!isToeflReportPaywallEnabled()) {
     return noStore(NextResponse.json({ ok: false, error: 'El cobro del reporte todavía no está habilitado.' }, { status: 503 }));
   }

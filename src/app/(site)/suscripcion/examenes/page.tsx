@@ -1,3 +1,4 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
@@ -43,6 +44,7 @@ export default async function XpressMembershipPage({ searchParams }: { searchPar
     : 'exam-basic';
 
   return <XpressMembershipClient
+    salesPaused={openExamPracticeEnabled()}
     examSlug={exam.id as XpressExamSlug}
     examLabel={exam.label}
     initialOfferId={initialOfferId}

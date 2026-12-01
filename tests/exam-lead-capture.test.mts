@@ -46,12 +46,12 @@ test('los runners protegen el resultado con lead persistido o acceso autenticado
   assert.match(modal, /if \(!result\.ok \|\| !result\.id\)/)
   assert.match(modal, /mandatory \? 'exam-results' : 'simulacro'/)
   assert.match(saveLead, /isRequiredExamLead && \(!sanitize\(input\.name, 100\) \|\| input\.name\.trim\(\)\.length < 2 \|\| !email\)/)
-  // ICFES is no longer a public lead-gated runner: its private attempt endpoint
-  // requires an authenticated exam entitlement before it can save a result.
+  // A plan still authorizes grading in the legacy mode. Open mode requires
+  // a verified contact for the same set before grading or returning a result.
   assert.match(icfesApi, /currentExamScoreAccess\('icfes'\)/)
   assert.match(icfesApi, /!access \|\| !examCan\(access\.level, 'start-exam'\) \|\| !examCan\(access\.level, 'save-result'\)/)
   assert.match(icfesApi, /await persistIcfesSubmissionSummary/)
-  assert.match(icfesApi, /examCan\(access\.level, 'view-detailed-results'\) \? result : toIcfesTotalResult\(result\)/)
+  assert.match(icfesApi, /await hasOpenExamResult\('icfes', examId\)/)
   assert.match(goethe, /if \(!lead\.ok \|\| !lead\.id \|\| !lead\.receipt\)/)
   assert.match(publicRoute, /if \(!getIeltsReviewBlueprint\(mockId\)\) notFound\(\)/)
   assert.match(publicRoute, /if \(mock\.format !== 'toefl-2026'\) notFound\(\)/)
@@ -60,7 +60,7 @@ test('los runners protegen el resultado con lead persistido o acceso autenticado
   assert.match(toeflRunner, /onSuccess=\{async \(nextReceipt, nextBasicScore, access, leadReceipt\) => \{[\s\S]*?if \(access\.unlocked\) \{\s*setPhase\('scoring'\);\s*void goSubmit\(\);\s*\} else \{\s*setPhase\('results'\)/)
 
   for (const runner of [ielts, toefl]) {
-    assert.match(runner, /<label htmlFor="[^"]*whatsapp">WhatsApp<\/label>/)
+    assert.match(runner, /<label htmlFor="[^"]*whatsapp">WhatsApp o teléfono<\/label>/)
     assert.match(runner, /const leadResult = await saveLead/)
     assert.match(runner, /if \(!leadResult\.ok \|\| !leadResult\.id(?: \|\| !leadResult\.receipt)?\) throw new Error/)
   }

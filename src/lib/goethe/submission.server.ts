@@ -1,3 +1,4 @@
+import { hasOpenExamResult, openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import 'server-only'
 
 import { randomUUID } from 'node:crypto'
@@ -169,13 +170,17 @@ function objectiveSnapshot(mock: MockExam) {
 }
 
 async function prepareSubmission(request: Request, mockId: string, rawPayload: unknown, _leadReceipt: unknown): Promise<Response> {
-  if (!await hasExamScoreAccess('goethe', request)) return jsonError('Inicia sesión y activa Goethe antes de enviar el examen.', 403)
+  const openPractice = openExamPracticeEnabled();
+  if (!openPractice && !await hasExamScoreAccess('goethe', request)) return jsonError('Inicia sesión y activa Goethe antes de enviar el examen.', 403)
   const resolved = resolveMock(mockId)
   if (!resolved) return jsonError('Este simulacro todavía no admite entregas verificables.', 404)
   const { mock, contentVersion } = resolved
   const validated = validatePayload(rawPayload, mock, contentVersion)
   if (!validated.ok) return jsonError(validated.error, 400)
   const payload = validated.payload
+  if (openPractice && !await hasOpenExamResult('goethe', mockId, payload.email.toLowerCase())) {
+    return jsonError('Confirma tus datos para enviar este simulacro.', 403);
+  }
   const ipAllowed = await consumeExamReviewRateLimit({ namespace: 'goethe-submit-ip', identifier: clientIp(request), limit: 100, windowSeconds: 3600 })
   const emailAllowed = ipAllowed && await consumeExamReviewRateLimit({ namespace: 'goethe-submit-email', identifier: payload.email, limit: 8, windowSeconds: 3600 })
   if (!ipAllowed || !emailAllowed) return jsonError('Alcanzaste el límite de entregas por ahora. Espera antes de intentarlo otra vez.', 429, { 'retry-after': '3600' })
@@ -241,9 +246,13 @@ async function completeSubmission(mockId: string, submissionId: unknown, token: 
   }
   const admin = createAdminClient()
   const { data: submission, error: readError } = await admin.from('exam_submissions')
-    .select('id, user_id, objective_answers, speaking_audio_paths, speaking_audio_metadata, submission_status')
+    .select('id, user_id, user_email, objective_answers, speaking_audio_paths, speaking_audio_metadata, submission_status')
     .eq('id', submissionId).eq('exam_slug', 'goethe').eq('mock_id', mockId).maybeSingle()
   if (readError || !submission) return jsonError('No encontramos la entrega para confirmarla.', 404)
+  const openPractice = openExamPracticeEnabled();
+  if (openPractice && (!submission.user_email || !await hasOpenExamResult('goethe', mockId, String(submission.user_email).toLowerCase()))) {
+    return jsonError('Confirma tus datos para ver el resultado.', 403);
+  }
   const objective = (submission.objective_answers ?? {}) as { answers?: Record<string, number>; formValues?: Record<string, string> }
   const automatic = scoreGoetheAutomatic(resolved.mock, objective.answers ?? {}, objective.formValues ?? {})
   if (submission.submission_status !== 'submitted') {
@@ -268,7 +277,7 @@ async function completeSubmission(mockId: string, submissionId: unknown, token: 
     ok: true,
     submissionId,
     completionToken: token,
-    automatic: xpressAccess.detailedResults ? automatic : null,
+    automatic: openPractice || xpressAccess.detailedResults ? automatic : null,
     totalScore: automatic.automaticScaled,
     xpressAccess: xpressAccess.access,
   })
@@ -283,8 +292,11 @@ export async function handleGoetheSubmissionRequest(request: Request, mockId: st
 }
 
 export async function handleGoetheResultRequest(request: Request, mockId: string): Promise<Response> {
-  const access = await currentExamScoreAccess('goethe')
-  if (!access || !examCan(access.level, 'view-detailed-results')) {
+  const openPractice = openExamPracticeEnabled();
+  const access = openPractice ? null : await currentExamScoreAccess('goethe');
+  const mayReview = openPractice ? await hasOpenExamResult('goethe', mockId)
+    : access && examCan(access.level, 'view-detailed-results');
+  if (!mayReview) {
     return jsonError('Este plan solo incluye el puntaje total.', 403)
   }
   const url = new URL(request.url)

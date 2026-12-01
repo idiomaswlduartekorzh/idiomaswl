@@ -1,5 +1,8 @@
 'use client';
 
+import { useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -325,6 +328,9 @@ export default function IeltsGuidedMockCoach({ data }: { data: IeltsGuidedMockDa
   const [listeningMode, setListeningMode] = useState<GuidedMode>('practice');
   const [readingMode, setReadingMode] = useState<GuidedMode>('practice');
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const openPractice = useOpenExamPractice();
+  const requestResult = usePracticeResult();
+  const [resultVisible, setResultVisible] = useState(false);
   const [reviewed, setReviewed] = useState<string[]>([]);
   const [writingBand, setWritingBand] = useState<BandLevel>('5.5');
   const [speakingBand, setSpeakingBand] = useState<BandLevel>('5.5');
@@ -413,6 +419,7 @@ export default function IeltsGuidedMockCoach({ data }: { data: IeltsGuidedMockDa
     setReadingMode('practice');
     setAnswers({});
     setReviewed([]);
+    setResultVisible(false);
     setWritingReviewed(false);
     setSpeakingReviewed(false);
   };
@@ -566,6 +573,12 @@ export default function IeltsGuidedMockCoach({ data }: { data: IeltsGuidedMockDa
             {activeSkill === 'speaking' && <><div className={styles.lessonHeader}><div><span className={styles.lessonTag}>Speaking · Part 2</span><h2>Dos niveles, una misma cue card.</h2><p>El guion, sus criterios y el estado del audio se conectan por set.</p></div></div>{!speaking || !speakingSample ? <ReferencePending skill="Speaking" /> : <div className={styles.referenceLayout}><div className={styles.cueCard}><span>Cue card</span><h3>{speaking.cueCard}</h3><p>You should say:</p><ul>{speaking.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul></div><div className={styles.bandSelector}>{(['5.5', '9.0'] as BandLevel[]).map(band => <button key={band} type="button" className={speakingBand === band ? styles.bandActive : undefined} onClick={() => setSpeakingBand(band)}><span>Banda</span><strong>{band === '9.0' ? '9' : band}</strong></button>)}</div><article className={styles.speakingSample}><div className={styles.samplePaperTop}><div><span>{speakingSample.label}</span><strong>Respuesta narrada</strong></div></div><p className={styles.sampleVerdict}>{speakingSample.verdict}</p>{speakingSample.audio.ready && speakingSample.audio.url ? <audio controls preload="metadata" src={speakingSample.audio.url} /> : <div className={styles.audioPending}><div><Volume2 size={19} /><span>Audio final</span></div><strong>Preparado para Chatterbox</strong><p>El reproductor se activa sólo después de producción y revisión.</p></div>}<details className={styles.transcript}><summary>Leer transcripción completa</summary><div>{speakingSample.transcript.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></details></article><div className={styles.criteriaGrid}>{speakingSample.criteria.map(([criterion, note], index) => <div key={criterion}><span>0{index + 1}</span><strong>{criterion}</strong><p>{note}</p></div>)}</div><div className={styles.noticeStrip} role="note"><span>Aviso pedagógico</span><strong>{speaking.pedagogicalNotice}</strong></div><button type="button" className={styles.primaryButton} onClick={() => setSpeakingReviewed(true)}>{speakingReviewed ? 'Comparación revisada' : 'Marcar como revisada'}</button></div>}</>}
           </div>
         </section>
+        {openPractice && total > 0 && completed === total && <section className={styles.noticeStrip} aria-live="polite">
+          <strong>Guía completada</strong>
+          {resultVisible
+            ? <p>Acertaste {correctItemIds.size} de {objectiveItems.length} preguntas. Revisaste {listeningReviewed} de Listening y {readingReviewed} de Reading{writingReviewed && speakingReviewed ? ', y completaste las referencias de Writing y Speaking' : ''}.</p>
+            : <button type="button" className={styles.primaryButton} onClick={() => requestResult(() => setResultVisible(true))}>Ver mi resultado</button>}
+        </section>}
         <footer className={styles.pageFooter}><div><strong>Práctica de preparación no oficial de WeLearn.</strong><span>Las claves y evidencias provienen del mismo mock revisado. Este recorrido no predice una banda oficial.</span></div><button type="button" onClick={reset}><RotateCcw size={15} /> Reiniciar progreso</button></footer>
       </div>
     </main>

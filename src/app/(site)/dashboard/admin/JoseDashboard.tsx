@@ -560,6 +560,7 @@ export default function JoseDashboard({ data, viewer }: { data: DashboardData; v
                               </span>
                             </td>
                             <td style={{ padding: '10px 12px' }}>
+                              {lead.profile_data?.email_verified === true && <small>Correo verificado · {lead.profile_data.practice_mode === 'guided' ? 'Práctica guiada' : 'Simulacro'}</small>}
                               {lead.exam_score ? (
                                 <span style={{ fontWeight: 700, color: A, fontSize: 13 }}>{lead.exam_score}</span>
                               ) : <span style={{ color: MUTED }}>—</span>}

@@ -1,3 +1,4 @@
+import { hasOpenExamResult, openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import 'server-only';
 import { hasExamScoreAccess } from '@/lib/exams/score-access.server';
 import { isIeltsMockOnePilot } from './mock-one-pilot';
@@ -199,7 +200,8 @@ function ieltsBasicScore(value: unknown): string {
 }
 
 async function prepareSubmission(request: Request, mockId: string, rawPayload: unknown): Promise<Response> {
-  if (!isIeltsMockOnePilot(mockId) && !await hasExamScoreAccess('ielts', request)) return Response.json({ ok: false, error: 'Registra tus datos antes de enviar el examen.' }, { status: 403 });
+  const openPractice = openExamPracticeEnabled();
+  if (!openPractice && !isIeltsMockOnePilot(mockId) && !await hasExamScoreAccess('ielts', request)) return Response.json({ ok: false, error: 'Registra tus datos antes de enviar el examen.' }, { status: 403 });
   const blueprint = getIeltsReviewBlueprint(mockId);
   const mock = blueprint ? await loadIeltsMock(mockId) : null;
   const speakingAssignment = blueprint ? await getIeltsSpeakingAssignment(mockId) : null;
@@ -217,6 +219,9 @@ async function prepareSubmission(request: Request, mockId: string, rawPayload: u
   const validated = validatePayload(rawPayload, speakingAssignment);
   if (!validated.ok) return jsonError(validated.error, 400);
   const payload = validated.payload;
+  if (openPractice && !await hasOpenExamResult('ielts', mockId, payload.email.toLowerCase())) {
+    return jsonError('Confirma tus datos para enviar este simulacro.', 403);
+  }
   const ipAllowed = await consumeIeltsRateLimit({
     namespace: 'ielts-submit-ip',
     identifier: clientIp(request),
@@ -326,20 +331,24 @@ async function completeSubmission(mockId: string, submissionId: unknown, complet
   const admin = createAdminClient();
   const { data: submission, error: readError } = await admin
     .from('exam_submissions')
-    .select('id, user_id, skills, speaking_audio_paths, speaking_audio_metadata, submission_status')
+    .select('id, user_id, user_email, skills, speaking_audio_paths, speaking_audio_metadata, submission_status')
     .eq('id', submissionId)
     .eq('exam_slug', 'ielts')
     .eq('mock_id', mockId)
     .eq('mock_title', blueprint.mockTitle)
     .maybeSingle();
   if (readError || !submission) return jsonError('No encontramos la entrega para confirmarla.', 404);
+  const openPractice = openExamPracticeEnabled();
+  if (openPractice && (!submission.user_email || !await hasOpenExamResult('ielts', mockId, String(submission.user_email).toLowerCase()))) {
+    return jsonError('Confirma tus datos para ver el resultado.', 403);
+  }
   if (submission.submission_status === 'submitted') {
-    const pilot = isIeltsMockOnePilot(mockId);
+    const pilot = !openPractice && isIeltsMockOnePilot(mockId);
     const xpressAccess = !pilot && submission.user_id
       ? await recordXpressSubmissionAccess({ userId: String(submission.user_id), examSlug: 'ielts', submissionId })
       : { access: 'public' as const, detailedResults: false, personalizedFeedback: false };
-    const reviewMock = xpressAccess.detailedResults || pilot ? await loadIeltsMock(mockId) : null;
-    if ((xpressAccess.detailedResults || pilot) && !reviewMock) return jsonError('No pudimos cargar la revisión del simulacro.', 500);
+    const reviewMock = xpressAccess.detailedResults || pilot || openPractice ? await loadIeltsMock(mockId) : null;
+    if ((xpressAccess.detailedResults || pilot || openPractice) && !reviewMock) return jsonError('No pudimos cargar la revisión del simulacro.', 500);
     return Response.json({ ok: true, submissionId, reviewMock, basicScore: ieltsBasicScore(submission.skills), xpressAccess: pilot ? 'free-sample' : xpressAccess.access });
   }
 
@@ -367,12 +376,12 @@ async function completeSubmission(mockId: string, submissionId: unknown, complet
     .select('id')
     .maybeSingle();
   if (updateError || !updated) return jsonError('Los archivos llegaron, pero no pudimos cerrar la entrega. Inténtalo otra vez.', 500);
-  const pilot = isIeltsMockOnePilot(mockId);
+  const pilot = !openPractice && isIeltsMockOnePilot(mockId);
   const xpressAccess = !pilot && submission.user_id
     ? await recordXpressSubmissionAccess({ userId: String(submission.user_id), examSlug: 'ielts', submissionId })
     : { access: 'public' as const, detailedResults: false, personalizedFeedback: false };
-  const reviewMock = xpressAccess.detailedResults || pilot ? await loadIeltsMock(mockId) : null;
-  if ((xpressAccess.detailedResults || pilot) && !reviewMock) return jsonError('La entrega quedó guardada, pero no pudimos cargar la revisión. Inténtalo otra vez.', 500);
+  const reviewMock = xpressAccess.detailedResults || pilot || openPractice ? await loadIeltsMock(mockId) : null;
+  if ((xpressAccess.detailedResults || pilot || openPractice) && !reviewMock) return jsonError('La entrega quedó guardada, pero no pudimos cargar la revisión. Inténtalo otra vez.', 500);
   return Response.json({ ok: true, submissionId, reviewMock, basicScore: ieltsBasicScore(submission.skills), xpressAccess: pilot ? 'free-sample' : xpressAccess.access });
 }
 
