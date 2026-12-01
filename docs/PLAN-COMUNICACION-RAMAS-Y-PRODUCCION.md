@@ -1680,3 +1680,9 @@ La recuperación termina cuando:
 - `/conjugador` y `/api/conjugador` cubren 85.171 fichas en inglés, francés, alemán, portugués de Brasil, italiano, ruso, japonés y coreano. Herramientas muestra ocho tarjetas con enlaces HTML directos. Cada idioma tiene título, descripción, URL canónica y migas de navegación propias, y figura en el sitemap. Cada lista incluye las atribuciones y licencias de sus datos.
 - Pasaron 14 pruebas de regresión, la auditoría estructural de las 85.171 fichas, los índices reproducibles, ESLint y TypeScript de los archivos afectados. Pasaron los controles de catálogo, navegación y SEO. En Chromium se abrió una ficha de cada idioma desde una forma conjugada, incluidos los tres idiomas nuevos a 320 px. Se comprobó el manejo de composición IME y de rutas con caracteres nativos.
 - Producción. El [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/7nhANuhEhfR1M3aeaXSPi49ajLQs) compiló ese commit y se asignó a `www.idiomaswl.com`. Se verificaron los ocho enlaces en el HTML de Herramientas, las canónicas, las migas estructuradas, `robots.txt` y el sitemap. En Chromium pasaron los ocho recorridos públicos desde Herramientas hasta la ficha, incluidas pruebas a 320, 390 y 1280 px.
+
+### Resaltado de las formas verbales
+
+- Estado `EN_VALIDACION`. Rama `codex/conjugador-en-fr`, con base actualizada a `origin/main@6e0ff2623`.
+- Las fichas muestran las terminaciones en rojo con subrayado continuo y los cambios de la forma en azul con subrayado punteado. El resaltado se genera al renderizar las formas existentes y se omite cuando no hay una separación reconocible.
+- Verificación en Chromium de los ocho idiomas, con modo claro en escritorio y modo oscuro a 320 px. Se comprobaron los segmentos de `harnesses`, `harnessed`, `harnessing` y `arbeitet`, entre otros. Pasaron las pruebas del conjugador, ESLint, TypeScript de los archivos afectados y el control del catálogo de práctica.

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowDownRight, ArrowRight, BookOpen } from 'lucide-react'
 import { getVerb, verbCount } from '@/lib/conjugador/catalog'
+import { createFormHighlighter } from '@/lib/conjugador/form-highlights'
 import { conjugatorPath, isLanguage, LANGUAGES, verbSlug } from '@/lib/conjugador/shared'
 import type { Language, VerbEntry } from '@/lib/conjugador/shared'
 import SearchVerb from '../SearchVerb'
@@ -66,6 +67,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function Conjugation({ entry, language }: { entry: VerbEntry; language: Language }) {
   const lang = LANGUAGES[language]
+  const highlight = createFormHighlighter(language, entry)
+  const groups = entry.groups.map((group) => ({
+    ...group,
+    tables: group.tables.map((table) => ({
+      ...table,
+      rows: table.rows.map((row) => ({
+        ...row,
+        forms: row.forms.map((form) => ({ form, parts: highlight(table.title, row.label, form) })),
+      })),
+    })),
+  }))
+  const hasHighlights = groups.some((group) => group.tables.some((table) =>
+    table.rows.some((row) => row.forms.some(({ parts }) => parts.some((part) => part.kind))),
+  ))
   const captionLanguage = ['frances', 'aleman', 'portugues', 'italiano'].includes(language) ? lang.code : undefined
   return (
     <section className={styles.result} id="conjugacion" tabIndex={-1} aria-labelledby="verbo">
@@ -81,14 +96,20 @@ function Conjugation({ entry, language }: { entry: VerbEntry; language: Language
         </Link>
       </header>
       {entry.note && <p className={styles.note}>{entry.note}</p>}
-      {entry.groups.length > 1 && (
+      {hasHighlights && (
+        <ul className={styles.formLegend} aria-label="Colores de las formas verbales">
+          <li className={styles.ending}>Terminación</li>
+          <li className={styles.change}>Cambio en la forma</li>
+        </ul>
+      )}
+      {groups.length > 1 && (
         <nav className={styles.jumpLinks} aria-label="Grupos de conjugaciones">
-          {entry.groups.map((group, index) => (
+          {groups.map((group, index) => (
             <a key={group.title} href={'#formas-' + index}>{group.title} <ArrowDownRight size={14} aria-hidden="true" /></a>
           ))}
         </nav>
       )}
-      {entry.groups.map((group, index) => (
+      {groups.map((group, index) => (
         <section key={group.title} id={'formas-' + index} className={styles.group} aria-labelledby={'titulo-' + index}>
           <h3 id={'titulo-' + index}>{group.title}</h3>
           {group.note && <p className={styles.note}>{group.note}</p>}
@@ -101,7 +122,15 @@ function Conjugation({ entry, language }: { entry: VerbEntry; language: Language
                     {table.rows.map((row) => (
                       <tr key={row.label}>
                         <th scope="row">{row.label}</th>
-                        <td lang={lang.code}>{row.forms.map((form) => <span key={form}>{form}</span>)}</td>
+                        <td lang={lang.code}>
+                          {row.forms.map(({ form, parts }) => (
+                            <span key={form} className={styles.formValue}>
+                              {parts.map((part, index) => part.kind ? (
+                                <span key={index} className={styles[part.kind]} data-form-part={part.kind}>{part.text}</span>
+                              ) : part.text)}
+                            </span>
+                          ))}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { GET } from '../src/app/api/conjugador/route.ts'
 import { getVerb, searchVerbs, verbCount } from '../src/lib/conjugador/catalog.ts'
+import { createFormHighlighter } from '../src/lib/conjugador/form-highlights.ts'
 import { LANGUAGES, normalize, verbSlug } from '../src/lib/conjugador/shared.ts'
 import type { Language } from '../src/lib/conjugador/shared.ts'
 
@@ -25,6 +26,42 @@ test('English lookup preserves an irregular phrasal verb and resolves past forms
   assert.ok(forms('ingles', 'lie', 'Pasado simple').includes('lied'))
   assert.ok(forms('ingles', 'lie', 'Presente perfecto').includes('has lain'))
   assert.equal(searchVerbs('ingles', 'she has lied')[0]?.lemma, 'lie')
+})
+
+test('conjugation colors separate visible endings from changes while preserving the original forms', () => {
+  const examples = [
+    ['ingles', 'harness', 'Presente simple', 'harnesses', [['es', 'ending']]],
+    ['ingles', 'harness', 'Pasado simple', 'harnessed', [['ed', 'ending']]],
+    ['ingles', 'harness', 'Presente continuo', 'am harnessing', [['ing', 'ending']]],
+    ['ingles', 'harness', 'Voz activa', 'while harnessing', [['ing', 'ending']]],
+    ['ingles', 'harness', 'Futuro con going to', 'am going to harness', []],
+    ['ingles', 'study', 'Presente simple', 'studies', [['i', 'change'], ['es', 'ending']]],
+    ['ingles', 'stop', 'Presente continuo', 'am stopping', [['p', 'change'], ['ing', 'ending']]],
+    ['ingles', 'take-off', 'Pasado simple', 'took off', [['oo', 'change']]],
+    ['aleman', 'arbeiten', 'Präsens', 'arbeitet', [['e', 'change'], ['t', 'ending']]],
+    ['aleman', 'arbeiten', 'Präsens', 'arbeiten', [['en', 'ending']]],
+    ['aleman', 'arbeiten', 'Präteritum', 'arbeitete', [['e', 'change'], ['te', 'ending']]],
+    ['aleman', 'arbeiten', 'Perfekt', 'habe gearbeitet', [['ge', 'change'], ['e', 'change'], ['t', 'ending']]],
+    ['aleman', 'fahren', 'Präsens', 'fährt', [['ä', 'change'], ['t', 'ending']]],
+    ['aleman', 'aufstehen', 'Präsens', 'stehe auf', [['e', 'ending']]],
+    ['frances', 'manger', 'Présent', 'nous mangeons', [['e', 'change'], ['ons', 'ending']]],
+    ['portugues', 'falar', 'Futuro do presente', 'falarei', [['ei', 'ending']]],
+    ['italiano', 'finire', 'Presente', 'finisco', [['isc', 'change'], ['o', 'ending']]],
+    ['ruso', 'читать', 'Presente', 'читаю', [['ю', 'ending']]],
+    ['japones', '行く', 'Forma llana', '行った', [['っ', 'change'], ['た', 'ending']]],
+    ['coreano', '먹다', 'Presente', '먹습니다', [['습니다', 'ending']]],
+  ] as const
+
+  for (const [language, lemma, title, form, marked] of examples) {
+    const entry = getVerb(language, lemma)
+    assert.ok(entry, lemma)
+    const table = entry.groups.flatMap((group) => group.tables).find((item) => item.title === title)
+    const row = table?.rows.find((item) => item.forms.includes(form))
+    assert.ok(row, form)
+    const parts = createFormHighlighter(language, entry)(title, row.label, form)
+    assert.equal(parts.map((part) => part.text).join(''), form)
+    assert.deepEqual(parts.filter((part) => part.kind).map((part) => [part.text, part.kind]), marked, form)
+  }
 })
 
 test('French lookup preserves accents, clitics, agreement and real ambiguity', () => {
