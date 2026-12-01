@@ -10,13 +10,15 @@ import {
   type FaqItem,
 } from '@/components/kids/KidsShared';
 import { BUSINESS_ID, HAS_MAP, SEDE, localBusinessNode } from '@/components/hub/localBusiness';
+import KidsChoiceExercise from '@/components/kids/KidsChoiceExercise';
+import practice from '@/components/kids/KidsPractice.module.css';
 import styles from './kids.module.css';
 
 const BASE = 'https://www.idiomaswl.com';
 const CANONICAL = `${BASE}/kids`;
 const TITLE = 'Clases de inglés para niños en Bucaramanga | WeLearn Kids';
 const DESCRIPTION =
-  'Inglés para niños de 8 a 12 años. Elige clases de inglés general, programación de videojuegos o ajedrez con inglés. Consulta cupos en Bucaramanga y online.';
+  'Clases de inglés para niños de 8 a 12 años en Bucaramanga y online. Prueba ejercicios y conoce inglés general, ajedrez y programación de videojuegos.';
 const IMAGE = {
   url: '/images/kids/kids-hero-colaboracion.jpg',
   width: 1881,
@@ -50,7 +52,7 @@ const options = [
     description: 'Para niños que quieren empezar desde cero o seguir avanzando con clases de inglés acordes a su nivel.',
     outcome: 'Escuchar, conversar, leer y escribir sobre situaciones de su día a día.',
     href: '#ingles-general',
-    link: 'Ver cómo es una clase de inglés general',
+    link: 'Probar ejercicios de inglés general',
   },
   {
     name: 'Programación de videojuegos con inglés',
@@ -80,6 +82,10 @@ const faqs: FaqItem[] = [
   {
     question: '¿Puede empezar si sabe poco inglés?',
     answer: 'Sí. Un principiante puede empezar con demostraciones, apoyos visuales, palabras y frases breves. A medida que gana confianza, puede sostener intercambios y explicar sus ideas con más detalle.',
+  },
+  {
+    question: '¿Qué ejercicios de inglés puede hacer en casa un niño de 8 a 12 años?',
+    answer: 'Puede leer un perfil corto, buscar una palabra que confirme su respuesta y decir en voz alta una frase sobre sus gustos. Si ya puede formar frases, puede ampliar la respuesta con una razón o hacerle la misma pregunta a otra persona.',
   },
   {
     question: '¿Puedo consultar durante el año escolar?',
@@ -186,6 +192,7 @@ export default function KidsPage() {
               <a className={styles.secondaryButton} href="#experiencias">Comparar opciones</a>
             </div>
             <p className={styles.ctaNote}>Atendemos por WhatsApp durante todo el año.</p>
+            <a className={styles.heroPracticeLink} href="#ingles-general">Probar ejercicios de inglés para niños</a>
           </div>
           <figure className={styles.heroFigure}>
             <div className={styles.imageFrame}>
@@ -225,21 +232,63 @@ export default function KidsPage() {
       </section>
 
       <section className={`${styles.section} ${styles.sectionSoft} ${styles.kidsHomeSection}`} id="ingles-general" aria-labelledby="kids-general">
-        <div className={`${styles.wrap} ${styles.split}`}>
-          <div className={styles.prose}>
-            <header className={styles.sectionHeading}>
-              <h2 id="kids-general">¿Cómo son las clases de inglés general?</h2>
-              <p>
-                Esta opción con tutor acompaña a niños de 8 a 12 años que quieren construir una base de inglés
-                o ampliar la que ya tienen. Se trabaja con situaciones que conocen, como hablar de
-                su familia, contar lo que hicieron o pedir ayuda.
+        <div className={styles.wrap}>
+          <header className={styles.sectionHeading}>
+            <h2 id="kids-general">Ejercicios de inglés para niños de 8 a 12 años</h2>
+            <p>
+              Prueba una muestra de inglés general sobre los pasatiempos. Tu hijo lee dos perfiles,
+              completa una frase y cuenta qué le gusta hacer. Puede empezar aquí mismo, sin registrarse.
+            </p>
+          </header>
+          <div className={practice.grid}>
+            <article className={practice.card}>
+              <h3>Lee y encuentra la pista</h3>
+              <p className={practice.prompt} lang="en">
+                <strong>Ana:</strong> I like to draw cats.<br />
+                <strong>Nico:</strong> I like to play chess after school.
               </p>
-            </header>
-            <ul className={styles.kidsSkills}>
-              <li><strong>Escucha y conversación.</strong> Entender preguntas, responder y aprender a hacerlas.</li>
-              <li><strong>Lectura y escritura.</strong> Comprender textos breves y escribir frases o mensajes propios.</li>
-              <li><strong>Vocabulario y gramática en uso.</strong> Aprender palabras y estructuras para expresar ideas concretas.</li>
-            </ul>
+              <p lang="en">Who likes to draw cats?</p>
+              <KidsChoiceExercise
+                label="¿A quién le gusta dibujar gatos?"
+                options={['Nico', 'Ana', 'Both']}
+                correctIndex={1}
+                explanation="Ana dice que le gusta dibujar gatos."
+                hint="Busca quién escribió «draw cats»."
+              />
+            </article>
+            <article className={practice.card}>
+              <h3>Completa la frase</h3>
+              <p>Imagina que te gusta nadar. Elige la palabra que falta.</p>
+              <p className={practice.prompt} lang="en">I like to ___.</p>
+              <KidsChoiceExercise
+                label="Completa la frase sobre nadar"
+                options={['swim', 'swimming', 'swims']}
+                correctIndex={0}
+                explanation="Después de «like to» usamos el verbo base, como «swim»."
+                hint="Elige el verbo sin las terminaciones «-ing» o «-s»."
+              />
+            </article>
+            <article className={practice.card}>
+              <h3>Cuenta qué te gusta hacer</h3>
+              <p className={practice.prompt} lang="en">What do you like to do?</p>
+              <p>Responde en voz alta o en un cuaderno. Puedes empezar con <span lang="en">“I like to…”</span> y, si quieres explicar por qué, añadir <span lang="en">“because…”</span>.</p>
+              <details className={practice.solution}>
+                <summary>Ver una respuesta de ejemplo</summary>
+                <p lang="en">I like to draw because I like colors.</p>
+                <p>Me gusta dibujar porque me gustan los colores.</p>
+              </details>
+            </article>
+          </div>
+          <div className={styles.practiceFollowup}>
+            <div className={styles.prose}>
+              <h3>¿Cómo se practica en una clase con tutor?</h3>
+              <p>
+                En inglés general se trabajan comprensión oral, conversación, lectura y escritura según el nivel.
+                Con este mismo tema, el tutor puede hacerle la pregunta en voz alta, darle tiempo para responder
+                y ayudarle a hacer una pregunta de vuelta. Si ya arma frases, puede pedirle que compare dos
+                pasatiempos o explique por qué prefiere uno.
+              </p>
+            </div>
             <a
               className={styles.textLink}
               href={kidsWhatsApp(CONSULTA_GENERAL)}
@@ -250,15 +299,6 @@ export default function KidsPage() {
               Consultar clases de inglés general <span aria-hidden="true">→</span>
             </a>
           </div>
-          <aside className={`${styles.note} ${styles.lessonExample}`} aria-labelledby="kids-lesson">
-            <p className={styles.eyebrow}>Ejemplo de clase</p>
-            <h3 id="kids-lesson">Mi pasatiempo favorito</h3>
-            <ol>
-              <li>Escucha <q lang="en">What do you like to do?</q> y asocia la pregunta con imágenes de pasatiempos.</li>
-              <li>Responde <q lang="en">I like to draw</q> o usa otro verbo para contar lo que le gusta hacer.</li>
-              <li>Lee dos perfiles breves y escribe uno propio. Si ya tiene una base, añade una razón con <q lang="en">because</q>.</li>
-            </ol>
-          </aside>
         </div>
       </section>
 

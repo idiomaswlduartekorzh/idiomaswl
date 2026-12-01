@@ -11,6 +11,8 @@ import {
   type FaqItem,
 } from '@/components/kids/KidsShared';
 import { localBusinessNode } from '@/components/hub/localBusiness';
+import KidsChoiceExercise from '@/components/kids/KidsChoiceExercise';
+import practice from '@/components/kids/KidsPractice.module.css';
 import styles from '../kids.module.css';
 
 const CANONICAL = 'https://www.idiomaswl.com/kids/ingles-programacion-videojuegos';
@@ -18,7 +20,7 @@ const CANONICAL = 'https://www.idiomaswl.com/kids/ingles-programacion-videojuego
 export const metadata: Metadata = {
   title: 'Programación para niños en Bucaramanga | Videojuegos',
   description:
-    'Curso de programación para niños de 8 a 12 años en Bucaramanga y online: crea un videojuego con lógica visual mientras practica inglés.',
+    'Programación para niños de 8 a 12 años en Bucaramanga y online. Prueba una regla de videojuego en inglés y conoce cómo se crea con bloques.',
   keywords: [
     'programación para niños Bucaramanga',
     'curso de programación para niños',
@@ -163,8 +165,8 @@ export default function KidsProgrammingPage() {
               >
                 Consultar horarios y precios
               </a>
-              <a className={styles.secondaryButton} href="#ruta">
-                Ver la ruta del proyecto
+              <a className={styles.secondaryButton} href="#ejercicio-programacion">
+                Probar un ejercicio
               </a>
             </div>
           </div>
@@ -245,28 +247,30 @@ export default function KidsProgrammingPage() {
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={`${styles.section} ${styles.kidsHomeSection}`} id="ejercicio-programacion">
         <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="Un proyecto posible"
-            title="Ejemplo: Space Collector, un juego de recoger objetos"
-            lead="El proyecto final puede cambiar, pero este ejemplo muestra cómo una mecánica sencilla crea muchas oportunidades de usar inglés sin convertir la actividad en una lista de vocabulario."
-          />
-          <div className={styles.cardGrid}>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>1</span>
-              <h3>El reto</h3>
-              <p>Move the character, collect five stars and avoid the asteroid. El niño comprende la meta antes de construir.</p>
-            </article>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>2</span>
-              <h3>La lógica</h3>
-              <p>When the key is pressed, move. If the character touches a star, change the score. Las reglas tienen un efecto visible.</p>
-            </article>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>3</span>
-              <h3>La explicación</h3>
-              <p>“My game is called…”, “The player has to…” y “I fixed…” convierten la creación en una pequeña presentación.</p>
+          <div className={styles.split}>
+            <div>
+              <SectionHeading
+                eyebrow="Ejercicio de programación e inglés"
+                title="Space Collector: prueba una regla del videojuego"
+                lead="Imagina un juego en el que tu personaje recoge estrellas. Con una regla de programación por bloques decides qué tiene que pasar antes de sumar un punto."
+              />
+              <Link className={styles.textLink} href="/kids#ingles-general">
+                Probar los ejercicios de inglés general <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <article className={practice.card}>
+              <h3>¿Cuándo cambia el puntaje?</h3>
+              <p className={practice.prompt} lang="en">If the player touches a star, add one point.</p>
+              <p>El personaje pasa cerca de la estrella, pero no la toca. ¿Qué ocurre?</p>
+              <KidsChoiceExercise
+                label="Elige qué pasa con el puntaje"
+                options={['Add one point', 'Lose one point', 'The score stays the same']}
+                correctIndex={2}
+                explanation="Para sumar el punto, el personaje tiene que tocar la estrella."
+                hint="La parte que empieza por «if» dice cuándo se cumple la regla."
+              />
             </article>
           </div>
         </div>
