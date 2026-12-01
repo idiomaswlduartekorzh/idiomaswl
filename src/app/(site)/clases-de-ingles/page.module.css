@@ -1,22 +1,133 @@
 /* ── Hero ───────────────────────────────────────────────────────────── */
 .hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3.5rem;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 0.77fr);
+  gap: min(5.3vw, 80px);
   align-items: center;
-  padding: 4rem 32px 3rem;
+  padding: 3.5rem 32px 3.125rem;
+}
+
+.heroTitle {
+  color: var(--ink);
+  font-size: clamp(2.625rem, 4.05vw, 3.6875rem);
+  font-weight: 800;
+  letter-spacing: -0.043em;
+  line-height: 1.04;
+  margin-bottom: 1.0625rem;
+}
+
+.heroSummary {
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.57;
+  max-width: 35rem;
+  margin-bottom: 1.0625rem;
+}
+
+.heroFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.heroFacts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+.heroFacts li::before {
+  content: '';
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--accent-action, var(--accent));
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.3125rem;
+  align-items: center;
+}
+
+.heroNote,
+.heroRelated {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin-top: 0.625rem;
+}
+.heroRelated a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .heroPhoto {
   position: relative;
   width: 100%;
-  max-width: 380px;
-  height: 460px;
-  border-radius: 20px;
+  max-width: 413px;
+  height: 425px;
+  border-radius: 11px;
   overflow: hidden;
   background: var(--bg-2);
   margin: 0 auto;
-  box-shadow: 0 24px 64px rgba(20, 33, 92, 0.14);
+  box-shadow: 0 0 0 10px var(--bg-2);
+}
+
+.howSection {
+  padding: 2.25rem 0 2.6875rem;
+  background: var(--bg-2);
+  border-block: 1px solid var(--line-soft);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8125rem;
+  margin: 1.125rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 1.875rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: 1.0625rem 0.9375rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--bg-2);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+.steps p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.steps .secondaryLink { margin-top: 0.5rem; }
+
+.foundersLink {
+  padding: 0 1.5rem 1.625rem;
+  background: var(--bg);
+  text-align: center;
 }
 
 /* ── Grids ──────────────────────────────────────────────────────────── */
@@ -61,27 +172,103 @@
 }
 
 .pricingCard {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  padding: 1.75rem;
+  background: #24325e;
+  border: 1px solid #5d6a91;
+  border-radius: 12px;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.625rem;
   position: relative;
-  transition: border-color 0.18s;
 }
-.pricingCardFeatured {
-  background: var(--accent-action, var(--accent));
-  border-color: var(--accent-action, var(--accent));
+.pricingSection { background: #16224f; }
+.pricingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.375rem;
 }
-.pricingCardFeatured p { color: rgba(255, 255, 255, .86) !important; }
+.priceNote {
+  color: #cedbf5;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.pricingSection .priceContact {
+  color: #f1f5ff;
+  margin-top: auto;
+  align-self: flex-start;
+  padding-block: 0.25rem;
+}
+.plansLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 1.75rem;
+  align-items: center;
+  border: 1px solid #c5cfe6;
+  border-radius: 11px;
+  padding: 1.25rem 1.4375rem;
+  margin-top: 1.4375rem;
+  color: #14215c;
+  background: #f1f5fd;
+}
+.plansLink h3 {
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 725;
+  line-height: 1.2;
+}
+.plansLink p {
+  margin: 0.3125rem 0 0;
+  color: #405072;
+  font-size: 0.875rem;
+}
+.plansLink .secondaryLink { color: inherit; }
 
+.reviewsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
 .testimonialCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
   background: var(--surface);
   border: 1px solid var(--line-soft);
-  border-radius: 16px;
-  padding: 1.5rem;
+  border-radius: 12px;
+  padding: 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.testimonialCard:hover { border-color: var(--ink); }
+.testimonialCard:focus-visible {
+  outline: 3px solid #6984cb;
+  outline-offset: 4px;
+}
+.reviewerName { font-weight: 750; }
+.reviewContext {
+  margin-top: 0.1875rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.testimonialCard blockquote {
+  margin: 0;
+  line-height: 1.65;
+  font-size: 0.9rem;
+}
+.reviewAction {
+  margin-top: auto;
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reviewsLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.25rem;
+  margin-top: 1.25rem;
 }
 
 /* ── Proof strip ────────────────────────────────────────────────────── */
@@ -119,8 +306,8 @@
   top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  background: #fff;
-  color: var(--accent-action, var(--accent));
+  background: #e6edf9;
+  color: #19244e;
   font-size: 0.72rem;
   font-weight: 700;
   padding: 0.22rem 0.9rem;
@@ -136,35 +323,47 @@
 .waBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  background: #25D366;
+  min-height: 51px;
+  max-width: 100%;
+  background: #12623d;
   color: #fff;
   font-weight: 700;
   font-size: 1rem;
-  padding: 0.85rem 2rem;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: background 0.15s, transform 0.15s;
-}
-.waBtn:hover {
-  background: #1da851;
-  transform: translateY(-1px);
-}
-
-.waBtnSm {
-  display: block;
+  line-height: 1.25;
   text-align: center;
-  background: #25D366;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0.6rem 1rem;
-  border-radius: 10px;
+  padding: 0.75rem 1.125rem;
+  border-radius: 9px;
   text-decoration: none;
   transition: background 0.15s;
 }
-.waBtnSm:hover {
-  background: #1da851;
+.waBtn svg { flex-shrink: 0; }
+.waBtn:hover { background: #0c5332; }
+
+.secondaryLink {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 24px;
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heroActions .secondaryLink { min-height: 44px; }
+.waBtn:focus-visible,
+.secondaryLink:focus-visible {
+  outline: 3px solid #6984cb;
+  outline-offset: 4px;
+}
+.intentLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1rem;
+  align-items: flex-start;
+  margin-top: auto;
 }
 
 .examPaths {
@@ -206,12 +405,19 @@
   .hero {
     grid-template-columns: 1fr;
     gap: 2rem;
-    padding: 2.5rem 32px 2rem;
+    padding: 2rem 32px 2.125rem;
+  }
+  .heroTitle {
+    font-size: clamp(1.9375rem, 9vw, 2.6875rem);
+  }
+  .heroSummary {
+    font-size: 1rem;
+    line-height: 1.5;
   }
   .heroPhoto {
     max-width: 100%;
-    height: 320px;
-    order: -1;
+    height: clamp(14.8125rem, 50vw, 25rem);
+    box-shadow: 0 0 0 6px var(--bg-2);
   }
   .grid4 {
     grid-template-columns: 1fr 1fr;
@@ -222,10 +428,21 @@
   .grid2 {
     grid-template-columns: 1fr;
   }
+  .steps,
+  .pricingGrid {
+    grid-template-columns: 1fr;
+  }
+  .reviewsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .howSection { padding-block: 1.6875rem; }
+  .plansLink { grid-template-columns: 1fr; gap: 0.5625rem; }
 }
 
 @media (max-width: 500px) {
   .grid4 {
     grid-template-columns: 1fr;
   }
+  .reviewsGrid { grid-template-columns: 1fr; }
+  .heroActions { display: grid; gap: 0.125rem; }
+  .heroActions .secondaryLink { justify-self: start; }
+  .heroNote { margin-top: 0.1875rem; }
 }
