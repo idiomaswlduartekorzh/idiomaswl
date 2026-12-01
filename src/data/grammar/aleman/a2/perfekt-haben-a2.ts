@@ -65,7 +65,7 @@ const topic: GrammarTopic = {
     {
       heading: '¿Cuál es la diferencia entre Perfekt y Präteritum en alemán?',
       paragraphs: [
-        'En el alemán hablado, el Perfekt es el tiempo pasado universal. Se usa para hablar de lo que pasó hoy, ayer, hace años, en tu infancia — casi siempre Perfekt en la conversación oral.',
+        'El Perfekt es habitual para contar lo que pasó hoy, ayer o hace años en una conversación. Al hablar también se usan formas de Präteritum como war, hatte y konnte.',
         'El Präteritum (simple past) se reserva principalmente para la narración escrita, cuentos, noticias y periódicos. Las excepciones son sein (war), haben (hatte) y los verbos modales, que prefieren el Präteritum incluso en el habla oral.',
       ],
     },

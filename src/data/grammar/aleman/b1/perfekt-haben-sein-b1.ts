@@ -63,8 +63,8 @@ const topic: GrammarTopic = {
     {
       heading: '¿Qué verbos pueden usar haben o sein en el Perfekt?',
       paragraphs: [
-        'Algunos verbos alemanes admiten los dos auxiliares según si se usan transitivamente (haben) o intransitivamente con sentido de movimiento (sein): fahren, fliegen, ziehen, schwimmen.',
-        'Regla de oro: si el verbo lleva un objeto en acusativo → haben. Si expresa movimiento de A a B sin objeto → sein. Ejemplos: "Er hat das Auto gefahren" (ha conducido el coche, transitivo, haben) vs. "Er ist nach München gefahren" (ha ido a Múnich, movimiento dirigido, sein).',
+        'Verbos como fahren, fliegen y ziehen pueden cambiar de auxiliar según la construcción. Con fahren, usa sein cuando el sujeto se desplaza y haben cuando alguien conduce un vehículo que funciona como objeto directo.',
+        'Compara Er ist nach München gefahren (fue a Múnich) con Er hat den Wagen in die Garage gefahren (metió el coche en el garaje conduciéndolo). En el segundo ejemplo, den Wagen es el objeto directo. Verbos de postura como sitzen, stehen y liegen admiten variación regional.',
       ],
     },
     {

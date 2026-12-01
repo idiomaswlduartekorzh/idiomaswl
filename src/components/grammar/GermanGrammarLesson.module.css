@@ -34,3 +34,7 @@
 .tableGrid tbody tr:last-child th {
   border-bottom: 0;
 }
+
+:global([data-theme='dark']) .visualLesson :is(h1, article h2, h2[id='german-visual-title']) {
+  color: var(--ink);
+}

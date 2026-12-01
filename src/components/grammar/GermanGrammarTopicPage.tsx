@@ -5,7 +5,8 @@ import { getGermanGrammarResource } from '@/data/german-grammar-resources'
 import GermanGrammarLesson from '@/components/grammar/GermanGrammarLesson'
 import ClockLesson from '@/components/grammar/ClockLesson'
 import TopicNav from '@/components/grammar/TopicNav'
-import { grammarVisualImageObject, grammarVisualPath, grammarVisualUrl } from '@/lib/grammar-visual'
+import { getGermanVerbStudy } from '@/data/grammar/aleman/verb-study'
+import { grammarVisualImageObject, grammarVisualPath, grammarVisualUrl, verbStudyPlatePath } from '@/lib/grammar-visual'
 
 export default function GermanGrammarTopicPage({ topic, level }: { topic: GrammarTopic; level: GermanGrammarLevel }) {
   const levelLabel = level.toUpperCase()
@@ -15,12 +16,13 @@ export default function GermanGrammarTopicPage({ topic, level }: { topic: Gramma
   const canonical = `https://www.idiomaswl.com/practica/aleman/${level}/gramatica/${topic.slug}`
   const indexUrl = `https://www.idiomaswl.com/practica/aleman/${level}/gramatica`
   const resource = getGermanGrammarResource(topic, level)
+  const verbStudy = getGermanVerbStudy(topic)
   const jsonLd = {
     '@context': 'https://schema.org', '@graph': [
       {
         '@type': 'LearningResource', name: topic.title, description: topic.description, url: canonical,
         educationalLevel: topic.level, inLanguage: 'de', teaches: topic.shortTitle,
-        image: grammarVisualUrl('aleman', level, topic.slug),
+        image: verbStudy ? verbStudy.plates.map((_, index) => 'https://www.idiomaswl.com' + verbStudyPlatePath('aleman', level, topic.slug, index)) : grammarVisualUrl('aleman', level, topic.slug),
         learningResourceType: ['Interaktive Lektion', 'Übungsheft', 'Lerninfografik'],
         timeRequired: `PT${resource.studyMinutes}M`, isAccessibleForFree: true,
         hasPart: [
@@ -31,6 +33,11 @@ export default function GermanGrammarTopicPage({ topic, level }: { topic: Gramma
         provider: { '@type': 'Organization', name: 'Idiomas WeLearn', url: 'https://www.idiomaswl.com' },
       },
       grammarVisualImageObject(topic, 'aleman', level, { contentLanguage: 'de' }),
+      ...(verbStudy?.plates.map(({ title }, index) => ({
+        '@type': 'ImageObject', name: title,
+        contentUrl: 'https://www.idiomaswl.com' + verbStudyPlatePath('aleman', level, topic.slug, index),
+        width: 1200, height: 760, encodingFormat: 'image/png', inLanguage: ['es', 'de'],
+      })) ?? []),
       { '@type': 'HowTo', name: `${topic.shortTitle} lernen`, description: topic.guide.goal, totalTime: `PT${resource.studyMinutes}M`, step: topic.guide.decisions.map((decision, index) => ({ '@type': 'HowToStep', position: index + 1, name: `Schritt ${index + 1}`, text: decision })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Übungen', item: 'https://www.idiomaswl.com/practica' },
@@ -57,7 +64,7 @@ export default function GermanGrammarTopicPage({ topic, level }: { topic: Gramma
           </nav>
           {clocks?.length
             ? <ClockLesson topic={topic} language="aleman" clocks={clocks} resource={resource} visualUrl={grammarVisualPath('aleman', level, topic.slug)} />
-            : <GermanGrammarLesson topic={topic} level={level} />}
+            : <GermanGrammarLesson topic={topic} level={level} verbStudy={verbStudy} />}
           <TopicNav idioma="aleman" nivel={level} slug={topic.slug}
             indexLabel={`${clocks ? 'Gramática' : 'Grammatik'} ${levelLabel}`} uiLanguage={clocks ? 'es' : 'de'} />
         </div>

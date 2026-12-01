@@ -1,16 +1,15 @@
 'use client'
 
-import { useId, useState } from 'react'
-import Image from 'next/image'
+import { useState } from 'react'
 import Link from 'next/link'
-import type { GrammarConjugationTable, GrammarTopic } from '@/data/grammar/types'
-import type { FrenchVerbPlate, FrenchVerbStudy } from '@/data/grammar/frances/verb-study'
-import { frenchVerbPlatePath } from '@/lib/grammar-visual'
+import type { GrammarTopic } from '@/data/grammar/types'
+import type { VerbStudy } from '@/data/grammar/verb-study-types'
+import { ConjugationTable, ReferenceTable, VerbPoster, VerbStudyBoard } from './VerbStudy'
 import { getFrenchGrammarResource, type FrenchGrammarLevel } from '@/data/french-grammar-resources'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
 import GrammarTopicVisual from '@/components/grammar/GrammarTopicVisual'
 import { protectedMaterialHref } from '@/lib/material-download'
-import frenchStyles from './FrenchGrammarLesson.module.css'
+import frenchStyles from './VerbStudy.module.css'
 import styles from './KoreanGrammarLesson.module.css'
 
 type SectionId = 'comprendre' | 'carte' | 'demarche' | 'pratique' | 'ressources'
@@ -25,7 +24,7 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
 export default function FrenchGrammarLesson({ topic, level, verbStudy }: {
   topic: GrammarTopic
   level: FrenchGrammarLevel
-  verbStudy?: FrenchVerbStudy | null
+  verbStudy?: VerbStudy | null
 }) {
   const resource = getFrenchGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('comprendre')
@@ -155,171 +154,8 @@ function LessonExplanation({ topic }: { topic: GrammarTopic }) {
   ))
 }
 
-function VerbPoster({ plate, level, slug, index, hero = false }: {
-  plate: FrenchVerbPlate
-  level: FrenchGrammarLevel
-  slug: string
-  index: number
-  hero?: boolean
-}) {
-  const path = frenchVerbPlatePath(level, slug, index)
-  const { title, examples, note } = plate
-  return (
-    <figure className={frenchStyles.verbPoster}>
-      <a href={path} aria-label={`Abrir la lámina: ${title}`}>
-        <Image
-          src={path}
-          alt={[title, ...examples.map(([label, form]) => label + " · " + form), note].filter(Boolean).join(". ")}
-          width={1200}
-          height={760}
-          sizes="(max-width: 900px) 94vw, 520px"
-          preload={hero}
-          unoptimized
-        />
-      </a>
-      <figcaption>{title}</figcaption>
-    </figure>
-  )
-}
-
-function VerbStudyBoard({ study, level, slug, showAllPosters = false }: {
-  study: FrenchVerbStudy
-  level: FrenchGrammarLevel
-  slug: string
-  showAllPosters?: boolean
-}) {
-  const headingId = useId()
-  const lead = study.plates[0]
-  const posters = showAllPosters ? study.plates : study.plates.slice(1)
-  return (
-    <section className={frenchStyles.verbStudy} aria-labelledby={headingId}>
-      <h2 id={headingId}>{lead.title}</h2>
-      <ol className={frenchStyles.verbCases} data-kind={lead.kind}>
-        {lead.examples.map(([label, form, detail], index) => (
-          <li key={label + form}>
-            <span className={frenchStyles.caseLabel}>
-              {(lead.kind === 'sequence' || lead.kind === 'timeline') && <b aria-hidden="true">{index + 1}</b>}
-              {label}
-            </span>
-            <strong lang="fr">{form}</strong>
-            <span className={frenchStyles.caseDetail}>{detail}</span>
-          </li>
-        ))}
-      </ol>
-      {lead.note && <p className={frenchStyles.verbNote}>{lead.note}</p>}
-      {study.tables.length > 0 && <div className={frenchStyles.verbTables}>
-        {study.tables.map((table) => table.kind === 'conjugation'
-          ? <ConjugationTable key={table.caption} table={table} />
-          : <ReferenceTable key={table.caption} caption={table.caption} rows={table.rows} study />)}
-      </div>}
-      {posters.length > 0 && <div className={frenchStyles.verbPosterGrid}>
-        {posters.map((plate, index) => <VerbPoster key={plate.title} plate={plate} level={level} slug={slug} index={showAllPosters ? index : index + 1} />)}
-      </div>}
-      {study.links && <nav className={frenchStyles.verbLinks} aria-label="Lecciones relacionadas">
-        {study.links.map((link) => <Link key={link.slug} href={`/practica/frances/${link.level}/gramatica/${link.slug}`}>{link.title}</Link>)}
-      </nav>}
-    </section>
-  )
-}
-
 function SectionIntro({ kicker, title, copy, titleId }: { kicker: string; title: string; copy?: string; titleId?: string }) {
   return <div className={styles.sectionIntro}><div><span>{kicker}</span><h2 id={titleId}>{title}</h2></div>{copy ? <p>{copy}</p> : null}</div>
-}
-
-function ReferenceTable({ rows, caption, study = false }: { rows: string[][]; caption?: string; study?: boolean }) {
-  const captionId = useId()
-  const [headers, ...body] = rows
-  if (!headers) return null
-
-  const table = (
-    <div
-      className={study ? frenchStyles.studyReference : styles.tableWrap}
-      role="region"
-      aria-labelledby={caption ? captionId : undefined}
-      aria-label={caption ? undefined : 'Tableau de référence'}
-      tabIndex={0}
-    >
-      <table aria-labelledby={caption ? captionId : undefined}>
-        <thead>
-          <tr>{headers.map((cell, index) => (
-            <th key={`${index}-${cell}`} scope="col">{cell}</th>
-          ))}</tr>
-        </thead>
-        <tbody>
-          {body.map((row, rowIndex) => (
-            <tr key={`${rowIndex}-${row.join('|')}`}>
-              {row.map((cell, index) => <td key={index}>{cell}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-
-  if (!caption) return table
-  return (
-    <figure className={study ? frenchStyles.studyFigure : frenchStyles.tableFigure}>
-      <figcaption id={captionId}>{caption}</figcaption>
-      {table}
-    </figure>
-  )
-}
-
-function ConjugationTable({ table }: { table: GrammarConjugationTable }) {
-  const captionId = useId()
-  const descriptionId = useId()
-  const { caption, intro, rows: [headers, ...body], endings, columnNotes, highlightedSubjects } = table
-  if (!headers) return null
-  const [subjectLabel, ...verbs] = headers
-
-  return (
-    <figure className={frenchStyles.conjugationFigure}>
-      <figcaption>
-        <span id={captionId} className={frenchStyles.tableTitle}>{caption}</span>
-        {intro && <span id={descriptionId} className={frenchStyles.tableIntro}>{intro}</span>}
-      </figcaption>
-      <div className={frenchStyles.conjugationTable} role="region" aria-labelledby={captionId} tabIndex={0}>
-        <table aria-labelledby={captionId} aria-describedby={intro ? descriptionId : undefined}>
-          <thead>
-            <tr>
-              <th scope="col">{subjectLabel}</th>
-              {verbs.map((verb, columnIndex) => (
-                <th key={verb} scope="col">
-                  <span lang="fr">{verb}</span>
-                  {columnNotes?.[columnIndex] && (
-                    <span className={frenchStyles.columnNote}>{columnNotes[columnIndex]}</span>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {body.map(([subject, ...forms], rowIndex) => (
-              <tr key={subject}>
-                <th scope="row" lang="fr">{subject}</th>
-                {forms.map((form, columnIndex) => {
-                  const verb = verbs[columnIndex]
-                  const ending = endings[rowIndex]
-                  const special = highlightedSubjects?.[verb]?.includes(subject)
-                  const hasEnding = ending && form.endsWith(ending)
-                  return (
-                    <td key={verb} lang="fr" data-special={special || undefined}>
-                      {hasEnding ? <>{form.slice(0, -ending.length)}<strong className={frenchStyles.ending}>{ending}</strong></> : form}
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {verbs.length > 2 && (
-        <span className={verbs.length > 4 ? frenchStyles.wideScrollHint : frenchStyles.scrollHint}>
-          Desliza para ver todos los verbos <span aria-hidden="true">→</span>
-        </span>
-      )}
-    </figure>
-  )
 }
 
 function ResourceCard({ code, title, copy, status, href }: { code: string; title: string; copy: string; status: string; href?: string }) {
