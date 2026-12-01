@@ -90,7 +90,7 @@ export default function EnglishGrammarLesson({
             ))}
           </div>
           <div className={styles.heroShade} />
-          <span className={styles.heroGlyph}>EN</span>
+          <span className={`${styles.heroGlyph} ${englishStyles.heroGlyph}`} aria-hidden="true">EN</span>
           <p>{topic.guide.goal}</p>
         </div>
       </header>

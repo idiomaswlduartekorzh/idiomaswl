@@ -1,8 +1,10 @@
+import type { GrammarTopic } from '../../types.ts'
+import { advancedParticipleClauses } from './participle-clauses.ts'
 import { createAdvancedCurriculumTopic as topic, pattern as p, type AdvancedCurriculumSpec } from '../advanced-curriculum-factory.ts'
 
 const base = (value: Omit<AdvancedCurriculumSpec, 'level' | 'color'>, index: number): AdvancedCurriculumSpec => ({ ...value, level: 'C1', color: ['#C8102E', '#4338CA', '#047857', '#A16207', '#0369A1'][index % 5] })
 
-const specs: Array<Omit<AdvancedCurriculumSpec, 'level' | 'color'>> = [
+const specs: Array<Omit<AdvancedCurriculumSpec, 'level' | 'color'> | GrammarTopic> = [
   {
     slug: 'negative-adverbial-inversion-c1', order: '05', category: 'Emphasis and information', shortTitle: 'Negative adverbial inversion',
     description: 'Front negative and restrictive adverbials and invert the auxiliary to create controlled emphasis.', purpose: 'foreground the exceptional, delayed or restricted nature of an event', register: 'formal argument, speeches, journalism and literary narration', formula: 'negative/restrictive opener + auxiliary + subject + main verb', model: 'Rarely have researchers observed such a rapid change.',
@@ -75,15 +77,7 @@ const specs: Array<Omit<AdvancedCurriculumSpec, 'level' | 'color'>> = [
       p('Summative apposition', 'clause: appositive summary', 'The review exposed one central problem: inconsistent supervision.', 'a noun phrase that summarises or labels the preceding claim', 'The central problem was inconsistent supervision.', 'one central problem', 'Do not use a colon when the first part cannot stand as a complete clause.'),
     ],
   },
-  {
-    slug: 'advanced-participle-clauses-c1', order: '13', category: 'Clause compression', shortTitle: 'Advanced participle clauses',
-    description: 'Use perfect, passive and supplementary participle clauses while controlling subject reference and logical relation.', purpose: 'compress sequence, cause, concession or accompanying circumstance without creating a dangling modifier', register: 'formal narrative, reports, academic prose and edited description', formula: 'having + participle | being + participle | past participle + main clause', model: 'Having reviewed the evidence, the panel reopened the case.',
-    patterns: [
-      p('Perfect participle', 'having + past participle', 'Having reviewed the evidence, the panel reopened the case.', 'an earlier completed action by the subject of the main clause', 'After the panel had reviewed the evidence, it reopened the case.', 'Having reviewed', 'Do not let the understood subject differ from the main-clause subject.'),
-      p('Passive participle', 'having been + past participle', 'Having been warned twice, the operator stopped the test.', 'an earlier passive experience that motivates the main action', 'After the operator had been warned twice, the operator stopped.', 'Having been warned', 'Do not omit been from a perfect passive participle clause.'),
-      p('Supplementary -ing', 'main clause, verb-ing phrase', 'The storm crossed the coast, damaging several power lines.', 'a result or accompanying event linked to the full clause', 'The storm crossed the coast and damaged power lines.', 'damaging several power lines', 'Do not use the supplementary phrase when its time or causal relation is ambiguous.'),
-    ],
-  },
+  advancedParticipleClauses,
   {
     slug: 'reduced-verbless-clauses-c1', order: '14', category: 'Clause compression', shortTitle: 'Reduced and verbless clauses',
     description: 'Use reduced passive, adjective and verbless clauses when the missing subject and verb are recoverable from the main clause.', purpose: 'compress conditional, concessive and temporal relationships without sacrificing clarity', register: 'instructions, formal analysis, notices and concise professional prose', formula: 'when/if/although + adjective/participle | preposition + adjective phrase', model: 'When necessary, additional evidence will be requested.',
@@ -239,4 +233,4 @@ const specs: Array<Omit<AdvancedCurriculumSpec, 'level' | 'color'>> = [
   },
 ]
 
-export const c1CurriculumTopics = specs.map((spec, index) => topic(base(spec, index)))
+export const c1CurriculumTopics = specs.map((spec, index) => 'practice' in spec ? spec : topic(base(spec, index)))

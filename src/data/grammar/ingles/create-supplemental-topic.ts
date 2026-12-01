@@ -36,10 +36,10 @@ export type SupplementalTopic = Omit<GrammarTopic, 'practice'> & {
 
 export function createSupplementalTopic(
   config: SupplementalTopic,
-  options: { language?: 'es' | 'en' } = {},
+  options: { language?: 'es' | 'en'; translate?: false } = {},
 ): GrammarTopic {
   const english = options.language === 'en'
-  const topic = english ? localizeAdvancedEnglishTopic(config) : config
+  const topic = english && options.translate !== false ? localizeAdvancedEnglishTopic(config) : config
   return {
     ...topic,
     practice: {

@@ -1618,3 +1618,19 @@ La recuperación termina cuando:
   confirmó HTTP 200 en 90/90 lecciones, tres PDF y un recurso visual por tema,
   además de 30 enlaces únicos en cada índice B2, C1 y C2.
 - Estado: `DESPLEGADO`.
+
+## Cláusulas de participio en inglés B2 y C1, 1 de diciembre de 2026
+
+- Rama `codex/ingles-clausulas-participio`, basada en `origin/main@1beb723e8`.
+  Responsable Codex. Estado `EN_VALIDACION`.
+- B2 amplía `/practica/ingles/b2/gramatica/participle-clauses-b2` con simultaneidad,
+  pasiva en curso, anterioridad y verbos de percepción. C1 amplía
+  `/practica/ingles/c1/gramatica/advanced-participle-clauses-c1` con duración
+  previa, pasiva anterior y cláusulas finales que expresan resultado.
+- Se actualizaron los seis PDF de esas lecciones y se comprobó su paginación.
+  La plantilla de inglés conserva legibles los ejemplos de portada en móviles.
+- Pasaron el catálogo de Práctica, los controles de gramática avanzada y calidad
+  editorial, TypeScript y ESLint. En Chrome se recorrieron los dos índices y las
+  doce etapas con 58 respuestas correctas. Las vistas finales se revisaron a
+  320 px y los tres enlaces de cada lección apuntan a sus PDF.
+- Pendientes la compilación completa, la integración y la verificación pública.

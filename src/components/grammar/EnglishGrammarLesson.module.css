@@ -103,3 +103,7 @@
 @media (max-width: 900px) {
   .mapGuide { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 680px) {
+  .heroGlyph { display: none; }
+}

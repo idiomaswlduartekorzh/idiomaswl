@@ -1217,7 +1217,9 @@ def build_advanced_standard_story(topic):
 
     story += [PageBreak(), *section_heading('01', l('Understand', 'Comprendre'), l('Build meaning before form', 'Construire le sens avant la forme'), topic['description'])]
     for section_index, section in enumerate(topic['seo'], 1):
-        story += [p(section['heading'], STYLES['section_title'])]
+        heading = p(section['heading'], STYLES['section_title'])
+        heading.keepWithNext = True
+        story.append(heading)
         for paragraph in section.get('paragraphs', []):
             story.append(p(paragraph, STYLES['section_lead']))
         if section.get('table'):
