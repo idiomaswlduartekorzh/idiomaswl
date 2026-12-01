@@ -1,4 +1,4 @@
-import { participleFamilies, participlePlacements, type VerbDecision } from '@/data/grammar/aleman/verb-matrix'
+import { participleFamilies, participlePlacements, presentTdmn, tdmnRule, type VerbDecision } from '@/data/grammar/aleman/verb-matrix'
 import styles from './GermanVerbGuide.module.css'
 
 type Branch = VerbDecision['choices'][number]
@@ -10,9 +10,6 @@ function isGroup(branch: Branch): branch is BranchGroup {
 }
 
 export function FlowDiagram({ id, title, start, stage }: { id: string; title: string; start: VerbDecision; stage: Stage }) {
-  const tdmn = stage === 'present'
-    ? start.choices.filter(isGroup).flatMap(({ next }) => next.choices).find(isGroup)
-    : undefined
   return (
     <figure id={id} className={styles.diagram} data-stage={stage} aria-labelledby={id + '-titulo'}>
       <figcaption id={id + '-titulo'}>{title}</figcaption>
@@ -25,7 +22,7 @@ export function FlowDiagram({ id, title, start, stage }: { id: string; title: st
             </li>
           ))}
         </ul>
-        {tdmn && <TdmnRoute branch={tdmn} />}
+        {stage === 'present' && <TdmnRoute />}
       </div>
     </figure>
   )
@@ -44,8 +41,13 @@ function Route({ branch, stage }: { branch: Branch; stage: Stage }) {
             <li key={child.label}>
               {stage === 'present' && isGroup(child) ? (
                 <a className={styles.result} href="#rama-tdmn">
-                  <b className={styles.badge}>1 o 2</b>
-                  <span>{child.label}<strong>Ver la decisión TDMN ↓</strong></span>
+                  <b className={styles.badge} data-code="2">Regla 2</b>
+                  <div className={styles.resultCopy}>
+                    <strong>{tdmnRule.title}</strong>
+                    <p>{tdmnRule.detail}</p>
+                    <b lang="de" className={styles.ruleExample}>{tdmnRule.diagramExample}</b>
+                    <span className={styles.caseLink}>Ver cuándo se añade la e ↓</span>
+                  </div>
                 </a>
               ) : <Route branch={child} stage={stage} />}
             </li>
@@ -59,33 +61,62 @@ function Route({ branch, stage }: { branch: Branch; stage: Stage }) {
   return (
     <div className={styles.result}>
       <b className={styles.badge} data-code={code}>{stage === 'auxiliary' ? code : 'Regla ' + code}</b>
-      <div>
-        <span className={styles.condition}>{branch.label}</span>
-        <strong lang="de">{rule.example}</strong>
-        {stage === 'auxiliary' && <span>{rule.detail}</span>}
+      <div className={styles.resultCopy}>
+        {stage !== 'present' && <span className={styles.condition}>{branch.label}</span>}
+        <strong>{rule.title}</strong>
+        <p>{rule.detail}</p>
+        <b lang="de" className={styles.ruleExample}>{rule.diagramExample ?? rule.example}</b>
       </div>
     </div>
   )
 }
 
-function TdmnRoute({ branch }: { branch: BranchGroup }) {
+function TdmnRoute() {
   return (
-    <div id="rama-tdmn" className={styles.tdmn}>
-      <strong>TDMN · {branch.next.prompt}</strong>
-      <ul role="list">
-        {branch.next.choices.map((item) => {
-          if ('choices' in item.next) return null
-          const { code, rule } = item.next
-          return (
-            <li key={item.label}>
-              <b className={styles.badge} data-code={code}>{code}</b>
-              <span>{item.label}</span>
-              <strong lang="de">{rule.example}</strong>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <section id="rama-tdmn" className={styles.tdmn} aria-labelledby="titulo-tdmn">
+      <h3 id="titulo-tdmn">TDMN · ¿Cuándo añades una e de apoyo?</h3>
+      <p>Si la raíz termina en -m o -n, fíjate en la letra anterior. Compara los dos grupos.</p>
+      <div className={styles.tdmnPaths}>
+        <section className={styles.tdmnPath} aria-labelledby="tdmn-con-e">
+          <h4 id="tdmn-con-e"><span className={styles.badge}>Regla 2</span> Añade una e de apoyo</h4>
+          <p>Raíces en -t o -d y ciertos grupos como -tm y -fn. Inserta la e antes de -st o -t con du, er/sie/es e ihr.</p>
+          <TdmnExamples rows={presentTdmn.withSupport} withSupport labelId="tdmn-con-e" />
+        </section>
+        <section className={styles.tdmnPath} aria-labelledby="tdmn-sin-e">
+          <h4 id="tdmn-sin-e"><span className={styles.badge}>Regla 1</span> Usa la terminación normal</h4>
+          <p>En estas seis excepciones, con du añade -st directamente.</p>
+          <TdmnExamples rows={presentTdmn.exceptions} labelId="tdmn-sin-e" />
+          <p>El mismo patrón aparece después de l o r, como en {' '}
+            <b lang="de">{presentTdmn.afterLOrR.map(({ stem }) => 'du ' + stem + 'st').join(' · ')}</b>.
+          </p>
+        </section>
+      </div>
+    </section>
+  )
+}
+
+function TdmnExamples({ rows, withSupport = false, labelId }: {
+  rows: typeof presentTdmn.exceptions
+  withSupport?: boolean
+  labelId: string
+}) {
+  return (
+    <table className={styles.tdmnExamples} aria-labelledby={labelId}>
+      <thead>
+        <tr><th scope="col">Final de la raíz</th><th scope="col">Ejemplo con du</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(({ ending, infinitive, stem }) => (
+          <tr key={ending}>
+            <th scope="row">{ending}</th>
+            <td lang="de">
+              <span>{infinitive}</span> <span aria-hidden="true">→</span>{' '}
+              <b>du {stem}{withSupport && <span className={styles.suffix}>e</span>}st</b>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 

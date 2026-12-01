@@ -1,6 +1,6 @@
 import type { GrammarConjugationTable, GrammarTopic } from '../types'
 import type { VerbExample, VerbLessonTable, VerbPlate, VerbStudy } from '../verb-study-types'
-import { verbCorrelation, verbMatrixPlates } from './verb-matrix'
+import { presentTdmn, verbCorrelation, verbMatrixPlates } from './verb-matrix'
 
 const persons = ['ich', 'du', 'er / sie / es', 'wir', 'ihr', 'sie / Sie']
 const presentEndings = ['e', 'st', 't', 'en', 't', 'en']
@@ -58,15 +58,12 @@ const regularPresent = [
   ], { anchor: 'regla-prasens-1', endings: presentEndings,
     intro: 'Trinken sigue la regla general en Präsens. Compara su Präteritum y su Partizip II en la tabla de los tres sistemas.' }),
   paradigm('Regla 2 · TDMN y la e de apoyo', [
-    ['arbeiten', build('arbeit', dentalEndings)], ['reden', build('red', dentalEndings)],
-    ['atmen', build('atm', dentalEndings)], ['öffnen', build('öffn', dentalEndings)],
-  ], { anchor: 'regla-prasens-2', endings: dentalEndings, notes: ['-t', '-d', 'consonante + m', 'consonante + n'],
+    ...presentTdmn.withSupport.map(({ infinitive, stem }): Column => [infinitive, build(stem, dentalEndings)]),
+  ], { anchor: 'regla-prasens-2', endings: dentalEndings, notes: presentTdmn.withSupport.map(({ ending }) => ending),
     intro: 'Con raíces en -t o -d, o en ciertas combinaciones de consonante + m / n, añade e en du, er / sie / es e ihr. Consulta abajo las seis excepciones.' }),
   paradigm('TDMN · seis excepciones', [
-    ['kämmen', build('kämm', presentEndings)], ['rahmen', build('rahm', presentEndings)],
-    ['träumen', build('träum', presentEndings)], ['rennen', build('renn', presentEndings)],
-    ['wohnen', build('wohn', presentEndings)], ['weinen', build('wein', presentEndings)],
-  ], { endings: presentEndings, notes: ['mm', 'hm', 'vocal + m', 'nn', 'hn', 'vocal + n'],
+    ...presentTdmn.exceptions.map(({ infinitive, stem }): Column => [infinitive, build(stem, presentEndings)]),
+  ], { endings: presentEndings, notes: presentTdmn.exceptions.map(({ ending }) => ending),
     intro: 'Estas seis terminaciones de raíz llevan las terminaciones generales. Filmen y lernen también se conjugan sin e de apoyo, tras -lm y -rn.' }),
   paradigm('Regla 3 · silbantes', [
     ['reisen', build('reis', syllableEndings)], ['heißen', build('heiß', syllableEndings)],

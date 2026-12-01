@@ -5,15 +5,31 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Orden del Präsens y ejemplos TDMN — 1 de diciembre de 2026
+
+- Trabajo `orden-prasens-tdmn`, responsable Codex. Estado `EN_CURSO`.
+  Rama `codex/orden-prasens-tdmn`, base `origin/main@1beb723e8`.
+- Alcance. Diagramas de conjugación, etiquetas del recorrido interactivo
+  y ejemplos compartidos con las tablas del Präsens. Integración prevista
+  mediante fast-forward. Sin migraciones, variables ni dependencias externas.
+
 ## Diagramas y búsqueda de tiempos verbales — 1 de diciembre de 2026
 
-- Trabajo `mapas-y-seo-verbos`, responsable Codex. Estado `EN_CURSO`.
+- Trabajo `mapas-y-seo-verbos`, responsable Codex. Estado `DESPLEGADO`.
   Rama `codex/mapas-y-seo-verbos`, base `origin/main@26aa178b4`.
 - Alcance. Diagramas y guías de alemán y revisión de intención de búsqueda
   de las lecciones de tiempos verbales. Compartidos. Componentes de
   gramática y metadatos. Integración prevista mediante fast-forward a
   `main` tras validar. Sin dependencias con otras ramas, migraciones,
   variables nuevas ni activos externos requeridos.
+- Validación. Pasaron el catálogo, fragmentos de búsqueda, TypeScript,
+  prebuild y compilación. Recorrido local en ocho lecciones de alemán,
+  con y sin JavaScript y a 320 px, y muestra de enlaces en los ocho idiomas.
+- Producción. `main@1beb723e8d08f215ea715e5a466c706c339328ea`,
+  [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/Ev5Mf5K5qM1Xmeg3CQnpqRvKwD6a).
+  El dominio público sirvió las etapas nuevas de Partizip II. Pasó el
+  recorrido de las ocho rutas de alemán y de los 26 caminos interactivos.
+  [Revisión de búsqueda por idioma](SEO-TIEMPOS-VERBALES.md).
 
 ## Revisión visual de Matecraft — 27 de noviembre de 2026
 
