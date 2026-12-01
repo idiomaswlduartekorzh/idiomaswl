@@ -94,3 +94,86 @@ test('narrow phones keep the mode cards and move controls readable', async ({ pa
   })).toBe(true);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
+
+test('a different legal mate counts, with piece refusal and king fall feedback', async ({ page }) => {
+  await page.route('**/data/mateIn1.json', request => request.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify([{
+      PuzzleId: '008o6',
+      FEN: 'Q5k1/p1p3p1/5rP1/8/3P4/7P/q3r3/B4RK1 b - - 1 34',
+      Moves: 'f6f8 a8f8',
+      Rating: 471,
+      Themes: 'endgame mate mateIn1 oneMove',
+    }]),
+  }));
+  await page.goto(route);
+  await expect(page.locator('#puzzleTitle')).toHaveText('Find mate in 1');
+
+  await page.locator('#board svg rect.square[data-square="a8"]').click();
+  await page.locator('#board svg rect.square[data-square="b8"]').click();
+  await expect(page.locator('#feedback')).toContainText('misses this puzzle’s main idea');
+  await page.waitForFunction(() => !!document.querySelector('#board .piece-refuse'));
+
+  await page.locator('#moveSelect').selectOption('f1f8');
+  await page.locator('#playMoveBtn').click();
+  await expect(page.locator('#feedback')).toContainText('different mating move counts too');
+  await expect(page.locator('#solvedValue')).toHaveText('1');
+  await expect(page.locator('#turnText')).toHaveText('Puzzle complete');
+  await expect(page.locator('#moveSelect option').first()).toHaveText('Puzzle complete');
+  await page.waitForFunction(() => !!document.querySelector('#boardFrame.mate #board .king-fall'));
+});
+
+test('a different final checkmate also counts in a longer mate', async ({ page }) => {
+  await page.route('**/data/mateIn2.json', request => request.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify([{
+      PuzzleId: '00Vdx',
+      FEN: '2k3rr/ppp2p1p/2np1B2/8/4P3/2NB1b2/PPP2PPP/R4RK1 w - - 1 13',
+      Moves: 'f6h8 g8g2 g1h1 g2g4',
+      Rating: 1441,
+      Themes: 'discoveredAttack kingsideAttack mate mateIn2 middlegame short',
+    }]),
+  }));
+  await page.goto(route);
+  await page.locator('[data-route="mateIn2"]').click();
+  await page.locator('#moveSelect').selectOption('g8g2');
+  await page.locator('#playMoveBtn').click();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#boardFrame')!).animationName === 'board-yes');
+  await page.locator('#moveSelect option[value="g2g3"]').waitFor({ state: 'attached' });
+  await page.locator('#moveSelect').selectOption('g2g3');
+  await page.locator('#playMoveBtn').click();
+  await expect(page.locator('#feedback')).toContainText('different mating move counts too');
+  await expect(page.locator('#solvedValue')).toHaveText('1');
+});
+
+test('new mate sessions do not repeat the same puzzle', async ({ page }) => {
+  await page.goto(route);
+  await expect(page.locator('#puzzleTitle')).toHaveText('Find mate in 1');
+  const seen = new Set<string>();
+  for (let index = 0; index < 20; index++) {
+    const label = await page.locator('#puzzleEyebrow').innerText();
+    expect(seen.has(label)).toBe(false);
+    seen.add(label);
+    await page.locator('#nextBtn').click();
+  }
+  expect(seen.size).toBe(20);
+});
+
+test('reduced motion keeps feedback readable without moving the board', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/data/mateIn1.json', request => request.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify([{
+      PuzzleId: '008o6',
+      FEN: 'Q5k1/p1p3p1/5rP1/8/3P4/7P/q3r3/B4RK1 b - - 1 34',
+      Moves: 'f6f8 a8f8', Rating: 471, Themes: 'endgame mate mateIn1 oneMove',
+    }]),
+  }));
+  await page.goto(route);
+  await page.locator('#moveSelect option[value="f1f8"]').waitFor({ state: 'attached' });
+  await page.locator('#board svg rect.square[data-square="a8"]').click();
+  await page.locator('#board svg rect.square[data-square="b8"]').click();
+  await page.waitForFunction(() => document.querySelector('#boardFrame')?.classList.contains('wrong'));
+  await expect(page.locator('#feedback')).toContainText('Try another move');
+  expect(await page.locator('#boardFrame').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+});

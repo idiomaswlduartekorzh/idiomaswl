@@ -5,6 +5,22 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Matecraft: respuesta visual y variedad de mates — 1 de diciembre de 2026
+
+- Trabajo `matecraft-feedback-mates-20261201`, responsable Codex. Estado
+  `EN_VALIDACION`. Rama `codex/matecraft-feedback-mates-20261201`, actualizada
+  sobre `origin/main@f07099898`. Sin migraciones, variables nuevas ni
+  dependencias añadidas.
+- Alcance. Animar el rechazo de una pieza, el impacto de una jugada correcta y
+  la caída del rey en jaque mate; respetar movimiento reducido. Aceptar mates
+  legales alternativos inmediatos y evitar posiciones y patrones recientes.
+  [Estado técnico](ajedrez-estado.md).
+- Validación local. Pasaron el catálogo protegido, TypeScript, la compilación
+  integral, las pruebas de lógica y siete casos E2E en la ruta de Next.js.
+  Chrome, Firefox y WebKit mostraron los efectos a 320 px y no presentaron
+  errores de página ni desbordamiento estable a 320, 390, 768 y 1440 px.
+  Vista previa HTTPS y producción pendientes de comprobar.
+
 ## Revisión de búsqueda de tiempos verbales en los ocho idiomas
 
 - Trabajo `seo-tiempos-ocho-idiomas`, responsable Codex. Estado
