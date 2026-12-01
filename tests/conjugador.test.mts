@@ -74,3 +74,30 @@ test('the larger French catalog keeps compound forms and separate URLs for accen
   assert.equal(getVerb('frances', sinning.slug)?.lemma, 'pécher')
   assert.equal(searchVerbs('frances', 'j’ai péché')[0]?.lemma, 'pécher')
 })
+
+test('going to uses the correct form of be and preserves phrasal verbs', () => {
+  const future = forms('ingles', 'harness', 'Futuro con going to')
+  assert.deepEqual(new Set(future), new Set(['am going to harness', 'is going to harness', 'are going to harness']))
+  const past = forms('ingles', 'take-off', 'Futuro desde el pasado con going to')
+  assert.deepEqual(new Set(past), new Set(['was going to take off', 'were going to take off']))
+  assert.equal(searchVerbs('ingles', 'I’m going to harness')[0]?.lemma, 'harness')
+  assert.equal(searchVerbs('ingles', 'she was going to take off')[0]?.lemma, 'take off')
+  assert.ok(!getVerb('ingles', 'can')?.groups.some((group) => group.title === 'Futuro'))
+})
+
+test('simultaneous clauses use the correct participles and gate passive forms', () => {
+  const group = getVerb('ingles', 'harness')?.groups.find((item) => item.title === 'Tiempos simultáneos')
+  assert.ok(group)
+  assert.deepEqual(forms('ingles', 'harness', 'Voz activa'), [
+    'harnessing', 'while harnessing', 'having harnessed', 'having been harnessing',
+  ])
+  assert.deepEqual(forms('ingles', 'write', 'Voz pasiva'), [
+    'being written', 'while being written', 'having been written', 'having been being written',
+  ])
+  assert.ok(forms('ingles', 'go', 'Voz activa').includes('having gone'))
+  for (const slug of ['go', 'arrive', 'sleep']) {
+    assert.ok(!getVerb('ingles', slug)?.groups.flatMap((g) => g.tables).some((table) => table.title === 'Voz pasiva'))
+  }
+  assert.equal(searchVerbs('ingles', 'while being harnessed')[0]?.lemma, 'harness')
+  assert.equal(searchVerbs('ingles', 'having been writing')[0]?.lemma, 'write')
+})

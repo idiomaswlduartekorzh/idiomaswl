@@ -73,6 +73,7 @@ function Conjugation({ entry, language }: { entry: VerbEntry; language: Language
       {entry.groups.map((group, index) => (
         <section key={group.title} id={'formas-' + index} className={styles.group} aria-labelledby={'titulo-' + index}>
           <h3 id={'titulo-' + index}>{group.title}</h3>
+          {group.note && <p className={styles.note}>{group.note}</p>}
           <div className={styles.tables}>
             {group.tables.map((table) => (
               <div className={styles.tableCard} key={table.title}>
@@ -144,7 +145,8 @@ export default async function Conjugador({ params }: Props) {
           <p className={styles.attribution}>
             Flexiones de AGID, con aportes de WeLearn. Derechos de Kevin Atkinson, Princeton University y J Ross Beresford.{' '}
             <a href="/conjugador-datos/agid-fuente.txt">Fuente y licencias</a> ·{' '}
-            <a href="/conjugador-datos/ingles.json" download>Descargar datos</a>
+            <a href="/conjugador-datos/ingles.json" download>Descargar datos</a> ·{' '}
+            <a href="/conjugador-datos/wordnet-fuente.txt">Usos transitivos y licencia de WordNet</a>
           </p>
         )}
         {language === 'frances' && (

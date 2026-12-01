@@ -33,9 +33,16 @@ export function normalize(value: string) {
   return normalizeLiteral(value).normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe')
 }
 
+const goingToContractions: Record<string, string> = {
+  "i'm": 'i am', "you're": 'you are', "he's": 'he is', "she's": 'she is',
+  "it's": 'it is', "we're": 'we are', "they're": 'they are',
+}
+
 export function normalizeQuery(language: Language, value: string) {
   const normalized = normalize(value)
-  return language === 'ingles' ? normalized.replace(/^to /, '') : normalized
+  if (language !== 'ingles') return normalized
+  return normalized.replace(/^to /, '')
+    .replace(/^[a-z]+'[a-z]+(?= going to )/, (subject) => goingToContractions[subject] ?? subject)
 }
 
 export function verbSlug(lemma: string) {
@@ -51,7 +58,7 @@ export const MAX_QUERY_LENGTH = 64
 export type VerbSuggestion = { lemma: string; gloss?: string; slug: string }
 export type VerbRow = { label: string; forms: string[]; searchForms?: string[] }
 export type VerbTable = { title: string; rows: VerbRow[]; note?: string }
-export type VerbGroup = { title: string; tables: VerbTable[] }
+export type VerbGroup = { title: string; tables: VerbTable[]; note?: string }
 export type VerbEntry = {
   lemma: string
   gloss?: string

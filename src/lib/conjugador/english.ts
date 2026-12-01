@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import passiveData from '../../data/conjugador/ingles-transitivos.json' with { type: 'json' }
 import bank from '../../data/conjugador/phrasal-verbs.json' with { type: 'json' }
 import { IRREGULAR_VERBS_100 } from '../../data/practica/recursos/verbos-irregulares-100'
-import type { VerbEntry, VerbRow, VerbTable } from './shared'
+import type { VerbEntry, VerbGroup, VerbRow, VerbTable } from './shared'
 
 const irregular = new Map(IRREGULAR_VERBS_100.flatMap((group) => group.verbs.map((verb) => [verb.base, verb] as const)))
 const regular = `
@@ -138,6 +139,43 @@ const presentBe = ['am', 'are', 'is', 'are', 'are', 'are']
 const pastBe = ['was', 'were', 'was', 'were', 'were', 'were']
 const split = (value: string) => value.split(' / ')
 
+const transitive = new Set(passiveData.lemmas)
+const noPassive = new Set([
+  'appear', 'arrive', 'be', 'belong', 'come', 'cost', 'die', 'exist', 'fall', 'go',
+  'happen', 'have', 'lack', 'remain', 'resemble', 'rise', 'seem', 'sleep', 'suit',
+])
+
+function simultaneousForms(lemma: string, ing: string[], participles: string[]): VerbGroup {
+  const tables: VerbTable[] = [{
+    title: 'Voz activa',
+    rows: [
+      { label: 'Simple', forms: ing },
+      { label: 'Continua · con while', forms: ing.map((form) => 'while ' + form) },
+      { label: 'Perfecta', forms: participles.map((form) => 'having ' + form) },
+      { label: 'Perfecta continua', forms: ing.map((form) => 'having been ' + form) },
+    ],
+    note: 'While señala que las acciones coinciden. Con having, la acción suele empezar o terminar antes de la acción principal.',
+  }]
+  if (transitive.has(lemma) && !noPassive.has(lemma)) {
+    tables.push({
+      title: 'Voz pasiva',
+      rows: [
+        { label: 'Simple', forms: participles.map((form) => 'being ' + form) },
+        { label: 'Continua · con while', forms: participles.map((form) => 'while being ' + form) },
+        { label: 'Perfecta', forms: participles.map((form) => 'having been ' + form) },
+        { label: 'Perfecta continua · rara', forms: participles.map((form) => 'having been being ' + form) },
+      ],
+      note: 'Se aplica cuando el verbo toma un objeto directo. La perfecta continua pasiva es poco usual. Para expresar duración suele ser más natural una oración completa en activa.',
+    })
+  }
+  return {
+    title: 'Tiempos simultáneos',
+    note: 'Cláusulas de participio. La oración principal sitúa la acción en el tiempo. Si omites el sujeto de la cláusula, debe coincidir con el de la oración principal.',
+    tables,
+  }
+}
+
+
 export function englishSearchForms(lemma: string) {
   if (modals[lemma]) return split(modals[lemma].negative)
   if (lemma === 'be') return [...presentBe, ...pastBe, 'been', 'being']
@@ -172,8 +210,12 @@ export function englishEntry(lemma: string): VerbEntry {
   const table = (title: string, forms: (person: number) => string[]): VerbTable => ({ title, rows: personRows(forms) })
   const withAux = (title: string, forms: string[], aux: (person: number) => string) =>
     table(title, (person) => forms.map((form) => aux(person) + ' ' + form))
+  const goingTo = (title: string, be: string[], note: string): VerbTable => ({
+    ...withAux(title, baseForm, (person) => be[person] + ' going to'),
+    note,
+  })
 
-  const tenses = [
+  const tenses: VerbGroup[] = [
     { title: 'Presente', tables: [
       table('Presente simple', (i) => base === 'be' ? [presentBe[i]] : i === 2 ? append(third) : baseForm),
       withAux('Presente continuo', ing, (i) => presentBe[i]),
@@ -185,9 +227,11 @@ export function englishEntry(lemma: string): VerbEntry {
       withAux('Pasado continuo', ing, (i) => pastBe[i]),
       withAux('Pasado perfecto', pastParticiple, () => 'had'),
       withAux('Pasado perfecto continuo', ing, () => 'had been'),
+      goingTo('Futuro desde el pasado con going to', pastBe, 'Para un plan o una expectativa que tenías en el pasado.'),
     ] },
     { title: 'Futuro', tables: [
       withAux('Futuro simple', baseForm, () => 'will'),
+      goingTo('Futuro con going to', presentBe, 'Para planes ya decididos y predicciones basadas en evidencia.'),
       withAux('Futuro continuo', ing, () => 'will be'),
       withAux('Futuro perfecto', pastParticiple, () => 'will have'),
       withAux('Futuro perfecto continuo', ing, () => 'will have been'),
@@ -203,6 +247,7 @@ export function englishEntry(lemma: string): VerbEntry {
       { label: 'Forma en -ing', forms: ing }, { label: 'Imperativo afirmativo', forms: baseForm },
       { label: 'Imperativo negativo', forms: ['do not ' + lemma, 'don’t ' + lemma] },
     ] }] },
+    simultaneousForms(lemma, ing, pastParticiple),
   ]
 
   const known = irregular.get(base)
