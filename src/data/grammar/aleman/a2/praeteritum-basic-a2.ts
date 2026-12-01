@@ -8,7 +8,7 @@ const topic: GrammarTopic = {
   level: 'A2',
   title: 'Das Präteritum (sein, haben, Modalverben) — Alemán A2',
   shortTitle: 'Präteritum básico',
-  metaTitle: 'Präteritum Básico — Alemán A2: sein, haben y Verbos Modales',
+  metaTitle: 'Präteritum en alemán A2: reglas, ejemplos y ejercicios',
   description:
     'El Präteritum es el tiempo pasado narrativo del alemán, usado en textos escritos, cuentos y noticias. En el habla cotidiana, los verbos sein, haben y los verbos modales prefieren el Präteritum sobre el Perfekt.',
   lead: 'War, hatte, musste: el pasado narrativo de sein, haben y los modales.',
@@ -48,6 +48,34 @@ const topic: GrammarTopic = {
   },
 
   seo: [
+    {
+      heading: '¿Cómo se forma el Präteritum de los verbos regulares?',
+      paragraphs: [
+        'Toma la raíz del infinitivo y aplica la regla 1 si admite -te directamente. Con la raíz mach- se forman ich machte, du machtest, er machte, wir machten, ihr machtet y sie machten. Ich y er/sie/es coinciden. La persona se reconoce por el sujeto.',
+        'Si la raíz regular requiere una e de apoyo, aplica la regla 2. Arbeit- da ich arbeitete y du arbeitetest. Red- da ich redete y ihr redetet. La e va delante de toda la terminación. El patrón se ve también en atmen, con ich atmete.',
+      ],
+    },
+    {
+      heading: '¿Cómo distingo verbos fuertes y mixtos en el pasado?',
+      paragraphs: [
+        'En la regla 3 usa la raíz del pasado. Schreiben cambia a schrieb-. Ich schrieb y er schrieb quedan con la raíz sola. Du schriebst, wir schrieben e ihr schriebt llevan las terminaciones del grupo fuerte. En essen, la forma de du es aßest. Aprende la raíz nueva junto con el infinitivo.',
+        'En la regla 4 también cambia la raíz. El modelo es denken → dach- y después se añaden las terminaciones débiles. Ich dachte, du dachtest y wir dachten permiten reconocer esa combinación. Bringen y rennen siguen el mismo patrón con sus propias raíces, brach- y rann-.',
+      ],
+    },
+    {
+      heading: '¿En qué se diferencian Präteritum y Perfekt?',
+      paragraphs: [
+        'En Präteritum la forma conjugada expresa el pasado por sí sola. En Wir schrieben den Bericht (escribimos el informe), schrieben lleva el sujeto y el tiempo. El Perfekt reparte esas funciones entre el auxiliar y el participio. En Wir haben den Bericht geschrieben, haben se conjuga y geschrieben cierra la oración principal.',
+        'Para un relato escrito puedes encadenar acciones en Präteritum. Der Bus kam zu spät. Ich wartete zehn Minuten. Dann ging ich zu Fuß. El bus llegó tarde, esperé diez minutos y luego fui a pie. Para contar el mismo episodio en conversación se oye con frecuencia el Perfekt. Con sein, haben y los modales también es habitual el Präteritum al hablar.',
+      ],
+    },
+    {
+      heading: 'Cómo comprobar tu conjugación antes de hacer los ejercicios',
+      paragraphs: [
+        'Primero escribe el infinitivo y la forma de ich. Si ves -te o -ete, mira si la raíz se mantiene para decidir entre débil y mixto. Si el verbo es fuerte, consulta su raíz de pasado antes de añadir las terminaciones de du, wir e ihr. Luego compara con una segunda persona para comprobar que aplicaste la terminación correspondiente.',
+        'Prueba transformar Heute arbeitet Mia zu Hause y Heute findet sie Zeit zum Lesen. En pasado puedes escribir Gestern arbeitete Mia zu Hause y Gestern fand sie Zeit zum Lesen. El primer verbo es débil y toma e de apoyo. El segundo es fuerte y se queda con fand en tercera persona singular.',
+      ],
+    },
     {
       heading: '¿Cuándo se usa el Präteritum en alemán?',
       paragraphs: [

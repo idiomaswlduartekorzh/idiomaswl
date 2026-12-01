@@ -1,6 +1,6 @@
 .matrix {
   container-type: inline-size;
-  --matrix-scroll-margin: 12rem;
+  --matrix-scroll-margin: 6rem;
   --tree-edge: color-mix(in srgb, #aa7b19 64%, var(--ink));
   --line: color-mix(in srgb, var(--ink) 15%, var(--surface));
   --tint: color-mix(in srgb, #d7a300 13%, var(--surface));
@@ -167,6 +167,7 @@
 .detail, .footnote { font-size: .83rem; }
 
 .grid {
+  scroll-margin-top: var(--matrix-scroll-margin);
   margin: 1.25rem 0 0;
 }
 

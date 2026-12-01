@@ -48,7 +48,9 @@ export async function POST(request: Request) {
       id, signer, method, planId: body.planId as string | undefined,
       amountInCents: body.amountInCents as number, origin: request.headers.get('origin')!,
     });
-    return json({ orderId: order.orderId, checkoutUrl: order.checkoutUrl }, 201, { 'Set-Cookie': order.cookie });
+    const response = json({ orderId: order.orderId, checkoutUrl: order.checkoutUrl }, 201, { 'Set-Cookie': order.cookie });
+    if (order.cancellationCookie) response.headers.append('Set-Cookie', order.cancellationCookie);
+    return response;
   } catch (error) {
     const code = error instanceof Error ? error.message : '';
     if (code === 'bank_transfer_unavailable') return json({ message: 'La transferencia está temporalmente fuera de servicio. Puedes pagar con Wompi.' }, 503);
@@ -57,8 +59,11 @@ export async function POST(request: Request) {
     if (code === 'renewal_source_changed' || code === 'renewal_quote_changed') {
       return json({ message: 'El plan o el precio cambió. Vuelve a ingresar tus datos para consultarlo.' }, 409);
     }
-    if (code === 'open_order_exists' || code === 'renewal_payment_review') {
-      return json({ message: 'Ya hay una orden abierta o un pago en revisión. Escríbenos por WhatsApp antes de pagar.' }, 409);
+    if (code === 'open_order_exists') {
+      return json({ message: 'Ya tienes una orden de renovación abierta. Consulta su vencimiento o estado. Si elegiste Bre-B por error y aún no transferiste, puedes cancelar desde esa orden.' }, 409);
+    }
+    if (code === 'renewal_payment_review') {
+      return json({ message: 'Hay un pago pendiente de revisión. Escríbenos por WhatsApp para consultar el estado antes de volver a pagar.' }, 409);
     }
     console.error('[course-renewals] request failed', { code });
     return json({ message: 'No pudimos completar la solicitud. Intenta de nuevo en unos minutos.' }, 503);

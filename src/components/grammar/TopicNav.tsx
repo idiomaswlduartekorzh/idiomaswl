@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import TenseLessonReview from './TenseLessonReview'
 import { getTopicsByLevel } from '@/data/grammar/registry'
 
 /**
@@ -57,6 +58,7 @@ export default function TopicNav({
 
   return (
     <>
+      <TenseLessonReview language={idioma} level={nivel} slug={slug} />
       <nav className="topic-nav" aria-label={english ? 'Topic navigation' : french ? 'Navigation des thèmes' : german ? 'Themennavigation' : italian ? 'Navigazione degli argomenti' : portuguese ? 'Navegação dos temas' : korean ? '문법 주제 탐색' : japanese ? '文法テーマのナビゲーション' : russian ? 'Навигация по темам' : 'Navegación de temas'}>
         {prev ? (
           <Link href={`${base}/${prev.slug}`} className="topic-nav__link" style={box}>

@@ -55,3 +55,13 @@
 
 .diagramLink:hover { text-decoration: underline; }
 .diagramLink:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.matrixTabs.matrixTabs {
+  position: static;
+  backdrop-filter: none;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.fullVerbGuide { scroll-margin-top: 6rem; margin-top: 2rem; }
+.fullVerbGuide > h2 { margin-bottom: .5rem; }

@@ -27,7 +27,7 @@ export async function confirmBankTransfer(
   }).abortSignal(AbortSignal.timeout(10000));
   if (error?.code === '23505') return { ok: false, message: 'Esa referencia bancaria ya se usó en otra orden.' };
   if (error?.message.includes('bank_amount_mismatch')) return { ok: false, message: 'El valor abonado debe coincidir con el total de la orden.' };
-  if (error?.message.includes('bank_cycle_already_paid')) return { ok: false, message: 'El mismo ciclo ya tiene un pago confirmado. Revisa ambos movimientos.' };
+  if (error?.message.includes('bank_cycle_already_paid')) return { ok: false, message: 'El ciclo ya tiene otro pago en proceso o confirmado. Revisa ambos movimientos.' };
   if (error || data !== true) return { ok: false, message: 'No se pudo confirmar esta transferencia.' };
 
   try { await fulfillPaidCourseOrder(id); }

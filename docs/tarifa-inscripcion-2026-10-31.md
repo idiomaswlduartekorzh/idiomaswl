@@ -36,3 +36,8 @@ La búsqueda admite órdenes de clases aprobadas y consignaciones registradas co
 La transferencia muestra el importe, la referencia de la orden, el QR y la llave copiable. El aviso abre WhatsApp para que el estudiante adjunte el comprobante. El propietario confirma el abono en `/dashboard/admin/pagos/transferencias` con la referencia bancaria y el importe exacto. La confirmación acredita la orden una sola vez y usa el mismo historial y las mismas tareas de coordinación que los otros pagos de clases.
 
 Para habilitar Bre-B en producción, el bucket privado `welearn-renewal-transfer` debe contener `bre-b.png` y `details.json`, con el campo `key` de la llave autorizada. La llave y la imagen quedan fuera del repositorio. La prueba local puede mostrar el flujo con una llave ficticia al iniciar la aplicación con `COURSE_RENEWAL_BANK_DEMO=true`.
+
+
+La migración `20261201154754_renewal_retry_window.sql` reserva el plan y el importe de las nuevas órdenes de renovación durante 15 minutos. Una orden Bre-B se puede cancelar desde el navegador que la creó o desde la cuenta asociada si el estudiante todavía no transfirió. Si reportó el pago por error, la cancelación retira el aviso y permite volver a elegir inmediatamente. Los pagos pendientes de confirmación por Wompi mantienen el bloqueo. Los enlaces de Wompi emitidos antes del cambio conservan su vencimiento firmado.
+
+Una persona que sí transfirió puede reportar el comprobante después del vencimiento, dentro de la ventana de siete días. El equipo confirma el abono sin reabrir el cobro. El entorno local puede mostrar el QR bancario original si `COURSE_RENEWAL_BANK_DEMO_QR_PATH` apunta al archivo suministrado por WeLearn. Los mensajes y acciones de esa orden siguen siendo de prueba.

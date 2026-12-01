@@ -22,15 +22,44 @@ export function getVerbMatrixStage(slug: string): Stage | undefined {
   if (slug === 'perfekt-sein-a2' || slug === 'perfekt-haben-sein-b1') return 'participle'
 }
 
-type Rule = { title: string; detail: string; example: string }
+type Rule = { title: string; detail: string; example: string; diagramExample?: string }
+
+export const presentTdmn = {
+  withSupport: [
+    { ending: '-t', infinitive: 'arbeiten', stem: 'arbeit' },
+    { ending: '-d', infinitive: 'reden', stem: 'red' },
+    { ending: 'consonante + m', infinitive: 'atmen', stem: 'atm' },
+    { ending: 'consonante + n', infinitive: 'öffnen', stem: 'öffn' },
+  ],
+  exceptions: [
+    { ending: '-mm', infinitive: 'kämmen', stem: 'kämm' },
+    { ending: '-hm', infinitive: 'rahmen', stem: 'rahm' },
+    { ending: 'vocal + m', infinitive: 'träumen', stem: 'träum' },
+    { ending: '-nn', infinitive: 'rennen', stem: 'renn' },
+    { ending: '-hn', infinitive: 'wohnen', stem: 'wohn' },
+    { ending: 'vocal + n', infinitive: 'weinen', stem: 'wein' },
+  ],
+  afterLOrR: [
+    { infinitive: 'filmen', stem: 'film' },
+    { infinitive: 'lernen', stem: 'lern' },
+  ],
+}
+
+export const tdmnRule = {
+  title: 'TDMN · e de apoyo',
+  detail: 'Añade e antes de -st o -t en du, er/sie/es e ihr. Con -m o -n, revisa las excepciones.',
+  example: 'du arbeitest · er arbeitet · ihr arbeitet',
+  diagramExample: 'arbeiten → du arbeitest',
+}
+
 const presentRules = {
-  1: { title: 'Regla general', detail: 'Añade la terminación habitual de cada sujeto.', example: 'ich mache · du machst · er macht' },
-  2: { title: 'TDMN · e de apoyo', detail: 'Añade e en du, er / sie / es e ihr. Consulta las seis excepciones en la tabla.', example: 'du arbeitest · er arbeitet · ihr arbeitet' },
-  3: { title: 'Silbantes', detail: 'Con una raíz en -s, -ß, -z o -x, du toma -t.', example: 'ich tanze · du tanzt · er tanzt' },
-  4: { title: 'Cambio e → i', detail: 'Busca el cambio en du y er / sie / es. Si la nueva raíz acaba en silbante, du toma -t.', example: 'ich esse · du isst · er isst' },
-  5: { title: 'Cambio e → ie', detail: 'Busca el cambio en du y er / sie / es.', example: 'ich sehe · du siehst · er sieht' },
-  6: { title: 'Cambio a → ä', detail: 'Incluye au → äu y el caso de stoßen, con o → ö.', example: 'du fährst · du läufst · du stößt' },
-  7: { title: 'Infinitivos en -ern y -eln', detail: 'Wir y sie / Sie conservan -n. Con -eln es habitual perder la e de la raíz en ich: ich sammle.', example: 'ich ändere · wir ändern' },
+  1: { title: 'Terminaciones normales', detail: 'Conserva la raíz y añade la terminación del sujeto. Con du se añade -st.', example: 'ich mache · du machst · er macht', diagramExample: 'machen → du machst' },
+  2: tdmnRule,
+  3: { title: 'Silbantes', detail: 'Si la raíz acaba en -s, -ß, -z o -x, añade solo -t con du.', example: 'ich tanze · du tanzt · er tanzt', diagramExample: 'tanzen → du tanzt' },
+  4: { title: 'Cambia e por i', detail: 'Cambia la vocal con du y er/sie/es. Con una silbante como en essen, du lleva -t.', example: 'ich esse · du isst · er isst', diagramExample: 'essen → du isst' },
+  5: { title: 'Cambia e por ie', detail: 'Haz el cambio con du y er/sie/es. El plural conserva la vocal del infinitivo.', example: 'ich sehe · du siehst · er sieht', diagramExample: 'sehen → du siehst' },
+  6: { title: 'Cambia a por ä', detail: 'El cambio ocurre con du y er/sie/es. Laufen cambia au por äu y stoßen cambia o por ö.', example: 'du fährst · du läufst · du stößt', diagramExample: 'fahren → du fährst' },
+  7: { title: 'Infinitivos en -ern y -eln', detail: 'Con wir y sie/Sie, conserva la -n del infinitivo. En sammeln la e suele caer con ich.', example: 'ich ändere · wir ändern', diagramExample: 'ändern → wir ändern' },
 } satisfies Record<PresentRule, Rule>
 
 const pastRules = {
@@ -101,7 +130,7 @@ function buildFamily(digit: string, family: Family) {
       detail: `${family.detail} ${placements[placement].detail}`,
     }
   })
-  return { digit, label: family.label, forms }
+  return { digit, label: family.label, ending: family.ending, forms }
 }
 
 export const participleFamilies = Object.entries(endingFamilies).map(([digit, family]) => buildFamily(digit, family))
@@ -122,28 +151,28 @@ export const verbDecisionFlows: Record<Stage, { title: string; intro: string; st
     start: {
       prompt: '¿El verbo cambia la vocal de la raíz en du y er / sie / es?',
       choices: [
-        { label: 'Sí, cambia la vocal', next: {
-          prompt: '¿Qué cambio hace el verbo semiirregular?',
+        { label: 'Conserva la vocal', next: {
+          prompt: 'Compara la raíz y el final del infinitivo.',
+          choices: [
+            { label: 'Caso general · si no aplica otra regla', next: present(1) },
+            { label: 'TDMN · raíz en -t, -d, -m o -n', next: {
+              prompt: '¿Hace falta una e antes de -st o -t?',
+              choices: [
+                { label: 'Sí · -t, -d o grupos como -tm y -fn', next: present(2) },
+                { label: 'Excepciones · -mm, -hm, vocal + m, -nn, -hn o vocal + n', next: present(1, 'du kämmst · du wohnst · du weinst') },
+                { label: 'Terminación normal después de l o r · filmen, lernen', next: present(1, 'du filmst · du lernst') },
+              ],
+            } },
+            { label: 'Raíz en -s, -ß, -z o -x', next: present(3) },
+            { label: 'Infinitivo en -ern o -eln', next: present(7) },
+          ],
+        } },
+        { label: 'Cambia la vocal', next: {
+          prompt: 'Compara el infinitivo con la forma de du.',
           choices: [
             { label: 'e → i', next: present(4) },
             { label: 'e → ie', next: present(5) },
             { label: 'a → ä, au → äu u o → ö', next: present(6) },
-          ],
-        } },
-        { label: 'Conserva la vocal', next: {
-          prompt: '¿Cómo termina el verbo?',
-          choices: [
-            { label: 'Infinitivo en -ern o -eln', next: present(7) },
-            { label: 'Raíz en -s, -ß, -z o -x', next: present(3) },
-            { label: 'Raíz en -t, -d, -m o -n', next: {
-              prompt: '¿La raíz entra en TDMN o sigue el modelo general?',
-              choices: [
-                { label: 'Final -t, -d o grupo como -tm, -fn o -gn', next: present(2) },
-                { label: 'mm, hm, vocal + m, nn, hn o vocal + n', next: present(1, 'du kämmst · du wohnst · du weinst') },
-                { label: '-m o -n después de l o r', next: present(1, 'du filmst · du lernst') },
-              ],
-            } },
-            { label: 'Raíz del modelo general', next: present(1) },
           ],
         } },
       ],
@@ -158,15 +187,15 @@ export const verbDecisionFlows: Record<Stage, { title: string; intro: string; st
         { label: 'Conserva la raíz · machen → machte', next: {
           prompt: '¿La raíz necesita una e de apoyo antes de -te?',
           choices: [
-            { label: 'Sí · arbeit-e-te', next: past(2) },
             { label: 'Con -te basta · mach-te', next: past(1) },
+            { label: 'Sí · arbeit-e-te', next: past(2) },
           ],
         } },
         { label: 'Cambia la raíz · essen → aß', next: {
           prompt: '¿Conserva la terminación débil -te?',
           choices: [
-            { label: 'Sí · dach-te', next: past(4) },
             { label: 'En ich queda la raíz · aß', next: past(3) },
+            { label: 'Sí · dach-te', next: past(4) },
           ],
         } },
       ],
@@ -176,11 +205,11 @@ export const verbDecisionFlows: Record<Stage, { title: string; intro: string; st
     title: 'Construye el código del Partizip II',
     intro: 'La primera cifra dice cómo se forma el participio. La segunda indica la posición de ge-.',
     start: {
-      prompt: '¿Qué modelo de participio sigue el verbo?',
+      prompt: 'Primera cifra · ¿Qué terminación y familia tiene el participio?',
       choices: participleFamilies.map(({ digit, label, forms }) => ({
         label: `${digit} · ${label}`,
         next: {
-          prompt: digit === '3' ? '¿Qué pasa con ge- en los verbos con sufijo -ieren?' : '¿Dónde va ge-?',
+          prompt: digit === '3' ? 'Segunda cifra · Con el sufijo -ieren, elige sin ge-' : 'Segunda cifra · ¿Dónde va ge-?',
           choices: forms.map((form) => ({
             label: `${form.placement} · ${placements[form.placement].label}`,
             next: {
@@ -237,8 +266,8 @@ export const verbMatrixPlates = {
   ],
   participle: [
     { title: 'Partizip II · dos cifras, dos decisiones', kind: 'sequence', examples: [
-      ['Modelo del verbo', '1 · débil en -t', 'Los otros modelos son 2: -et, 3: sufijo -ieren, 4: fuerte, 5: mixto.'],
-      ['Posición de ge-', '2 · después de auf-', '1: ge- al inicio. 2: ge- en medio. 3: sin ge-.'],
+      ['Primera cifra · terminación', '1 · débil en -t', '-t agrupa 1, 3 y 5. La familia 2 usa -et y la fuerte 4 usa -en o -n.'],
+      ['Segunda cifra · posición de ge-', '2 · después de auf-', 'Elige 1 para ge- al inicio, 2 para ge- en medio o 3 para dejarlo sin ge-.'],
       ['Código y forma', '12 · aufgemacht', 'Primera cifra: cómo termina. Segunda cifra: dónde va ge-.'],
     ], note: 'El código describe el participio. En Perfekt decide también qué auxiliar lleva la oración.' },
   ],

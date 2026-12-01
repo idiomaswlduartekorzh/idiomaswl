@@ -4,7 +4,7 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getWompiServerConfig } from '@/lib/wompi/server';
 import { CATALOG_VERSION, PLANS, type Selection } from './catalog';
-import { checkoutForOrder, courseOrderAccessHash, courseOrderCookie } from './payments.server';
+import { bankCancellationCookie, checkoutForOrder, courseOrderAccessHash, courseOrderCookie } from './payments.server';
 import { bankTransferDetails } from './bank-transfer.server';
 import { type RenewalPaymentMethod, type parseRenewalLookup, type RenewalOffer, renewalQuote, RENEWAL_LEGAL_SNAPSHOT, RENEWAL_TERMS_VERSION, RENEWAL_PRIVACY_VERSION } from './renewal';
 
@@ -74,13 +74,14 @@ export async function prepareRenewal(input: { id: string; planId?: string; amoun
   if (quote.amountInCents !== input.amountInCents) throw new Error('renewal_quote_changed');
 
   const snapshot = RENEWAL_LEGAL_SNAPSHOT;
+  const attemptId = randomUUID();
   const { data, error } = await db.rpc('prepare_course_renewal', {
-    p_id: input.id, p_environment: environment, p_access_hash: courseOrderAccessHash(input.id),
+    p_id: input.id, p_environment: environment, p_access_hash: courseOrderAccessHash(attemptId),
     p_offer: CATALOG_VERSION, p_selection: selection, p_amount: quote.amountInCents, p_classes: quote.classes,
     p_terms: RENEWAL_TERMS_VERSION, p_acceptance: {
       termsVersion: RENEWAL_TERMS_VERSION, privacyVersion: RENEWAL_PRIVACY_VERSION,
       adultConfirmed: true, termsReviewed: true, signedBy: input.signer, signatureMethod: 'typed-full-name',
-      paymentMethod: input.method,
+      paymentMethod: input.method, attemptId,
       snapshot, sha256: createHash('sha256').update(snapshot).digest('hex'),
     },
   }).abortSignal(AbortSignal.timeout(10000));
@@ -100,5 +101,7 @@ export async function prepareRenewal(input: { id: string; planId?: string; amoun
     checkoutUrl: checkout?.checkoutUrl,
     orderId: data.id as string,
     cookie: courseOrderCookie(data.id, data.idempotency_key),
+    cancellationCookie: input.method === 'bre_b' && data.idempotency_key === attemptId
+      ? bankCancellationCookie(data.id, attemptId) : null,
   };
 }

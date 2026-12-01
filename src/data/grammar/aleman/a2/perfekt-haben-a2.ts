@@ -8,7 +8,7 @@ const topic: GrammarTopic = {
   level: 'A2',
   title: 'Das Perfekt mit haben im Deutschen A2',
   shortTitle: 'Perfekt mit haben',
-  metaTitle: 'Perfekt con haben — Alemán A2: Pasado Compuesto',
+  metaTitle: 'Perfekt con haben y Partizip II: reglas y ejercicios A2',
   description:
     'El Perfekt es el tiempo pasado más usado en el alemán oral y cotidiano. Se forma con haben conjugado + Partizip II al final de la oración. La mayoría de verbos transitivos e intransitivos estáticos usan haben como auxiliar.',
   lead: 'El pasado del alemán hablado: haben conjugado + Partizip II al final.',
@@ -48,6 +48,27 @@ const topic: GrammarTopic = {
   },
 
   seo: [
+    {
+      heading: 'Primera cifra del Partizip II: elige la terminación',
+      paragraphs: [
+        'Con -t puedes estar en tres familias. Si el verbo sigue el modelo débil normal como machen, elige 1. Si lleva el sufijo -ieren como studieren, elige 3. Si usa una raíz mixta como dach- de denken, elige 5. Las tres comparten la t final, pero cada una tiene su propia razón.',
+        'Si un verbo débil necesita la e de apoyo, como arbeiten, elige 2 y usa -et. Si el participio es fuerte, como essen → gegessen, elige 4 y busca su raíz de participio. La terminación habitual es -en. Getan es un ejemplo con -n.',
+      ],
+    },
+    {
+      heading: 'Segunda cifra del Partizip II: decide dónde va ge-',
+      paragraphs: [
+        'Usa 1 cuando ge- vaya al inicio, como en gemacht. Usa 2 cuando ge- se inserte después de un prefijo separable, como en aufgemacht. Usa 3 con prefijos inseparables, como be- en bezahlt, o con el sufijo -ieren, como en studiert. Einstudiert sigue siendo 33 aunque ein- sea separable.',
+        'Prueba unir las dos decisiones con aufmachen. El modelo de machen termina en -t sin cambio de raíz. Eso da 1 como primera cifra. Como auf- es separable, ge- queda en medio y da 2 como segunda cifra. Al juntarlas obtienes 12 y la forma aufgemacht.',
+      ],
+    },
+    {
+      heading: '¿Cómo uso el participio en una oración completa?',
+      paragraphs: [
+        'En una oración principal declarativa, el auxiliar conjugado ocupa la segunda posición y el participio va al final. Heute habe ich die Tür aufgemacht significa «Hoy abrí la puerta». Al pasar a una pregunta de sí o no, el auxiliar va al inicio. Hast du die Tür aufgemacht? significa «¿Abriste la puerta?».',
+        'El código sigue siendo 12 con cualquier sujeto. En Wir haben die Tür aufgemacht cambia habe por haben, mientras aufgemacht queda igual. Primero construye el participio. Después elige y conjuga el auxiliar de la oración.',
+      ],
+    },
     {
       heading: '¿Cómo se forma el Partizip II en alemán?',
       paragraphs: [
