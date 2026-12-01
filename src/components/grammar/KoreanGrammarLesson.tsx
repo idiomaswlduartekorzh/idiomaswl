@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getKoreanGrammarResource, type KoreanGrammarLevel } from '@/data/korean-grammar-preview'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
@@ -24,9 +24,11 @@ export default function KoreanGrammarLesson({
   topic,
   level,
   relatedWritingExercises,
+  verbGuide,
 }: {
   topic: GrammarTopic
   level: KoreanGrammarLevel
+  verbGuide?: ReactNode
   relatedWritingExercises: RelatedWritingExercise[]
 }) {
   const resource = getKoreanGrammarResource(topic, level)
@@ -73,6 +75,7 @@ export default function KoreanGrammarLesson({
         </div>
       </header>
 
+      {verbGuide}
       <GrammarTopicVisual topic={topic} idioma="coreano" nivel={level} />
 
       <nav id="korean-grammar-nav" className={styles.tabs} aria-label="Contenido de la lección">

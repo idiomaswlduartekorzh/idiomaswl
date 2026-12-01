@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getKoreanAdvancedGrammarResource, type KoreanAdvancedGrammarLevel } from '@/data/korean-advanced-grammar-resources'
@@ -16,7 +16,7 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'materials', number: '05', label: '학습 자료' },
 ]
 
-export default function KoreanAdvancedGrammarLesson({ topic, level }: { topic: GrammarTopic; level: KoreanAdvancedGrammarLevel }) {
+export default function KoreanAdvancedGrammarLesson({ topic, level, verbGuide }: { topic: GrammarTopic; verbGuide?: ReactNode; level: KoreanAdvancedGrammarLevel }) {
   const resource = getKoreanAdvancedGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('understand')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
@@ -34,6 +34,7 @@ export default function KoreanAdvancedGrammarLesson({ topic, level }: { topic: G
     <header className={styles.hero}><div className={styles.heroCopy}><p className={styles.eyebrow}>한국어 · {topic.category} · {level.toUpperCase()}</p><h1 id="korean-advanced-grammar-title">{topic.shortTitle}</h1><p className={styles.lead}>{topic.lead}</p><div className={styles.heroActions}><button type="button" onClick={() => selectSection('practice')}>연습 시작하기 <span>→</span></button><button type="button" className={styles.secondary} onClick={() => selectSection('visual')}>시각 지도 보기</button></div><div className={styles.metrics}><span><b>{topic.practice.levels.length}</b>단계</span><span><b>{activityCount}</b>개 활동</span><span><b>{resource.studyMinutes}</b>분</span></div></div>
       <div className={styles.heroVisual} aria-label={`${topic.shortTitle} 시각 지도`}><div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 22% 18%, #fff 0 2%, transparent 2.4%), linear-gradient(145deg, #f9fbff 0%, #dfeaff 48%, #b9cdec 100%)' }} /><div style={{ position: 'absolute', inset: '12% 9% 24%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(.55rem, 2vw, 1rem)', transform: 'rotate(-2deg)' }}>{heroWords(topic).map((word, index) => <span key={word} style={{ display: 'grid', placeItems: 'center', padding: '.5rem', textAlign: 'center', borderRadius: 18, background: index === 0 ? '#153C79' : index === 3 ? '#D6293E' : 'rgba(255,255,255,.96)', color: index === 0 || index === 3 ? '#fff' : '#102F62', fontWeight: 950, fontSize: 'clamp(.8rem, 1.8vw, 1.25rem)', boxShadow: '0 14px 28px rgba(21,60,121,.14)', border: '1px solid rgba(255,255,255,.85)' }}>{word}</span>)}</div><div className={styles.heroShade} /><span className={styles.heroGlyph}>한</span><p>{topic.guide.goal}</p></div>
     </header>
+    {verbGuide}
     <GrammarTopicVisual topic={topic} idioma="coreano" nivel={level} uiLanguage="ko" />
     <nav id="korean-advanced-grammar-nav" className={styles.tabs} aria-label="강의 내용">{sections.map((section) => <button key={section.id} type="button" data-korean-advanced-section={section.id} className={active === section.id ? styles.active : ''} onClick={() => selectSection(section.id)}><span>{section.number}</span>{section.label}</button>)}</nav>
     <div className={styles.panel}>

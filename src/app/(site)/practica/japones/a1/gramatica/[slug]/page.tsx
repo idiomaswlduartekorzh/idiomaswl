@@ -1,3 +1,4 @@
+import VerbLessonGuide from '@/components/grammar/VerbLessonGuide'
 import { ClockLessonEntry } from '@/components/grammar/ClockLessonEntry'
 import { clockLanguages } from '@/data/clock-lessons/catalog'
 import type { Metadata } from 'next'
@@ -130,7 +131,7 @@ export default async function GrammarTopicPage({ params }: Props) {
           {scriptLesson ? (
             <><JapaneseScriptLesson scriptId={scriptLesson.id} /><GrammarTopicVisual topic={topic} idioma={IDIOMA} nivel={NIVEL} /></>
           ) : (
-            <JapaneseGrammarLesson topic={topic} relatedWritingExercises={relatedWritingExercises} />
+            <JapaneseGrammarLesson topic={topic} verbGuide={<VerbLessonGuide topic={topic} language="japones" />} relatedWritingExercises={relatedWritingExercises} />
           )}
 
           <TopicNav idioma={IDIOMA} nivel={NIVEL} slug={topic.slug} indexLabel="Gramática A1" />

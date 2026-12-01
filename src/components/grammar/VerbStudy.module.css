@@ -408,3 +408,40 @@
 .verbStudy[data-language='aleman'] .studyFigure figcaption {
   background: var(--grid-heading);
 }
+
+.conjugationFigure[data-compact] {
+  margin: 0;
+}
+
+.conjugationFigure[data-compact] .conjugationTable tr > :first-child {
+  min-width: 5.1rem;
+  width: clamp(5.1rem, 22cqi, 9.5rem);
+  max-width: 9.5rem;
+}
+
+.conjugationFigure[data-compact] .conjugationTable :is(th, td) {
+  min-width: 5.25rem;
+  max-width: 15rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.conjugationFigure[data-compact] .conjugationTable tbody td {
+  text-wrap: pretty;
+}
+
+@container (max-width: 360px) {
+  .conjugationFigure[data-compact] table:not(:has(thead th:nth-child(4))) {
+    table-layout: fixed;
+  }
+
+  .conjugationFigure[data-compact] table:not(:has(thead th:nth-child(4))) tr > :is(th, td) {
+    min-width: 0;
+    padding-inline: .3rem;
+    font-size: .85rem;
+  }
+
+  .conjugationFigure[data-compact] table:not(:has(thead th:nth-child(4))) tr > :first-child {
+    width: 30%;
+  }
+}

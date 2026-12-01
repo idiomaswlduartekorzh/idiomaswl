@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { LANGUAGES, type Language } from '@/lib/conjugador/shared'
 import type { GrammarConjugationTable } from '@/data/grammar/types'
 import type { VerbPlate, VerbStudy, VerbStudyLanguage } from '@/data/grammar/verb-study-types'
 import { verbStudyPlatePath, type GrammarVisualLevel } from '@/lib/grammar-visual'
@@ -78,7 +79,7 @@ export function VerbStudyBoard({ study, level, slug, showAllPosters = false, lan
   )
 }
 
-export function ReferenceTable({ rows, caption, study = false }: { rows: string[][]; caption?: string; study?: boolean }) {
+export function ReferenceTable({ rows, caption, study = false, rowHeaders = false }: { rows: string[][]; caption?: string; study?: boolean; rowHeaders?: boolean }) {
   const captionId = useId()
   const [headers, ...body] = rows
   if (!headers) return null
@@ -100,7 +101,9 @@ export function ReferenceTable({ rows, caption, study = false }: { rows: string[
         <tbody>
           {body.map((row, rowIndex) => (
             <tr key={`${rowIndex}-${row.join('|')}`}>
-              {row.map((cell, index) => <td key={index}>{cell}</td>)}
+              {row.map((cell, index) => rowHeaders && index === 0
+                ? <th key={index} scope="row">{cell}</th>
+                : <td key={index}>{cell}</td>)}
             </tr>
           ))}
         </tbody>
@@ -117,8 +120,13 @@ export function ReferenceTable({ rows, caption, study = false }: { rows: string[
   )
 }
 
-export function ConjugationTable({ table, language = 'frances' }: { table: GrammarConjugationTable; language?: VerbStudyLanguage }) {
-  const lang = language === 'aleman' ? 'de' : 'fr'
+export function ConjugationTable({ table, language = 'frances', compact = false, rowLanguage }: {
+  table: GrammarConjugationTable
+  language?: Language
+  compact?: boolean
+  rowLanguage?: string
+}) {
+  const lang = LANGUAGES[language].code
   const captionId = useId()
   const descriptionId = useId()
   const { anchor, caption, intro, rows: [headers, ...body], endings, columnEndings, columnNotes, highlightedSubjects } = table
@@ -126,7 +134,7 @@ export function ConjugationTable({ table, language = 'frances' }: { table: Gramm
   const [subjectLabel, ...verbs] = headers
 
   return (
-    <figure id={anchor} className={tableStyles.conjugationFigure}>
+    <figure id={anchor} className={tableStyles.conjugationFigure} data-compact={compact || undefined}>
       <figcaption>
         <span id={captionId} className={tableStyles.tableTitle}>{caption}</span>
         {intro && <span id={descriptionId} className={tableStyles.tableIntro}>{intro}</span>}
@@ -149,7 +157,7 @@ export function ConjugationTable({ table, language = 'frances' }: { table: Gramm
           <tbody>
             {body.map(([subject, ...forms], rowIndex) => (
               <tr key={subject}>
-                <th scope="row" lang={lang}>{subject}</th>
+                <th scope="row" lang={rowLanguage ?? lang}>{subject}</th>
                 {forms.map((form, columnIndex) => {
                   const verb = verbs[columnIndex]
                   const ending = (columnEndings?.[verb] ?? endings)[rowIndex]

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getPortugueseGrammarResource, type PortugueseGrammarLevel } from '@/data/portuguese-grammar-resources'
@@ -16,7 +16,7 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'materiais', number: '05', label: 'Materiais' },
 ]
 
-export default function PortugueseGrammarLesson({ topic, level }: { topic: GrammarTopic; level: PortugueseGrammarLevel }) {
+export default function PortugueseGrammarLesson({ topic, level, verbGuide }: { topic: GrammarTopic; verbGuide?: ReactNode; level: PortugueseGrammarLevel }) {
   const resource = getPortugueseGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('compreender')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
@@ -34,6 +34,7 @@ export default function PortugueseGrammarLesson({ topic, level }: { topic: Gramm
     <header className={styles.hero}><div className={styles.heroCopy}><p className={styles.eyebrow}>Português · {topic.category} · {level.toUpperCase()}</p><h1 id="portuguese-grammar-title">{topic.shortTitle}</h1><p className={styles.lead}>{topic.lead}</p><div className={styles.heroActions}><button type="button" onClick={() => selectSection('pratica')}>Começar a prática <span>→</span></button><button type="button" className={styles.secondary} onClick={() => selectSection('mapa')}>Ver o mapa visual</button></div><div className={styles.metrics}><span><b>{topic.practice.levels.length}</b> etapas</span><span><b>{activityCount}</b> atividades</span><span><b>{resource.studyMinutes}</b> min</span></div></div>
       <div className={styles.heroVisual} aria-label={`Mapa visual de ${topic.shortTitle}`}><div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 22% 18%, #fff 0 2%, transparent 2.4%), linear-gradient(145deg, #fbfff4 0%, #e3f2d2 48%, #b8d890 100%)' }} /><div style={{ position: 'absolute', inset: '12% 9% 24%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(.55rem, 2vw, 1rem)', transform: 'rotate(-2deg)' }}>{heroWords(topic).map((word, index) => <span key={word} style={{ display: 'grid', placeItems: 'center', padding: '.5rem', textAlign: 'center', borderRadius: 18, background: index === 0 ? '#126B3A' : index === 3 ? '#C99C00' : 'rgba(255,255,255,.95)', color: index === 0 || index === 3 ? '#fff' : '#07542D', fontWeight: 950, fontSize: 'clamp(.8rem, 1.8vw, 1.25rem)', boxShadow: '0 14px 28px rgba(18,107,58,.14)', border: '1px solid rgba(255,255,255,.8)' }}>{word}</span>)}</div><div className={styles.heroShade} /><span className={styles.heroGlyph}>PT</span><p>{topic.guide.goal}</p></div>
     </header>
+    {verbGuide}
     <GrammarTopicVisual topic={topic} idioma="portugues" nivel={level} uiLanguage="pt" />
     <nav id="portuguese-grammar-nav" className={styles.tabs} aria-label="Conteúdo da aula">{sections.map((section) => <button key={section.id} type="button" data-portuguese-section={section.id} className={active === section.id ? styles.active : ''} onClick={() => selectSection(section.id)}><span>{section.number}</span>{section.label}</button>)}</nav>
     <div className={styles.panel}>

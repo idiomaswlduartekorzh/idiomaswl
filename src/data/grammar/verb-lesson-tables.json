@@ -1,0 +1,495 @@
+{
+  "ingles/verb-to-be": {
+    "explanation": "En presente, be tiene tres formas. El sujeto decide si usas am, is o are. Para preguntar, coloca la forma de be antes del sujeto. Para negar, coloca not después.",
+    "tables": [
+      {"caption":"Presente simple","rows":[["Sujeto","be"],["I","am"],["you","are"],["he / she / it","is"],["we","are"],["you (plural)","are"],["they","are"]],"endings":[],"columnNotes":["ser / estar"],"highlightedSubjects":{"be":["I","you","he / she / it","we","you (plural)","they"]}}
+    ]
+  },
+  "ingles/present-simple-affirmative": {
+    "explanation": "Usa el present simple para rutinas y hechos. Con he, she o it, añade -s, -es o cambia la y por -ies según el verbo. Have toma la forma has.",
+    "tables": [
+      {"caption":"Presente simple","rows":[["Sujeto","work","watch","study"],["I","work","watch","study"],["you","work","watch","study"],["he / she / it","works","watches","studies"],["we","work","watch","study"],["you (plural)","work","watch","study"],["they","work","watch","study"]],"endings":[],"columnEndings":{"work":["","","s","","",""],"watch":["","","es","","",""],"study":["","","ies","","",""]},"columnNotes":["-s","-es","consonante + y → -ies"]},
+      {"caption":"Verbos irregulares y auxiliares","rows":[["Sujeto","have","do","be"],["I","have","do","am"],["you","have","do","are"],["he / she / it","has","does","is"],["we","have","do","are"],["you (plural)","have","do","are"],["they","have","do","are"]],"endings":[],"columnNotes":["tener / haber","hacer","ser / estar"],"highlightedSubjects":{"have":["he / she / it"],"do":["he / she / it"],"be":["I","you","he / she / it","we","you (plural)","they"]}}
+    ]
+  },
+  "ingles/present-simple-negative": {
+    "explanation": "En las preguntas y las negaciones del present simple con verbos como work y study, do o does lleva la marca de persona. El verbo principal se queda en la forma base.",
+    "tables": [
+      {"caption":"Negación con do o does","rows":[["Sujeto","work","study"],["I","do not work","do not study"],["you","do not work","do not study"],["he / she / it","does not work","does not study"],["we","do not work","do not study"],["you (plural)","do not work","do not study"],["they","do not work","do not study"]],"endings":[],"columnNotes":["trabajar","estudiar"]}
+    ]
+  },
+  "ingles/present-simple-questions": {
+    "explanation": "En las preguntas y las negaciones del present simple con verbos como work y study, do o does lleva la marca de persona. El verbo principal se queda en la forma base.",
+    "tables": [
+      {"caption":"Preguntas con el auxiliar","rows":[["Sujeto","work","study"],["I","Do I work?","Do I study?"],["you","Do you work?","Do you study?"],["he / she / it","Does she work?","Does she study?"],["we","Do we work?","Do we study?"],["you (plural)","Do you work?","Do you study?"],["they","Do they work?","Do they study?"]],"endings":[],"columnNotes":["trabajar","estudiar"]}
+    ]
+  },
+  "ingles/present-continuous": {
+    "explanation": "El present continuous presenta una acción en curso o una situación temporal. Conjuga am, is o are según el sujeto y añade el verbo en -ing.",
+    "tables": [
+      {"caption":"Presente continuo","rows":[["Sujeto","work","write","run"],["I","am working","am writing","am running"],["you","are working","are writing","are running"],["he / she / it","is working","is writing","is running"],["we","are working","are writing","are running"],["you (plural)","are working","are writing","are running"],["they","are working","are writing","are running"]],"endings":[],"columnEndings":{"work":["ing","ing","ing","ing","ing","ing"],"write":["ing","ing","ing","ing","ing","ing"],"run":["ing","ing","ing","ing","ing","ing"]},"columnNotes":["trabajar","escribir","correr"]}
+    ]
+  },
+  "ingles/present-simple-vs-present-continuous": {
+    "explanation": "Usa el present simple para un hábito y el present continuous para una acción en curso. Compara las dos tablas con el mismo verbo para ver dónde aparece be y qué forma lleva el verbo principal.",
+    "tables": [
+      {"caption":"Presente simple","rows":[["Sujeto","work","write"],["I","work","write"],["you","work","write"],["he / she / it","works","writes"],["we","work","write"],["you (plural)","work","write"],["they","work","write"]],"endings":[],"columnEndings":{"work":["","","s","","",""],"write":["","","s","","",""]},"columnNotes":["trabajar","escribir"]},
+      {"caption":"Presente continuo","rows":[["Sujeto","work","write"],["I","am working","am writing"],["you","are working","are writing"],["he / she / it","is working","is writing"],["we","are working","are writing"],["you (plural)","are working","are writing"],["they","are working","are writing"]],"endings":[],"columnEndings":{"work":["ing","ing","ing","ing","ing","ing"],"write":["ing","ing","ing","ing","ing","ing"]},"columnNotes":["trabajar","escribir"]}
+    ]
+  },
+  "ingles/past-simple-be": {
+    "explanation": "En el pasado de be, usa was con I, he, she e it. Usa were con you, we y they. La pregunta invierte el orden del sujeto y el auxiliar.",
+    "tables": [
+      {"caption":"Pasado simple","rows":[["Sujeto","be"],["I","was"],["you","were"],["he / she / it","was"],["we","were"],["you (plural)","were"],["they","were"]],"endings":[],"columnNotes":["ser / estar"],"highlightedSubjects":{"be":["I","you","he / she / it","we","you (plural)","they"]}}
+    ]
+  },
+  "ingles/past-simple-regular": {
+    "explanation": "En afirmativas, el past simple conserva la misma forma para todos los sujetos. En los regulares, añade -ed o -d. Con consonante + y, escribe -ied.",
+    "tables": [
+      {"caption":"Pasado simple","rows":[["Sujeto","work","live","study"],["I","worked / wrought","lived","studied"],["you","worked / wrought","lived","studied"],["he / she / it","worked / wrought","lived","studied"],["we","worked / wrought","lived","studied"],["you (plural)","worked / wrought","lived","studied"],["they","worked / wrought","lived","studied"]],"endings":[],"columnEndings":{"work":["","","","","",""],"live":["ed","ed","ed","ed","ed","ed"],"study":["ied","ied","ied","ied","ied","ied"]},"columnNotes":["-ed","-d","consonante + y → -ied"]}
+    ]
+  },
+  "ingles/past-simple-irregular": {
+    "explanation": "El pasado de go es went, el de buy es bought y el de cut se escribe igual que el infinitivo. Aprende cada forma junto con el participio. Por ejemplo, went pertenece al past simple y gone va con have, has o had.",
+    "tables": [
+      {"caption":"Irregulares con cambio de vocal o de raíz","rows":[["Sujeto","go","eat","take","see"],["I","went","ate","took","saw"],["you","went","ate","took","saw"],["he / she / it","went","ate","took","saw"],["we","went","ate","took","saw"],["you (plural)","went","ate","took","saw"],["they","went","ate","took","saw"]],"endings":[],"columnNotes":["ir","comer","tomar","ver"],"highlightedSubjects":{"go":["I","you","he / she / it","we","you (plural)","they"],"eat":["I","you","he / she / it","we","you (plural)","they"],"take":["I","you","he / she / it","we","you (plural)","they"],"see":["I","you","he / she / it","we","you (plural)","they"]}},
+      {"caption":"Irregulares en -ought/-aught y forma invariable","rows":[["Sujeto","buy","think","teach","cut"],["I","bought","thought","taught","cut"],["you","bought","thought","taught","cut"],["he / she / it","bought","thought","taught","cut"],["we","bought","thought","taught","cut"],["you (plural)","bought","thought","taught","cut"],["they","bought","thought","taught","cut"]],"endings":[],"columnNotes":["-ought","-ought","-aught","sin cambio"]},
+      {"caption":"El participio que acompaña a have, has o had","rows":[["Forma","go","eat","take","see"],["Participio pasado","gone","eaten","taken","seen"]],"endings":[],"rowLanguage":"es","columnNotes":["ir","comer","tomar","ver"]}
+    ]
+  },
+  "ingles/past-simple-questions": {
+    "explanation": "Usa did para ubicar la pregunta en el pasado y deja el verbo principal en forma base, tanto si el pasado afirmativo es regular como si es irregular.",
+    "tables": [
+      {"caption":"Preguntas con el auxiliar","rows":[["Sujeto","work","go"],["I","Did I work?","Did I go?"],["you","Did you work?","Did you go?"],["he / she / it","Did she work?","Did she go?"],["we","Did we work?","Did we go?"],["you (plural)","Did you work?","Did you go?"],["they","Did they work?","Did they go?"]],"endings":[],"columnNotes":["trabajar","ir"]}
+    ]
+  },
+  "ingles/present-perfect-basic": {
+    "explanation": "El present perfect combina have o has con el participio pasado y conecta el pasado con el presente. Have se usa con I, you, we y they. Has se usa con he, she e it. Compara un participio regular como worked con uno irregular como seen.",
+    "tables": [
+      {"caption":"Presente perfecto","rows":[["Sujeto","work","see","write"],["I","have worked / have wrought","have seen","have written"],["you","have worked / have wrought","have seen","have written"],["he / she / it","has worked / has wrought","has seen","has written"],["we","have worked / have wrought","have seen","have written"],["you (plural)","have worked / have wrought","have seen","have written"],["they","have worked / have wrought","have seen","have written"]],"endings":[],"columnNotes":["participio regular","participio irregular","participio irregular"]}
+    ]
+  },
+  "ingles/past-continuous-a2": {
+    "explanation": "Para mostrar algo que estaba en curso en un momento del pasado, usa was o were y el verbo en -ing. En una narración, esta forma puede dar el fondo sobre el que ocurre un evento en past simple.",
+    "tables": [
+      {"caption":"Pasado continuo","rows":[["Sujeto","work","write"],["I","was working","was writing"],["you","were working","were writing"],["he / she / it","was working","was writing"],["we","were working","were writing"],["you (plural)","were working","were writing"],["they","were working","were writing"]],"endings":[],"columnEndings":{"work":["ing","ing","ing","ing","ing","ing"],"write":["ing","ing","ing","ing","ing","ing"]},"columnNotes":["trabajar","escribir"]}
+    ]
+  },
+  "ingles/past-perfect-b1": {
+    "explanation": "El past perfect marca lo que ya había ocurrido antes de otro momento pasado. Had es igual para todos los sujetos. Lo que cambia de un verbo a otro es el participio, como finished o written.",
+    "tables": [
+      {"caption":"Pasado perfecto","rows":[["Sujeto","finish","write"],["I","had finished","had written"],["you","had finished","had written"],["he / she / it","had finished","had written"],["we","had finished","had written"],["you (plural)","had finished","had written"],["they","had finished","had written"]],"endings":[],"columnNotes":["participio regular","participio irregular"]}
+    ]
+  },
+  "ingles/present-perfect-continuous-b1": {
+    "explanation": "Usa have o has been con -ing para poner el foco en la duración o en una actividad reciente. El present perfect simple puede poner el foco en el resultado o la cantidad terminada.",
+    "tables": [
+      {"caption":"Presente perfecto","rows":[["Sujeto","work","read"],["I","have worked / have wrought","have read"],["you","have worked / have wrought","have read"],["he / she / it","has worked / has wrought","has read"],["we","have worked / have wrought","have read"],["you (plural)","have worked / have wrought","have read"],["they","have worked / have wrought","have read"]],"endings":[],"columnNotes":["trabajar","leer"]},
+      {"caption":"Presente perfecto continuo","rows":[["Sujeto","work","read"],["I","have been working","have been reading"],["you","have been working","have been reading"],["he / she / it","has been working","has been reading"],["we","have been working","have been reading"],["you (plural)","have been working","have been reading"],["they","have been working","have been reading"]],"endings":[],"columnEndings":{"work":["ing","ing","ing","ing","ing","ing"],"read":["ing","ing","ing","ing","ing","ing"]},"columnNotes":["trabajar","leer"]}
+    ]
+  },
+  "ingles/past-perfect-continuous-b2": {
+    "explanation": "Had been y la forma en -ing presentan una actividad que llevaba tiempo en marcha antes de otro momento pasado. El auxiliar had se mantiene en todas las personas.",
+    "tables": [
+      {"caption":"Pasado perfecto continuo","rows":[["Sujeto","work","read"],["I","had been working","had been reading"],["you","had been working","had been reading"],["he / she / it","had been working","had been reading"],["we","had been working","had been reading"],["you (plural)","had been working","had been reading"],["they","had been working","had been reading"]],"endings":[],"columnEndings":{"work":["ing","ing","ing","ing","ing","ing"],"read":["ing","ing","ing","ing","ing","ing"]},"columnNotes":["trabajar","leer"]}
+    ]
+  },
+  "ingles/going-to": {
+    "explanation": "Will va seguido del verbo base y se usa, por ejemplo, para una decisión tomada al hablar. En be going to, conjuga be para expresar un plan previo o una predicción con indicios presentes.",
+    "tables": [
+      {"caption":"Futuro simple","rows":[["Sujeto","visit","call"],["I","will visit","will call"],["you","will visit","will call"],["he / she / it","will visit","will call"],["we","will visit","will call"],["you (plural)","will visit","will call"],["they","will visit","will call"]],"endings":[],"columnNotes":["","llamar"]},
+      {"caption":"Futuro con going to","rows":[["Sujeto","visit","call"],["I","am going to visit","am going to call"],["you","are going to visit","are going to call"],["he / she / it","is going to visit","is going to call"],["we","are going to visit","are going to call"],["you (plural)","are going to visit","are going to call"],["they","are going to visit","are going to call"]],"endings":[],"columnNotes":["","llamar"]}
+    ]
+  },
+  "ingles/future-continuous-perfect-b2": {
+    "explanation": "Will be con -ing sitúa una acción en curso en un momento futuro. Will have con participio la presenta como terminada para ese momento.",
+    "tables": [
+      {"caption":"Futuro continuo","rows":[["Sujeto","work","write"],["I","will be working","will be writing"],["you","will be working","will be writing"],["he / she / it","will be working","will be writing"],["we","will be working","will be writing"],["you (plural)","will be working","will be writing"],["they","will be working","will be writing"]],"endings":[],"columnEndings":{"work":["ing","ing","ing","ing","ing","ing"],"write":["ing","ing","ing","ing","ing","ing"]},"columnNotes":["trabajar","escribir"]},
+      {"caption":"Futuro perfecto","rows":[["Sujeto","work","write"],["I","will have worked / will have wrought","will have written"],["you","will have worked / will have wrought","will have written"],["he / she / it","will have worked / will have wrought","will have written"],["we","will have worked / will have wrought","will have written"],["you (plural)","will have worked / will have wrought","will have written"],["they","will have worked / will have wrought","will have written"]],"endings":[],"columnNotes":["trabajar","escribir"]}
+    ]
+  },
+  "ingles/imperative": {
+    "explanation": "Para dar una instrucción directa, usa la forma base del verbo. Para prohibir algo, coloca do not o don’t antes de esa forma.",
+    "tables": [
+      {"caption":"Órdenes e instrucciones","rows":[["Forma","open","wait","go"],["Imperativo afirmativo","open","wait","go"],["Imperativo negativo","do not open / don’t open","do not wait / don’t wait","do not go / don’t go"]],"endings":[],"rowLanguage":"es","columnNotes":["abrir","esperar","ir"]}
+    ]
+  },
+  "coreano/haeyo-presente": {
+    "explanation": "En coreano, la terminación depende del tiempo y del nivel de habla. En el presente cortés, una raíz con ㅏ o ㅗ toma normalmente 아요, otras raíces toman 어요 y 하다 se convierte en 해요. La forma formal cortés usa ㅂ니다 o 습니다.",
+    "tables": [
+      {"caption":"Presente","rows":[["Forma","가다","먹다","하다"],["Cortés · 해요체","가요","먹어요","해요"],["Formal cortés · 하십시오체","갑니다","먹습니다","합니다"]],"endings":[],"columnEndings":{"가다":["요","니다"],"먹다":["어요","습니다"],"하다":["요","니다"]},"rowLanguage":"es","columnNotes":["ir","comer","hacer"]},
+      {"caption":"Pasado","rows":[["Forma","가다","먹다","하다"],["Cortés · 해요체","갔어요","먹었어요","했어요"],["Formal cortés · 하십시오체","갔습니다","먹었습니다","했습니다"]],"endings":[],"columnEndings":{"가다":["어요","습니다"],"먹다":["었어요","습니다"],"하다":["어요","습니다"]},"rowLanguage":"es","columnNotes":["ir","comer","hacer"]}
+    ]
+  },
+  "coreano/verbos-irregulares-pasado-a2": {
+    "explanation": "Al añadir la terminación del pasado, algunas raíces cambian antes del sufijo. 듣다 pasa a 들었어요, 돕다 a 도왔어요, 모르다 a 몰랐어요 y 짓다 a 지었어요.",
+    "tables": [
+      {"caption":"Pasado de verbos regulares","rows":[["Forma","가다","먹다"],["Cortés · 해요체","갔어요","먹었어요"],["Formal cortés · 하십시오체","갔습니다","먹었습니다"]],"endings":[],"rowLanguage":"es","columnNotes":["ir","comer"]},
+      {"caption":"Pasado de verbos irregulares","rows":[["Forma","듣다","돕다","모르다","짓다"],["Cortés · 해요체","들었어요","도왔어요","몰랐어요","지었어요"],["Formal cortés · 하십시오체","들었습니다","도왔습니다","몰랐습니다","지었습니다"]],"endings":[],"columnEndings":{"듣다":["었어요","습니다"],"돕다":["","습니다"],"모르다":["","습니다"],"짓다":["었어요","습니다"]},"rowLanguage":"es","columnNotes":["ㄷ → ㄹ","ㅂ irregular","르 irregular","ㅅ desaparece"],"highlightedSubjects":{"듣다":["Cortés · 해요체","Formal cortés · 하십시오체"],"돕다":["Cortés · 해요체","Formal cortés · 하십시오체"],"모르다":["Cortés · 해요체","Formal cortés · 하십시오체"],"짓다":["Cortés · 해요체","Formal cortés · 하십시오체"]}}
+    ]
+  },
+  "coreano/futuro-rl-geoyeyo-a2": {
+    "explanation": "La construcción de futuro con 거예요 usa la forma modificadora del verbo. Si la raíz termina en vocal, suele aparecer ㄹ. Si acaba en consonante distinta de ㄹ, normalmente aparece 을. La construcción final cambia con el nivel de habla.",
+    "tables": [
+      {"caption":"Construcciones frecuentes","rows":[["Forma","가다","먹다","하다"],["Informal","갈 거야","먹을 거야","할 거야"],["Cortés","갈 거예요","먹을 거예요","할 거예요"],["Formal cortés","갈 겁니다","먹을 겁니다","할 겁니다"]],"endings":[],"columnEndings":{"가다":["거야","거예요","겁니다"],"먹다":["거야","거예요","겁니다"],"하다":["거야","거예요","겁니다"]},"rowLanguage":"es","columnNotes":["ir","comer","hacer"]}
+    ]
+  },
+  "coreano/honorificos-a2": {
+    "explanation": "El honorífico del sujeto expresa respeto hacia la persona de la que se habla. Se reconoce por -(으)시- o por una forma honorífica propia. El nivel de habla expresa la relación con el interlocutor.",
+    "tables": [
+      {"caption":"Honorífico presente","rows":[["Forma","가다","읽다","하다"],["Cortés · 해요체","가세요 / 가셔요","읽으세요 / 읽으셔요","하세요 / 하셔요"],["Formal cortés · 하십시오체","가십니다","읽으십니다","하십니다"]],"endings":[],"rowLanguage":"es","columnNotes":["ir","leer","hacer"]},
+      {"caption":"Honorífico pasado","rows":[["Forma","가다","읽다","하다"],["Cortés · 해요체","가셨어요","읽으셨어요","하셨어요"],["Formal cortés · 하십시오체","가셨습니다","읽으셨습니다","하셨습니다"]],"endings":[],"rowLanguage":"es","columnNotes":["ir","leer","hacer"]}
+    ]
+  },
+  "coreano/clausulas-relativas-a2": {
+    "explanation": "En coreano, la forma que modifica un sustantivo se coloca antes del nombre. Con verbos de acción, -는 suele expresar presente, -(으)ㄴ un hecho ya realizado y -(으)ㄹ una acción futura o prevista.",
+    "tables": [
+      {"caption":"Modificadores del sustantivo","rows":[["Forma","가다","먹다","하다"]],"endings":[],"columnEndings":{"가다":[],"먹다":[],"하다":[]},"rowLanguage":"es","columnNotes":["ir","comer","hacer"]}
+    ]
+  },
+  "coreano/negacion": {
+    "explanation": "En la negación larga, la raíz toma -지 y el cierre de tiempo o registro va en 않다. Para una acción en curso, usa la raíz con -고 y conjuga 있다.",
+    "tables": [
+      {"caption":"Construcciones frecuentes","rows":[["Forma","가다","먹다","하다"],["Negación con 지 않다","가지 않아 / 가지 않아요 / 가지 않습니다 / 가지 않았어요","먹지 않아 / 먹지 않아요 / 먹지 않습니다 / 먹지 않았어요","하지 않아 / 하지 않아요 / 하지 않습니다 / 하지 않았어요"],["Progresivo con 고 있다","가고 있어 / 가고 있어요 / 가고 있습니다","먹고 있어 / 먹고 있어요 / 먹고 있습니다","하고 있어 / 하고 있어요 / 하고 있습니다"]],"endings":[],"rowLanguage":"es","columnNotes":["ir","comer","hacer"]}
+    ]
+  },
+  "italiano/verbo-essere": {
+    "explanation": "Essere y avere son irregulares en presente. Puedes usarlos como verbos principales y también como auxiliares de tiempos compuestos.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","essere","avere"],["io","sono","ho"],["tu","sei","hai"],["lui / lei","è","ha"],["noi","siamo","abbiamo"],["voi","siete","avete"],["loro","sono","hanno"]],"endings":[],"columnNotes":["ser / estar","tener / haber"],"highlightedSubjects":{"essere":["io","tu","lui / lei","noi","voi","loro"],"avere":["io","tu","lui / lei","noi","voi","loro"]}}
+    ]
+  },
+  "italiano/presente-verbi-are": {
+    "explanation": "Para conjugar un regular en -are, quita -are y añade -o, -i, -a, -iamo, -ate o -ano según el sujeto.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","parlare","mangiare","studiare"],["io","parlo","mangio","studio"],["tu","parli","mangi","studi"],["lui / lei","parla","mangia","studia"],["noi","parliamo","mangiamo","studiamo"],["voi","parlate","mangiate","studiate"],["loro","parlano","mangiano","studiano"]],"endings":[],"columnEndings":{"parlare":["o","i","a","iamo","ate","ano"],"mangiare":["o","i","a","iamo","ate","ano"],"studiare":["o","i","a","iamo","ate","ano"]},"columnNotes":["hablar","comer",""]}
+    ]
+  },
+  "italiano/presente-verbi-ere-ire": {
+    "explanation": "Scrivere sigue las terminaciones de -ere. Dormire y finire son verbos en -ire, pero finire añade -isc- en yo, tú, él o ella y ellos.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","scrivere","dormire","finire"],["io","scrivo","dormo","finisco"],["tu","scrivi","dormi","finisci"],["lui / lei","scrive","dorme","finisce"],["noi","scriviamo","dormiamo","finiamo"],["voi","scrivete","dormite","finite"],["loro","scrivono","dormono","finiscono"]],"endings":[],"columnEndings":{"scrivere":["o","i","e","iamo","ete","ono"],"dormire":["o","i","e","iamo","ite","ono"],"finire":["isco","isci","isce","iamo","ite","iscono"]},"columnNotes":["-ere","-ire","-ire con -isc-"]}
+    ]
+  },
+  "italiano/verbi-irregolari": {
+    "explanation": "Andare, fare, venire y dire tienen formas propias. Aprende el presente por columna y fíjate en cómo la raíz alterna dentro del mismo verbo.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","andare","fare","venire","dire"],["io","vado","faccio","vengo","dico"],["tu","vai","fai","vieni","dici"],["lui / lei","va","fa","viene","dice"],["noi","andiamo","facciamo","veniamo","diciamo"],["voi","andate","fate","venite","dite"],["loro","vanno","fanno","vengono","dicono"]],"endings":[],"columnNotes":["ir","hacer","venir","decir"],"highlightedSubjects":{"andare":["io","tu","lui / lei","noi","voi","loro"],"fare":["io","tu","lui / lei","noi","voi","loro"],"venire":["io","tu","lui / lei","noi","voi","loro"],"dire":["io","tu","lui / lei","noi","voi","loro"]}}
+    ]
+  },
+  "italiano/passato-prossimo-avere-a2": {
+    "explanation": "El passato prossimo combina avere o essere en presente con el participio pasado. Los transitivos en voz activa normalmente llevan avere. Los reflexivos y verbos como andare y partire usan essere. Con essere, el participio concuerda en género y número con el sujeto. El auxiliar de otros intransitivos depende del verbo y de su uso.",
+    "tables": [
+      {"caption":"Auxiliares del passato prossimo","rows":[["Sujeto","avere","essere"],["io","ho","sono"],["tu","hai","sei"],["lui / lei","ha","è"],["noi","abbiamo","siamo"],["voi","avete","siete"],["loro","hanno","sono"]],"endings":[],"columnNotes":["tener / haber","ser / estar"],"highlightedSubjects":{"avere":["io","tu","lui / lei","noi","voi","loro"],"essere":["io","tu","lui / lei","noi","voi","loro"]}},
+      {"caption":"Avere con participio regular e irregular","rows":[["Sujeto","parlare","scrivere"],["io","ho parlato","ho scritto"],["tu","hai parlato","hai scritto"],["lui / lei","ha parlato","ha scritto"],["noi","abbiamo parlato","abbiamo scritto"],["voi","avete parlato","avete scritto"],["loro","hanno parlato","hanno scritto"]],"endings":[],"columnNotes":["participio en -ato","participio irregular"]},
+      {"caption":"Essere y la concordancia del participio","rows":[["Sujeto","andare","partire"],["io","sono andato / sono andata","sono partito / sono partita"],["tu","sei andato / sei andata","sei partito / sei partita"],["lui / lei","è andato / è andata","è partito / è partita"],["noi","siamo andati / siamo andate","siamo partiti / siamo partite"],["voi","siete andati / siete andate","siete partiti / siete partite"],["loro","sono andati / sono andate","sono partiti / sono partite"]],"endings":[],"columnNotes":["ir",""]}
+    ]
+  },
+  "italiano/imperfetto-a2": {
+    "explanation": "El imperfetto describe hábitos, circunstancias y situaciones en curso en el pasado. Las familias -are, -ere e -ire comparten las terminaciones personales. Essere presenta la raíz irregular er-.",
+    "tables": [
+      {"caption":"Imperfetto","rows":[["Sujeto","parlare","scrivere","dormire"],["io","parlavo","scrivevo","dormivo"],["tu","parlavi","scrivevi","dormivi"],["lui / lei","parlava","scriveva","dormiva"],["noi","parlavamo","scrivevamo","dormivamo"],["voi","parlavate","scrivevate","dormivate"],["loro","parlavano","scrivevano","dormivano"]],"endings":[],"columnEndings":{"parlare":["vo","vi","va","vamo","vate","vano"],"scrivere":["vo","vi","va","vamo","vate","vano"],"dormire":["vo","vi","va","vamo","vate","vano"]},"columnNotes":["hablar","escribir","dormir"]},
+      {"caption":"Imperfetto de essere","rows":[["Sujeto","essere"],["io","ero"],["tu","eri"],["lui / lei","era"],["noi","eravamo"],["voi","eravate"],["loro","erano"]],"endings":[],"columnNotes":["ser / estar"],"highlightedSubjects":{"essere":["io","tu","lui / lei","noi","voi","loro"]}}
+    ]
+  },
+  "italiano/futuro-semplice-a2": {
+    "explanation": "Usa el futuro semplice para una acción futura o para una conjetura sobre el presente. Las terminaciones son las mismas en los regulares y en verbos con raíz irregular como andare o avere.",
+    "tables": [
+      {"caption":"Futuro semplice","rows":[["Sujeto","parlare","dormire","andare","avere"],["io","parlerò","dormirò","andrò","avrò"],["tu","parlerai","dormirai","andrai","avrai"],["lui / lei","parlerà","dormirà","andrà","avrà"],["noi","parleremo","dormiremo","andremo","avremo"],["voi","parlerete","dormirete","andrete","avrete"],["loro","parleranno","dormiranno","andranno","avranno"]],"endings":[],"columnEndings":{"parlare":["ò","ai","à","emo","ete","anno"],"dormire":["ò","ai","à","emo","ete","anno"],"andare":["ò","ai","à","emo","ete","anno"],"avere":["ò","ai","à","emo","ete","anno"]},"columnNotes":["parler-","dormir-","andr-","avr-"]}
+    ]
+  },
+  "italiano/verbi-riflessivi-a2": {
+    "explanation": "Con un verbo reflexivo, el pronombre acompaña a la persona que realiza la acción. En un tiempo compuesto, usa essere y haz concordar el participio con el sujeto.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","lavarsi","alzarsi"],["io","mi lavo","mi alzo"],["tu","ti lavi","ti alzi"],["lui / lei","si lava","si alza"],["noi","ci laviamo","ci alziamo"],["voi","vi lavate","vi alzate"],["loro","si lavano","si alzano"]],"endings":[],"columnNotes":["lavarse","levantarse"]},
+      {"caption":"Passato prossimo","rows":[["Sujeto","lavarsi","alzarsi"],["io","mi sono lavato / mi sono lavata","mi sono alzato / mi sono alzata"],["tu","ti sei lavato / ti sei lavata","ti sei alzato / ti sei alzata"],["lui / lei","si è lavato / si è lavata","si è alzato / si è alzata"],["noi","ci siamo lavati / ci siamo lavate","ci siamo alzati / ci siamo alzate"],["voi","vi siete lavati / vi siete lavate","vi siete alzati / vi siete alzate"],["loro","si sono lavati / si sono lavate","si sono alzati / si sono alzate"]],"endings":[],"columnNotes":["lavarse","levantarse"]}
+    ]
+  },
+  "italiano/condizionale-presente-a2": {
+    "explanation": "El condizionale presente sirve para formular peticiones corteses o expresar lo que ocurriría bajo una condición. Verbos como volere y potere tienen raíces irregulares, pero siguen las mismas terminaciones personales.",
+    "tables": [
+      {"caption":"Condizionale presente","rows":[["Sujeto","parlare","volere","potere"],["io","parlerei","vorrei","potrei"],["tu","parleresti","vorresti","potresti"],["lui / lei","parlerebbe","vorrebbe","potrebbe"],["noi","parleremmo","vorremmo","potremmo"],["voi","parlereste","vorreste","potreste"],["loro","parlerebbero","vorrebbero","potrebbero"]],"endings":[],"columnEndings":{"parlare":["ei","esti","ebbe","emmo","este","ebbero"],"volere":["ei","esti","ebbe","emmo","este","ebbero"],"potere":["ei","esti","ebbe","emmo","este","ebbero"]},"columnNotes":["hablar","querer","poder"]}
+    ]
+  },
+  "italiano/condizionale-passato-b1": {
+    "explanation": "Forma el condizionale passato con avere o essere en condicional y un participio. Puede expresar lo que habría ocurrido o un futuro visto desde el pasado.",
+    "tables": [
+      {"caption":"Condizionale passato","rows":[["Sujeto","scrivere","andare"],["io","avrei scritto","sarei andato / sarei andata"],["tu","avresti scritto","saresti andato / saresti andata"],["lui / lei","avrebbe scritto","sarebbe andato / sarebbe andata"],["noi","avremmo scritto","saremmo andati / saremmo andate"],["voi","avreste scritto","sareste andati / sareste andate"],["loro","avrebbero scritto","sarebbero andati / sarebbero andate"]],"endings":[],"columnNotes":["escribir","ir"]}
+    ]
+  },
+  "italiano/trapassato-prossimo-a2": {
+    "explanation": "El trapassato prossimo sitúa un hecho antes de otro momento pasado. Conjuga avere o essere en imperfetto y añade el participio. Con essere, ajusta la terminación al sujeto.",
+    "tables": [
+      {"caption":"Auxiliares en imperfetto","rows":[["Sujeto","avere","essere"],["io","avevo","ero"],["tu","avevi","eri"],["lui / lei","aveva","era"],["noi","avevamo","eravamo"],["voi","avevate","eravate"],["loro","avevano","erano"]],"endings":[],"columnNotes":["tener / haber","ser / estar"]},
+      {"caption":"Trapassato prossimo","rows":[["Sujeto","scrivere","partire"],["io","avevo scritto","ero partito / ero partita"],["tu","avevi scritto","eri partito / eri partita"],["lui / lei","aveva scritto","era partito / era partita"],["noi","avevamo scritto","eravamo partiti / eravamo partite"],["voi","avevate scritto","eravate partiti / eravate partite"],["loro","avevano scritto","erano partiti / erano partite"]],"endings":[],"columnNotes":["escribir",""]}
+    ]
+  },
+  "italiano/congiuntivo-presente-b1": {
+    "explanation": "El congiuntivo aparece tras expresiones de deseo, duda o valoración que introducen una subordinada con che. Para un hecho anterior, usa el congiuntivo passato con un auxiliar y el participio.",
+    "tables": [
+      {"caption":"Congiuntivo presente","rows":[["Sujeto","parlare","scrivere","finire"],["io","parli","scriva","finisca"],["tu","parli","scriva","finisca"],["lui / lei","parli","scriva","finisca"],["noi","parliamo","scriviamo","finiamo"],["voi","parliate","scriviate","finiate"],["loro","parlino","scrivano","finiscano"]],"endings":[],"columnEndings":{"parlare":["i","i","i","iamo","iate","ino"],"scrivere":["a","a","a","iamo","iate","ano"],"finire":["isca","isca","isca","iamo","iate","iscano"]},"columnNotes":["hablar","escribir","terminar"]},
+      {"caption":"Congiuntivo presente de verbos irregulares","rows":[["Sujeto","essere","avere","fare"],["io","sia","abbia","faccia"],["tu","sia","abbia","faccia"],["lui / lei","sia","abbia","faccia"],["noi","siamo","abbiamo","facciamo"],["voi","siate","abbiate","facciate"],["loro","siano","abbiano","facciano"]],"endings":[],"columnNotes":["ser / estar","tener / haber","hacer"],"highlightedSubjects":{"essere":["io","tu","lui / lei","noi","voi","loro"],"avere":["io","tu","lui / lei","noi","voi","loro"],"fare":["io","tu","lui / lei","noi","voi","loro"]}}
+    ]
+  },
+  "italiano/congiuntivo-passato-b1": {
+    "explanation": "El congiuntivo passato sitúa la acción de la subordinada antes de la referencia principal. Usa avere o essere en congiuntivo presente, más el participio.",
+    "tables": [
+      {"caption":"Auxiliares en congiuntivo presente","rows":[["Sujeto","avere","essere"],["io","abbia","sia"],["tu","abbia","sia"],["lui / lei","abbia","sia"],["noi","abbiamo","siamo"],["voi","abbiate","siate"],["loro","abbiano","siano"]],"endings":[],"columnNotes":["tener / haber","ser / estar"]},
+      {"caption":"Congiuntivo passato","rows":[["Sujeto","scrivere","partire"],["io","abbia scritto","sia partito / sia partita"],["tu","abbia scritto","sia partito / sia partita"],["lui / lei","abbia scritto","sia partito / sia partita"],["noi","abbiamo scritto","siamo partiti / siamo partite"],["voi","abbiate scritto","siate partiti / siate partite"],["loro","abbiano scritto","siano partiti / siano partite"]],"endings":[],"columnNotes":["escribir",""]}
+    ]
+  },
+  "italiano/congiuntivo-presente-passato-b2": {
+    "explanation": "El congiuntivo presente puede situar la acción de la subordinada a la vez o después de la principal. El congiuntivo passato usa un auxiliar en presente de subjuntivo y el participio para marcar anterioridad.",
+    "tables": [
+      {"caption":"Congiuntivo presente","rows":[["Sujeto","scrivere","partire"],["io","scriva","parta"],["tu","scriva","parta"],["lui / lei","scriva","parta"],["noi","scriviamo","partiamo"],["voi","scriviate","partiate"],["loro","scrivano","partano"]],"endings":[],"columnNotes":["escribir",""]},
+      {"caption":"Congiuntivo passato","rows":[["Sujeto","scrivere","partire"],["io","abbia scritto","sia partito / sia partita"],["tu","abbia scritto","sia partito / sia partita"],["lui / lei","abbia scritto","sia partito / sia partita"],["noi","abbiamo scritto","siamo partiti / siamo partite"],["voi","abbiate scritto","siate partiti / siate partite"],["loro","abbiano scritto","siano partiti / siano partite"]],"endings":[],"columnNotes":["escribir",""]}
+    ]
+  },
+  "italiano/congiuntivo-imperfetto-trapassato-b2": {
+    "explanation": "En una subordinada vista desde el pasado, el congiuntivo imperfetto puede expresar simultaneidad. El congiuntivo trapassato marca anterioridad y se forma con el auxiliar en congiuntivo imperfetto.",
+    "tables": [
+      {"caption":"Congiuntivo imperfetto","rows":[["Sujeto","scrivere","partire"],["io","scrivessi","partissi"],["tu","scrivessi","partissi"],["lui / lei","scrivesse","partisse"],["noi","scrivessimo","partissimo"],["voi","scriveste","partiste"],["loro","scrivessero","partissero"]],"endings":[],"columnNotes":["escribir",""]},
+      {"caption":"Congiuntivo trapassato","rows":[["Sujeto","scrivere","partire"],["io","avessi scritto","fossi partito / fossi partita"],["tu","avessi scritto","fossi partito / fossi partita"],["lui / lei","avesse scritto","fosse partito / fosse partita"],["noi","avessimo scritto","fossimo partiti / fossimo partite"],["voi","aveste scritto","foste partiti / foste partite"],["loro","avessero scritto","fossero partiti / fossero partite"]],"endings":[],"columnNotes":["escribir",""]}
+    ]
+  },
+  "italiano/futuro-anteriore-b1": {
+    "explanation": "El futuro anteriore presenta una acción terminada antes de una referencia futura. Se construye con un auxiliar en futuro y un participio.",
+    "tables": [
+      {"caption":"Futuro anteriore","rows":[["Sujeto","scrivere","partire"],["io","avrò scritto","sarò partito / sarò partita"],["tu","avrai scritto","sarai partito / sarai partita"],["lui / lei","avrà scritto","sarà partito / sarà partita"],["noi","avremo scritto","saremo partiti / saremo partite"],["voi","avrete scritto","sarete partiti / sarete partite"],["loro","avranno scritto","saranno partiti / saranno partite"]],"endings":[],"columnNotes":["escribir",""]}
+    ]
+  },
+  "italiano/passato-remoto-b1": {
+    "explanation": "El passato remoto sitúa hechos cerrados en un pasado narrativo. Su uso oral varía por región. Algunas personas de verbos como scrivere y fare tienen raíces propias.",
+    "tables": [
+      {"caption":"Modelos del passato remoto","rows":[["Sujeto","parlare","dormire"],["io","parlai","dormii"],["tu","parlasti","dormisti"],["lui / lei","parlò","dormì"],["noi","parlammo","dormimmo"],["voi","parlaste","dormiste"],["loro","parlarono","dormirono"]],"endings":[],"columnNotes":["hablar","dormir"]},
+      {"caption":"Passato remoto irregular","rows":[["Sujeto","scrivere","fare"],["io","scrissi","feci"],["tu","scrivesti","facesti"],["lui / lei","scrisse","fece"],["noi","scrivemmo","facemmo"],["voi","scriveste","faceste"],["loro","scrissero","fecero"]],"endings":[],"columnNotes":["escribir","hacer"],"highlightedSubjects":{"scrivere":["io","tu","lui / lei","noi","voi","loro"],"fare":["io","tu","lui / lei","noi","voi","loro"]}}
+    ]
+  },
+  "italiano/imperativo": {
+    "explanation": "La orden cambia según a quién te dirijas. Compara tu, noi y voi con la forma de cortesía Lei. Al añadir pronombres, fíjate si la construcción pide colocarlos antes o unidos al verbo.",
+    "tables": [
+      {"caption":"Imperativo presente","rows":[["Sujeto","parlare","scrivere","finire"],["tu","parla / non parlare","scrivi / non scrivere","finisci / non finire"],["lui / lei","parli","scriva","finisca"],["noi","parliamo","scriviamo","finiamo"],["voi","parlate","scrivete","finite"],["loro","parlino","scrivano","finiscano"]],"endings":[],"columnNotes":["hablar","escribir","terminar"]}
+    ]
+  },
+  "italiano/gerundio-participio-b1": {
+    "explanation": "El gerundio y el participio son formas no personales. El gerundio puede expresar una acción simultánea. El participio pasado se combina con los auxiliares o puede funcionar como adjetivo.",
+    "tables": [
+      {"caption":"Infinito, gerundio e participio","rows":[["Forma","parlare","scrivere","partire"],["Gerundio presente","parlando","scrivendo","partendo"],["Participio passato","parlato","scritto","partito"]],"endings":[],"columnEndings":{"parlare":["ando","ato"],"scrivere":["endo",""],"partire":["endo","ito"]},"rowLanguage":"es","columnNotes":["hablar","escribir",""]}
+    ]
+  },
+  "portugues/ser-e-estar": {
+    "explanation": "Ser suele identificar o caracterizar. Estar ubica o expresa un estado. Ter expresa posesión y también sirve de auxiliar en el portugués de Brasil.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","ser","estar","ter"],["eu","sou","estou","tenho"],["tu","és","estás","tens"],["ele / ela / você / a gente","é","está","tem"],["nós","somos","estamosestámos","temos"],["eles / elas / vocês","são","estão","têm"]],"endings":[],"columnNotes":["ser","estar","tener / haber"],"highlightedSubjects":{"ser":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"estar":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ter":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"]}}
+    ]
+  },
+  "portugues/presente-verbos-ar": {
+    "explanation": "Quita -ar, -er o -ir y añade la terminación de persona. En Brasil, você y a gente usan la forma de tercera persona singular y vocês la de tercera persona plural.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","falar","comer","partir"],["eu","falo","como","parto"],["tu","falas","comes","partes"],["ele / ela / você / a gente","fala","come","parte"],["nós","falamos","comemos","partimos"],["eles / elas / vocês","falam","comem","partem"]],"endings":[],"columnEndings":{"falar":["o","as","a","amos","am"],"comer":["o","es","e","emos","em"],"partir":["o","es","e","imos","em"]},"columnNotes":["-ar","-er","-ir"]}
+    ]
+  },
+  "portugues/verbos-irregulares": {
+    "explanation": "Verbos comunes como ir, fazer y poder presentan formas propias en presente. Fíjate en las filas de eu, você y vocês, que son frecuentes en el portugués de Brasil.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","ir","fazer","poder"],["eu","vou","faço","posso"],["tu","vais","fazes","podes"],["ele / ela / você / a gente","vai","faz","pode"],["nós","vamosimos","fazemos","podemos"],["eles / elas / vocês","vão","fazem","podem"]],"endings":[],"columnNotes":["ir","hacer","poder"],"highlightedSubjects":{"ir":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"fazer":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"poder":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"]}}
+    ]
+  },
+  "portugues/preterito-perfeito-irregular-a2": {
+    "explanation": "El pretérito perfeito simple presenta un hecho terminado. Ser e ir comparten las mismas formas y el contexto distingue el significado. Ter, fazer y vir presentan raíces irregulares.",
+    "tables": [
+      {"caption":"Dos verbos con la misma conjugación","rows":[["Sujeto","ser","ir"],["eu","fui","fui"],["tu","foste","foste"],["ele / ela / você / a gente","foi","foi"],["nós","fomos","fomos"],["eles / elas / vocês","foram","foram"]],"endings":[],"columnNotes":["ser","ir"],"highlightedSubjects":{"ser":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ir":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"]}},
+      {"caption":"Otros irregulares frecuentes","rows":[["Sujeto","ter","fazer","vir","ver"],["eu","tive","fiz","vim","vi"],["tu","tiveste","fizeste","vieste","viste"],["ele / ela / você / a gente","teve","fez","veio","viu"],["nós","tivemos","fizemos","viemos","vimos"],["eles / elas / vocês","tiveram","fizeram","vieram","viram"]],"endings":[],"columnNotes":["tener / haber","hacer","venir",""],"highlightedSubjects":{"ter":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"fazer":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"vir":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ver":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"]}}
+    ]
+  },
+  "portugues/preterito-imperfeito-a2": {
+    "explanation": "El pretérito imperfeito describe hábitos o situaciones de fondo en el pasado. El pretérito perfeito simple encuadra el hecho como terminado. Compara falava con falei y comia con comi.",
+    "tables": [
+      {"caption":"Pretérito imperfeito","rows":[["Sujeto","falar","comer","partir"],["eu","falava","comia","partia"],["tu","falavas","comias","partias"],["ele / ela / você / a gente","falava","comia","partia"],["nós","falávamos","comíamos","partíamos"],["eles / elas / vocês","falavam","comiam","partiam"]],"endings":[],"columnEndings":{"falar":["ava","","ava","ávamos","avam"],"comer":["ia","","ia","íamos","iam"],"partir":["ia","","ia","íamos","iam"]},"columnNotes":["hablar","comer","partir"]},
+      {"caption":"Pretérito perfeito","rows":[["Sujeto","falar","comer","partir"],["eu","falei","comi","parti"],["tu","falaste","comeste","partiste"],["ele / ela / você / a gente","falou","comeu","partiu"],["nós","falamos","comemos","partimos"],["eles / elas / vocês","falaram","comeram","partiram"]],"endings":[],"columnNotes":["hablar","comer","partir"]}
+    ]
+  },
+  "portugues/futuro-do-presente-a2": {
+    "explanation": "En el portugués de Brasil, es habitual usar ir en presente seguido del infinitivo para hablar de planes o hechos futuros. El futuro simple reúne la raíz y la terminación en una sola palabra.",
+    "tables": [
+      {"caption":"Futuro com ir","rows":[["Sujeto","falar","comer"],["eu","vou falar","vou comer"],["tu","vais falar","vais comer"],["ele / ela / você / a gente","vai falar","vai comer"],["nós","vamosimos falar","vamosimos comer"],["eles / elas / vocês","vão falar","vão comer"]],"endings":[],"columnNotes":["hablar","comer"]},
+      {"caption":"Futuro do presente","rows":[["Sujeto","falar","comer","fazer"],["eu","falarei","comerei","farei"],["tu","falarás","comerás","farás"],["ele / ela / você / a gente","falará","comerá","fará"],["nós","falaremos","comeremos","faremos"],["eles / elas / vocês","falarão","comerão","farão"]],"endings":[],"columnEndings":{"falar":["ei","ás","á","emos","ão"],"comer":["ei","ás","á","emos","ão"],"fazer":["ei","ás","á","emos","ão"]},"columnNotes":["hablar","comer","hacer"]}
+    ]
+  },
+  "portugues/condicional-a2": {
+    "explanation": "El futuro do pretérito equivale en muchos usos al condicional español. Expresa una petición cortés, una consecuencia hipotética o algo futuro visto desde el pasado.",
+    "tables": [
+      {"caption":"Futuro do pretérito","rows":[["Sujeto","falar","comer","fazer"],["eu","falaria","comeria","faria"],["tu","falarias","comerias","farias"],["ele / ela / você / a gente","falaria","comeria","faria"],["nós","falaríamos","comeríamos","faríamos"],["eles / elas / vocês","falariam","comeriam","fariam"]],"endings":[],"columnEndings":{"falar":["ia","","ia","íamos","iam"],"comer":["ia","","ia","íamos","iam"],"fazer":["ia","","ia","íamos","iam"]},"columnNotes":["hablar","comer","hacer"]}
+    ]
+  },
+  "portugues/subjuntivo-presente-a2": {
+    "explanation": "El presente do subjuntivo aparece tras expresiones de deseo, duda o valoración. En los regulares, hablar en -ar da fale y comer en -er da coma. Verbos como ser e ir tienen formas propias.",
+    "tables": [
+      {"caption":"Presente do subjuntivo","rows":[["Sujeto","falar","comer","partir"],["eu","fale","coma","parta"],["tu","fales","comas","partas"],["ele / ela / você / a gente","fale","coma","parta"],["nós","falemos","comamos","partamos"],["eles / elas / vocês","falem","comam","partam"]],"endings":[],"columnEndings":{"falar":["e","","e","emos","em"],"comer":["a","","a","amos","am"],"partir":["a","","a","amos","am"]},"columnNotes":["hablar","comer","partir"]},
+      {"caption":"Subjuntivo de verbos irregulares","rows":[["Sujeto","ser","ir","ter"],["eu","seja","vá","tenha"],["tu","sejas","vás","tenhas"],["ele / ela / você / a gente","seja","vá","tenha"],["nós","sejamos","vamos","tenhamos"],["eles / elas / vocês","sejam","vão","tenham"]],"endings":[],"columnNotes":["ser","ir","tener / haber"],"highlightedSubjects":{"ser":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ir":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ter":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"]}}
+    ]
+  },
+  "portugues/subjuntivo-presente-perfeito-b2": {
+    "explanation": "Con el presente do subjuntivo, la acción puede ser simultánea o posterior. El perfeito do subjuntivo presenta la acción como ya realizada en relación con el punto de referencia y usa tenha más participio.",
+    "tables": [
+      {"caption":"Presente do subjuntivo","rows":[["Sujeto","falar","fazer"],["eu","fale","faça"],["tu","fales","faças"],["ele / ela / você / a gente","fale","faça"],["nós","falemos","façamos"],["eles / elas / vocês","falem","façam"]],"endings":[],"columnNotes":["hablar","hacer"]},
+      {"caption":"Perfeito do subjuntivo","rows":[["Sujeto","falar","fazer"],["eu","tenha falado","tenha feito"],["tu","tenhas falado","tenhas feito"],["ele / ela / você / a gente","tenha falado","tenha feito"],["nós","tenhamos falado","tenhamos feito"],["eles / elas / vocês","tenham falado","tenham feito"]],"endings":[],"columnNotes":["hablar","hacer"]}
+    ]
+  },
+  "portugues/conjuntivo-imperfeito-b1": {
+    "explanation": "El imperfeito do subjuntivo aparece en hipótesis como se eu falasse. Para una condición de un pasado anterior, usa tivesse o sus formas personales más el participio.",
+    "tables": [
+      {"caption":"Imperfeito do subjuntivo","rows":[["Sujeto","falar","comer","ter"],["eu","falasse","comesse","tivesse"],["tu","falasses","comesses","tivesses"],["ele / ela / você / a gente","falasse","comesse","tivesse"],["nós","falássemos","comêssemos","tivéssemos"],["eles / elas / vocês","falassem","comessem","tivessem"]],"endings":[],"columnEndings":{"falar":["asse","","asse","ássemos","assem"],"comer":["esse","","esse","êssemos","essem"],"ter":["esse","","esse","","essem"]},"columnNotes":["hablar","comer","tener / haber"]},
+      {"caption":"Mais-que-perfeito do subjuntivo","rows":[["Sujeto","falar","fazer"],["eu","tivesse falado","tivesse feito"],["tu","tivesses falado","tivesses feito"],["ele / ela / você / a gente","tivesse falado","tivesse feito"],["nós","tivéssemos falado","tivéssemos feito"],["eles / elas / vocês","tivessem falado","tivessem feito"]],"endings":[],"columnNotes":["hablar","hacer"]}
+    ]
+  },
+  "portugues/futuro-conjuntivo-b1": {
+    "explanation": "Usa el futuro do subjuntivo después de quando o se para una situación futura todavía abierta. En los regulares, algunas formas coinciden con el infinitivo. Los irregulares muestran el contraste en fizer, tiver o for.",
+    "tables": [
+      {"caption":"Futuro do subjuntivo","rows":[["Sujeto","falar","comer","partir"],["eu","falar","comer","partir"],["tu","falares","comeres","partires"],["ele / ela / você / a gente","falar","comer","partir"],["nós","falarmos","comermos","partirmos"],["eles / elas / vocês","falarem","comerem","partirem"]],"endings":[],"columnNotes":["hablar","comer","partir"]},
+      {"caption":"Futuro del subjuntivo irregular","rows":[["Sujeto","fazer","ter","ir"],["eu","fizer","tiver","for"],["tu","fizeres","tiveres","fores"],["ele / ela / você / a gente","fizer","tiver","for"],["nós","fizermos","tivermos","formos"],["eles / elas / vocês","fizerem","tiverem","forem"]],"endings":[],"columnNotes":["hacer","tener / haber","ir"],"highlightedSubjects":{"fazer":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ter":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"],"ir":["eu","tu","ele / ela / você / a gente","nós","eles / elas / vocês"]}}
+    ]
+  },
+  "portugues/tempos-compostos-b1": {
+    "explanation": "En portugués brasileño, el auxiliar ter sitúa el tiempo y el participio aporta la acción. Tenho falado suele indicar repetición o continuidad hasta el presente. Tinha falado sitúa el hecho antes de otro momento pasado.",
+    "tables": [
+      {"caption":"Pretérito perfeito composto","rows":[["Sujeto","falar","fazer"],["eu","tenho falado","tenho feito"],["tu","tens falado","tens feito"],["ele / ela / você / a gente","tem falado","tem feito"],["nós","temos falado","temos feito"],["eles / elas / vocês","têm falado","têm feito"]],"endings":[],"columnNotes":["hablar","hacer"]},
+      {"caption":"Pretérito mais-que-perfeito composto","rows":[["Sujeto","falar","fazer"],["eu","tinha falado","tinha feito"],["tu","tinhas falado","tinhas feito"],["ele / ela / você / a gente","tinha falado","tinha feito"],["nós","tínhamos falado","tínhamos feito"],["eles / elas / vocês","tinham falado","tinham feito"]],"endings":[],"columnNotes":["hablar","hacer"]},
+      {"caption":"Futuro do presente composto","rows":[["Sujeto","falar","fazer"],["eu","terei falado","terei feito"],["tu","terás falado","terás feito"],["ele / ela / você / a gente","terá falado","terá feito"],["nós","teremos falado","teremos feito"],["eles / elas / vocês","terão falado","terão feito"]],"endings":[],"columnNotes":["hablar","hacer"]}
+    ]
+  },
+  "portugues/mais-que-perfeito-b2": {
+    "explanation": "El pretérito mais-que-perfeito marca un hecho anterior a otro pasado. En Brasil se usa normalmente la forma compuesta, con tinha y el participio. En la escritura también puedes encontrar la forma simple, como falara.",
+    "tables": [
+      {"caption":"Pretérito mais-que-perfeito composto","rows":[["Sujeto","falar","fazer"],["eu","tinha falado","tinha feito"],["tu","tinhas falado","tinhas feito"],["ele / ela / você / a gente","tinha falado","tinha feito"],["nós","tínhamos falado","tínhamos feito"],["eles / elas / vocês","tinham falado","tinham feito"]],"endings":[],"columnNotes":["hablar","hacer"]},
+      {"caption":"Pretérito mais-que-perfeito simples","rows":[["Sujeto","falar","fazer"],["eu","falara","fizera"],["tu","falaras","fizeras"],["ele / ela / você / a gente","falara","fizera"],["nós","faláramos","fizéramos"],["eles / elas / vocês","falaram","fizeram"]],"endings":[],"columnNotes":["hablar","hacer"]}
+    ]
+  },
+  "portugues/futuro-composto-b2": {
+    "explanation": "El futuro compuesto presenta un hecho que ya estará terminado para una referencia futura. Conjuga ter en futuro y añade el participio, como terei falado o terei feito.",
+    "tables": [
+      {"caption":"El auxiliar ter en futuro","rows":[["Sujeto","ter"],["eu","terei"],["tu","terás"],["ele / ela / você / a gente","terá"],["nós","teremos"],["eles / elas / vocês","terão"]],"endings":[],"columnNotes":["tener / haber"]},
+      {"caption":"Futuro do presente composto","rows":[["Sujeto","falar","fazer"],["eu","terei falado","terei feito"],["tu","terás falado","terás feito"],["ele / ela / você / a gente","terá falado","terá feito"],["nós","teremos falado","teremos feito"],["eles / elas / vocês","terão falado","terão feito"]],"endings":[],"columnNotes":["hablar","hacer"]}
+    ]
+  },
+  "portugues/infinitivo-pessoal-b2": {
+    "explanation": "El infinitivo personal permite marcar quién realiza la acción. Compara para eu falar, para nós falarmos y para eles falarem.",
+    "tables": [
+      {"caption":"Infinitivo pessoal","rows":[["Sujeto","falar","comer","partir"],["eu","falar","comer","partir"],["tu","falares","comeres","partires"],["ele / ela / você / a gente","falar","comer","partir"],["nós","falarmos","comermos","partirmos"],["eles / elas / vocês","falarem","comerem","partirem"]],"endings":[],"columnEndings":{"falar":["","es","","mos","em"],"comer":["","es","","mos","em"],"partir":["","es","","mos","em"]},"columnNotes":["hablar","comer","partir"]}
+    ]
+  },
+  "portugues/imperativo-afirmativo-a1": {
+    "explanation": "La forma del imperativo depende del tratamiento y de si la instrucción es afirmativa o negativa. Compara tu con você y vocês.",
+    "tables": [
+      {"caption":"Imperativo afirmativo","rows":[["Sujeto","falar","comer"],["tu","fala","come"],["você","fale","coma"],["nós","falemos","comamos"],["vocês","falem","comam"]],"endings":[],"columnNotes":["hablar","comer"]},
+      {"caption":"Imperativo negativo","rows":[["Sujeto","falar","comer"],["tu","não fales","não comas"],["você","não fale","não coma"],["nós","não falemos","não comamos"],["vocês","não falem","não comam"]],"endings":[],"columnNotes":["hablar","comer"]}
+    ]
+  },
+  "portugues/estar-gerundio": {
+    "explanation": "El gerundio regular se forma con -ando, -endo o -indo. En Brasil, estar + gerundio expresa una acción en curso. Estar cambia de persona y el gerundio conserva su forma.",
+    "tables": [
+      {"caption":"Estar + gerúndio","rows":[["Sujeto","falar","comer","partir"],["eu","estou falando","estou comendo","estou partindo"],["tu","estás falando","estás comendo","estás partindo"],["ele / ela / você / a gente","está falando","está comendo","está partindo"],["nós","estamosestámos falando","estamosestámos comendo","estamosestámos partindo"],["eles / elas / vocês","estão falando","estão comendo","estão partindo"]],"endings":[],"columnEndings":{"falar":["ando","ando","ando","ando","ando"],"comer":["endo","endo","endo","endo","endo"],"partir":["indo","indo","indo","indo","indo"]},"columnNotes":["hablar","comer","partir"]}
+    ]
+  },
+  "portugues/participio-passado-b1": {
+    "explanation": "El participio regular se forma normalmente con -ado o -ido. Entre los frecuentes irregulares están feito, dito y visto. En los tiempos compuestos con ter, el participio se mantiene en la forma del masculino singular.",
+    "tables": [
+      {"caption":"Participios regulares","rows":[["Forma","falar","comer","partir"],["Particípio","falado / falada / falados / faladas","comido / comida / comidos / comidas","partido / partida / partidos / partidas"]],"endings":[],"rowLanguage":"es","columnNotes":["hablar","comer","partir"]},
+      {"caption":"Participios irregulares","rows":[["Forma","fazer","dizer","ver"],["Particípio","feito / feita / feitos / feitas","dito / dita / ditos / ditas","visto / vista / vistos / vistas"]],"endings":[],"rowLanguage":"es","columnNotes":["hacer","decir",""],"highlightedSubjects":{"fazer":["Particípio"],"dizer":["Particípio"],"ver":["Particípio"]}}
+    ]
+  },
+  "portugues/verbos-reflexivos-a2": {
+    "explanation": "En los reflexivos, el pronombre señala que la acción recae en el propio sujeto. Compara me con eu, nos con nós y se con você o vocês.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","levantar-se","lembrar-se"],["eu","me levanto","me lembro"],["tu","te levantas","te lembras"],["ele / ela / você / a gente","se levanta","se lembra"],["nós","nos levantamos","nos lembramos"],["eles / elas / vocês","se levantam","se lembram"]],"endings":[],"columnNotes":["levantarse","acordarse"]}
+    ]
+  },
+  "japones/desu-masu": {
+    "explanation": "En japonés se mantiene la misma forma con yo, tú o ella. Cambia la terminación según el tiempo, la negación y el registro. Para ます, 書く pasa a 書き, 食べる pierde る y する tiene la raíz し.",
+    "tables": [
+      {"caption":"Forma cortés en ます","rows":[["Forma","書く","食べる","する","来る"],["No pasado","書きます","食べます","します","来ます"],["No pasado negativo","書きません","食べません","しません","来ません"],["Pasado","書きました","食べました","しました","来ました"],["Pasado negativo","書きませんでした","食べませんでした","しませんでした","来ませんでした"]],"endings":[],"columnEndings":{"書く":["ます","ません","ました","ませんでした"],"食べる":["ます","ません","ました","ませんでした"],"する":["ます","ません","ました","ませんでした"],"来る":["ます","ません","ました","ませんでした"]},"rowLanguage":"es","columnNotes":["grupo 1 · godan","grupo 2 · ichidan","irregular","irregular"]},
+      {"caption":"Forma llana","rows":[["Forma","書く","食べる"],["No pasado","書く","食べる"],["No pasado negativo","書かない","食べない"],["Pasado","書いた","食べた"],["Pasado negativo","書かなかった","食べなかった"]],"endings":[],"columnEndings":{"書く":["","ない","いた","なかった"],"食べる":["","ない","た","なかった"]},"rowLanguage":"es","columnNotes":["escribir","comer"]}
+    ]
+  },
+  "japones/te-form-permission": {
+    "explanation": "En la forma て, la terminación depende del grupo verbal. 書く da 書いて, 読む da 読んで y 食べる da 食べて. 行く es una excepción frecuente. La forma て se combina con auxiliares y enlaza acciones.",
+    "tables": [
+      {"caption":"Forma て y aspecto","rows":[["Forma","書く","読む","食べる","行く"],["Forma て","書いて","読んで","食べて","行って"],["Forma て negativa","書かないで / 書かなくて","読まないで / 読まなくて","食べないで / 食べなくて","行かないで / 行かなくて"],["Con ている","書いている / 書いています","読んでいる / 読んでいます","食べている / 食べています","行っている / 行っています"]],"endings":[],"columnEndings":{"書く":["いて","て",""],"読む":["んで","て",""],"食べる":["て","て",""],"行く":["って","て",""]},"rowLanguage":"es","columnNotes":["-く → -いて","-む → -んで","-る → -て","excepción"]}
+    ]
+  },
+  "japones/ta-koto-ga-aru-a2": {
+    "explanation": "La forma llana en た sirve de base antes de ことがある para hablar de experiencias. La construcción たり toma el patrón de la forma た y añade り para dar ejemplos de actividades.",
+    "tables": [
+      {"caption":"Forma llana","rows":[["Forma","書く","読む","食べる","する"],["No pasado","書く","読む","食べる","する"],["Pasado","書いた","読んだ","食べた","した"]],"endings":[],"columnEndings":{"書く":["","いた"],"読む":["","んだ"],"食べる":["","た"],"する":["","た"]},"rowLanguage":"es","columnNotes":["escribir","leer","comer","hacer"]}
+    ]
+  },
+  "japones/tai-form": {
+    "explanation": "Para expresar tu deseo de hacer algo, sustituye ます por たい. Es una forma que se combina con la raíz cortés del verbo.",
+    "tables": [
+      {"caption":"Órdenes, pedidos y voluntad","rows":[["Forma","書く","食べる","する"],["Deseo con たい","書きたい","食べたい","したい"]],"endings":[],"columnEndings":{"書く":["たい"],"食べる":["たい"],"する":["たい"]},"rowLanguage":"es","columnNotes":["escribir","comer","hacer"]}
+    ]
+  },
+  "japones/tara-condicional-a2": {
+    "explanation": "Para formar たら, parte de la forma llana en た y añade ら. También existe ば, que se forma de otra manera. La elección depende de la relación que quieres establecer entre condición y consecuencia.",
+    "tables": [
+      {"caption":"Condicionales","rows":[["Forma","書く","食べる","する"],["Con ば","書けば / 書かなければ","食べれば / 食べなければ","すれば / しなければ"],["Con たら","書いたら / 書かなかったら","食べたら / 食べなかったら","したら / しなかったら"]],"endings":[],"columnEndings":{"書く":["ば","たら"],"食べる":["ば","たら"],"する":["ば","たら"]},"rowLanguage":"es","columnNotes":["escribir","comer","hacer"]}
+    ]
+  },
+  "japones/kanoukei-a2": {
+    "explanation": "La potencial expresa capacidad, la pasiva cambia la perspectiva de la acción y la causativa indica que alguien hace o deja actuar a otra persona. Con verbos como 食べる, la potencial y la pasiva pueden coincidir en られる y la oración aclara el sentido.",
+    "tables": [
+      {"caption":"Formas derivadas","rows":[["Forma","書く","食べる","する"],["Potencial","書ける","食べられる","できる"],["Pasiva","書かれる","食べられる","される"],["Causativa","書かせる","食べさせる","させる"],["Causativa pasiva","書かせられる","食べさせられる","させられる"]],"endings":[],"columnEndings":{"書く":["","れる","せる","られる"],"食べる":["られる","られる","させる","させられる"],"する":["","れる","させる","させられる"]},"rowLanguage":"es","columnNotes":["godan","ichidan","irregular"]}
+    ]
+  },
+  "ruso/presente-verbos": {
+    "explanation": "En el presente ruso, el sujeto determina la terminación. Читать y говорить ilustran las dos familias principales. En verbos con alternancia, como писать, cambia también parte de la raíz.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","читать","говорить"],["я","читаю","говорю"],["ты","читаешь","говоришь"],["он / она / оно","читает","говорит"],["мы","читаем","говорим"],["вы","читаете","говорите"],["они","читают","говорят"]],"endings":[],"columnEndings":{"читать":["ю","ешь","ет","ем","ете","ют"],"говорить":["ю","ишь","ит","им","ите","ят"]},"columnNotes":["primera conjugación","segunda conjugación"]},
+      {"caption":"Verbos con alternancia o terminaciones mixtas","rows":[["Sujeto","писать","хотеть"],["я","пишу / писаю","хочу"],["ты","пишешь / писаешь","хочешь"],["он / она / оно","пишет / писает","хочет"],["мы","пишем / писаем","хотим"],["вы","пишете / писаете","хотите"],["они","пишут / писают","хотят"]],"endings":[],"columnNotes":["escribir","querer"],"highlightedSubjects":{"писать":["я","ты","он / она / оно","мы","вы","они"],"хотеть":["я","ты","он / она / оно","мы","вы","они"]}}
+    ]
+  },
+  "ruso/pasado-verbos": {
+    "explanation": "El pasado ruso se organiza por género en singular y por número en plural. La forma depende de quién habla o de quién realiza la acción, aunque cambie el pronombre. Идти presenta las formas irregulares шёл, шла, шло y шли.",
+    "tables": [
+      {"caption":"Pasado","rows":[["Género y número","читать","говорить"],["Masculino","читал","говорил"],["Femenino","читала","говорила"],["Neutro","читало","говорило"],["Plural","читали","говорили"]],"endings":[],"columnEndings":{"читать":["л","ла","ло","ли"],"говорить":["л","ла","ло","ли"]},"rowLanguage":"es","columnNotes":["leer","hablar"]},
+      {"caption":"Pasado irregular de идти","rows":[["Género y número","идти"],["Masculino","шёл"],["Femenino","шла"],["Neutro","шло"],["Plural","шли"]],"endings":[],"rowLanguage":"es","columnNotes":["ir a pie"],"highlightedSubjects":{"идти":["Masculino","Femenino","Neutro","Plural"]}}
+    ]
+  },
+  "ruso/futuro-byt": {
+    "explanation": "En el futuro imperfectivo, conjuga быть y añade un infinitivo, como буду читать. El futuro perfectivo usa una sola forma personal, como прочитаю, y suele enfocar el resultado o el hecho como un todo.",
+    "tables": [
+      {"caption":"Imperfectivo · быть más infinitivo","rows":[["Sujeto","читать","писать"],["я","буду читать","буду писать"],["ты","будешь читать","будешь писать"],["он / она / оно","будет читать","будет писать"],["мы","будем читать","будем писать"],["вы","будете читать","будете писать"],["они","будут читать","будут писать"]],"endings":[],"columnNotes":["leer","escribir"]},
+      {"caption":"Perfectivo · una sola forma conjugada","rows":[["Sujeto","прочитать","написать"],["я","прочитаю","напишу"],["ты","прочитаешь","напишешь"],["он / она / оно","прочитает","напишет"],["мы","прочитаем","напишем"],["вы","прочитаете","напишете"],["они","прочитают","напишут"]],"endings":[],"columnNotes":["leer por completo","escribir / terminar de escribir"]}
+    ]
+  },
+  "ruso/verbos-movimiento": {
+    "explanation": "Идти suele indicar movimiento a pie en una dirección en un momento dado. Ходить se usa, por ejemplo, para un hábito o para recorridos en distintas direcciones. Ambas formas son imperfectivas.",
+    "tables": [
+      {"caption":"Presente","rows":[["Sujeto","идти","ходить","ехать","ездить"],["я","иду","хожу","еду","езжу"],["ты","идёшь","ходишь","едешь","ездишь"],["он / она / оно","идёт","ходит","едет","ездит"],["мы","идём","ходим","едем","ездим"],["вы","идёте","ходите","едете","ездите"],["они","идут","ходят","едут","ездят"]],"endings":[],"columnNotes":["ir a pie","ir a pie habitualmente","ir en vehículo",""]}
+    ]
+  },
+  "ruso/condicional": {
+    "explanation": "Forma el condicional ruso con el pasado y la partícula бы. La partícula es invariable y la forma de pasado sigue marcando género y número.",
+    "tables": [
+      {"caption":"Condicional con бы","rows":[["Género y número","читать","пойти"],["Masculino","читал бы","пошёл бы"],["Femenino","читала бы","пошла бы"],["Neutro","читало бы","пошло бы"],["Plural","читали бы","пошли бы"]],"endings":[],"rowLanguage":"es","columnNotes":["leer","ponerse en camino"]}
+    ]
+  },
+  "ruso/imperativo": {
+    "explanation": "El imperativo tiene una forma para ты y otra para вы. El aspecto también cambia la instrucción. Por ejemplo, читай puede invitar a leer y прочитай suele pedir que se lea algo entero.",
+    "tables": [
+      {"caption":"Imperativo","rows":[["Sujeto","читать","прочитать","сказать"],["ты","читай","прочитай","скажи"],["вы","читайте","прочитайте","скажите"]],"endings":[],"columnNotes":["leer","leer por completo","decir"]}
+    ]
+  },
+  "ruso/participios-activos-b1": {
+    "explanation": "El participio activo describe al que realiza la acción. El pasivo describe al que la recibe. La disponibilidad de una forma depende del aspecto y del verbo.",
+    "tables": [
+      {"caption":"Participios","rows":[["Sujeto","читать","прочитать","построить"],["Activo presente","читающий","—","—"],["Activo pasado","читавший","прочитавший","построивший"],["Pasivo presente","читаемый","—","—"],["Pasivo pasado","—","прочитанный","построенный"]],"endings":[],"columnNotes":["leer","leer por completo",""]}
+    ]
+  },
+  "ruso/deeprichastiya-b1": {
+    "explanation": "El деепричастие añade una acción secundaria hecha por el mismo sujeto. Un imperfectivo como читая puede indicar simultaneidad. Un perfectivo como прочитав suele indicar que la acción secundaria se completó antes.",
+    "tables": [
+      {"caption":"Gerundios","rows":[["Sujeto","читать","прочитать","построить"],["Presente","читая","—","—"],["Pasado","читав","прочитав","построив"]],"endings":[],"columnNotes":["leer","leer por completo",""]}
+    ]
+  }
+}

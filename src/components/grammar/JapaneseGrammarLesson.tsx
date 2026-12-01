@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getJapaneseGrammarResource } from '@/data/japanese-grammar-a1'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
@@ -33,8 +33,10 @@ function splitFormula(formula: string): string[] {
 export default function JapaneseGrammarLesson({
   topic,
   relatedWritingExercises,
+  verbGuide,
 }: {
   topic: GrammarTopic
+  verbGuide?: ReactNode
   relatedWritingExercises: RelatedWritingExercise[]
 }) {
   const resource = getJapaneseGrammarResource(topic.slug)
@@ -112,6 +114,7 @@ export default function JapaneseGrammarLesson({
         </div>
       </header>
 
+      {verbGuide}
       <GrammarTopicVisual topic={topic} idioma="japones" nivel="a1" />
 
       <nav id="japanese-grammar-nav" className={styles.tabs} aria-label="Contenido de la lección">
