@@ -17,6 +17,7 @@ type Order = {
   classes: number;
   sessions: number;
   acceptedAt: string;
+  expiresAt: string;
   signedBy: string | null;
   termsVersion: string;
   legalSnapshot: string | null;
@@ -156,7 +157,7 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
           {(status === 'pending' || status === 'review') && <p>Conservamos tu orden. No hagas otro pago mientras revisamos el actual.</p>}
           {!isBankTransfer && ['created', 'not_completed'].includes(status) && <button type="button" className={styles.primary} disabled={busy} onClick={pay}>Pagar con Wompi <span aria-hidden="true">→</span></button>}
           {order && isBankTransfer && ['created', 'transfer_review'].includes(status) && <BankTransferPanel
-            orderId={order.id} reference={order.reference} amountInCents={order.amountInCents} details={result.transfer ?? null}
+            orderId={order.id} reference={order.reference} amountInCents={order.amountInCents} expiresAt={order.expiresAt} details={result.transfer ?? null}
             reported={status === 'transfer_review'} demo={!!result.transferDemo}
             onReport={() => setResult(current => ({ ...current, status: 'transfer_review' }))}
           />}

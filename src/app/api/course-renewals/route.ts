@@ -57,8 +57,11 @@ export async function POST(request: Request) {
     if (code === 'renewal_source_changed' || code === 'renewal_quote_changed') {
       return json({ message: 'El plan o el precio cambió. Vuelve a ingresar tus datos para consultarlo.' }, 409);
     }
-    if (code === 'open_order_exists' || code === 'renewal_payment_review') {
-      return json({ message: 'Ya hay una orden abierta o un pago en revisión. Escríbenos por WhatsApp antes de pagar.' }, 409);
+    if (code === 'open_order_exists') {
+      return json({ message: 'Ya tienes una orden de renovación abierta. Vuelve a esa orden para consultar el vencimiento o el estado del pago.' }, 409);
+    }
+    if (code === 'renewal_payment_review') {
+      return json({ message: 'Hay un pago pendiente de revisión. Escríbenos por WhatsApp para consultar el estado antes de volver a pagar.' }, 409);
     }
     console.error('[course-renewals] request failed', { code });
     return json({ message: 'No pudimos completar la solicitud. Intenta de nuevo en unos minutos.' }, 503);

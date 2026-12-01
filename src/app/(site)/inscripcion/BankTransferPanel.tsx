@@ -5,10 +5,11 @@ import { useState } from 'react';
 import { formatCOP } from '@/lib/course-pricing/catalog';
 import styles from './course-order.module.css';
 
-export default function BankTransferPanel({ orderId, reference, amountInCents, details, reported, demo, onReport }: {
+export default function BankTransferPanel({ orderId, reference, amountInCents, expiresAt, details, reported, demo, onReport }: {
   orderId: string;
   reference: string;
   amountInCents: number;
+  expiresAt: string;
   details: { key: string; demo: boolean } | null;
   reported: boolean;
   demo: boolean;
@@ -17,7 +18,11 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, d
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const amount = `${formatCOP(amountInCents / 100)} COP`;
-  const qr = `/api/course-orders/${encodeURIComponent(orderId)}/transfer`;
+  const transferUrl = `/api/course-orders/${encodeURIComponent(orderId)}/transfer`;
+  const qr = demo ? '/images/welearn-renewal-demo-qr.png' : transferUrl;
+  const expiry = new Intl.DateTimeFormat('es-CO', {
+    dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota',
+  }).format(new Date(expiresAt));
   const whatsapp = 'https://wa.me/573005004253?text=' + encodeURIComponent(
     `Hola, hice una transferencia por Bre-B para mi renovación de WeLearn por ${amount}. Referencia de la orden: ${reference}. Adjunto el comprobante.`,
   );
@@ -26,7 +31,7 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, d
     setBusy(true);
     setMessage('');
     try {
-      const response = await fetch(qr, { method: 'POST' });
+      const response = await fetch(transferUrl, { method: 'POST' });
       if (!response.ok) throw new Error((await response.json()).message);
       onReport();
       if (!demo) window.location.assign(whatsapp);
@@ -54,10 +59,12 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, d
 
   return <section className={styles.transferPanel} aria-label="Transferencia por Bre-B">
     <h2>Transferencia por Bre-B</h2>
-    <p>{demo ? 'Prueba local con llave ficticia.' : <>Escanea el QR o ingresa la llave desde la sección Bre-B de tu banco. Transfiere <strong>{amount}</strong>.</>}</p>
-    {!demo && <a href={qr} target="_blank" rel="noopener noreferrer" aria-label="Abrir QR de Bancolombia a tamaño completo">
-      <Image className={styles.bankQr} src={qr} alt="QR Bre-B de Bancolombia para transferir" width={880} height={1569} unoptimized />
-    </a>}
+    <p>{demo ? 'QR y llave ficticios para probar la pantalla.' : <>Escanea el QR o ingresa la llave desde la sección Bre-B de tu banco. Transfiere <strong>{amount}</strong>.</>}</p>
+    <a href={qr} target="_blank" rel="noopener noreferrer">
+      <Image className={styles.bankQr} src={qr} alt={demo ? 'QR ficticio de renovación' : 'QR Bre-B de Bancolombia para transferir'}
+        width={demo ? 387 : 880} height={demo ? 387 : 1569} unoptimized />
+    </a>
+    <p><small>Puedes iniciar el pago hasta el {expiry}, hora de Colombia.</small></p>
     <div className={styles.bankKey}>
       <span>Llave Bre-B</span><code>{details.key}</code>
       <button type="button" className={styles.bankCopy} onClick={copyKey}>Copiar llave</button>
