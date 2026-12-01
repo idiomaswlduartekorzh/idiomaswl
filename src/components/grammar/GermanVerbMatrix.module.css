@@ -1,12 +1,13 @@
 .matrix {
   container-type: inline-size;
+  --matrix-scroll-margin: 12rem;
   --tree-edge: color-mix(in srgb, #aa7b19 64%, var(--ink));
   --line: color-mix(in srgb, var(--ink) 15%, var(--surface));
   --tint: color-mix(in srgb, #d7a300 13%, var(--surface));
   --ge: #2257a5;
   --ending: #a52d23;
   min-width: 0;
-  scroll-margin-top: 10rem;
+  scroll-margin-top: var(--matrix-scroll-margin);
   padding: clamp(.85rem, 3vw, 1.65rem);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -284,4 +285,4 @@
   margin-bottom: 1.35rem;
 }
 
-.practice { scroll-margin-top: 10rem; }
+.practice { scroll-margin-top: var(--matrix-scroll-margin); }
