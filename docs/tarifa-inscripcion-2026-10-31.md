@@ -26,8 +26,13 @@ Las migraciones `20261031172547_course_enrollment_fee.sql` y `20261031174346_cou
 
 ## Renovación desde un pago anterior
 
-La ruta `/renovacion` identifica el último pago de clases por correo, teléfono o nombre completo. Cuando el contacto es compartido, el correo registrado o un nombre que distinga al estudiante permite acotar la búsqueda. El formulario muestra el plan solo después de verificar un código enviado al correo del pago.
+La ruta `/renovacion` solicita nombre, correo y teléfono. Busca el último pago de clases por cualquiera de los tres datos y usa la coincidencia más completa. Si hay un empate entre estudiantes, solicita revisar los datos. Presenta solo el nombre del plan, el número de clases y el importe aplicable.
 
-El enlace aplica el precio vigente del ciclo y congela en la orden $0 de inscripción y $0 de plataforma para el mismo plan, incluso si pasaron más de 42 días. El canal de compra `/precios` sigue aplicando su regla habitual. Si el estudiante pide otro plan o solo tiene un registro histórico de caja sin contacto y plan verificables, puede contactar al equipo por WhatsApp.
+Para continuar con el plan, usa el importe del ciclo del último pago, separando las tarifas de inscripción y de plataforma registradas. Los cambios de intensidad usan el catálogo vigente. Ambos caminos congelan $0 de inscripción y de plataforma, permiten pagar por Wompi o por transferencia Bre-B y conservan la conciliación de órdenes. El canal de compra `/precios` sigue aplicando su regla habitual.
 
-La búsqueda admite órdenes de clases aprobadas y consignaciones registradas con importe, plan y finalización confirmada. La migración `20261201134202_course_renewals.sql` se aplicó en el proyecto canónico y debe estar presente antes de publicar la ruta. La orden usa la misma confirmación de Wompi y el correo de comprobante marca el pago como renovación.
+La búsqueda admite órdenes de clases aprobadas y consignaciones registradas con importe, plan y finalización confirmada. La migración `20261201150616_renewal_by_contact.sql` se aplicó en el proyecto canónico. Si el estudiante solo tiene un registro histórico de caja sin contacto y plan verificables, puede contactar al equipo por WhatsApp.
+
+
+La transferencia muestra el importe, la referencia de la orden, el QR y la llave copiable. El aviso abre WhatsApp para que el estudiante adjunte el comprobante. El propietario confirma el abono en `/dashboard/admin/pagos/transferencias` con la referencia bancaria y el importe exacto. La confirmación acredita la orden una sola vez y usa el mismo historial y las mismas tareas de coordinación que los otros pagos de clases.
+
+Para habilitar Bre-B en producción, el bucket privado `welearn-renewal-transfer` debe contener `bre-b.png` y `details.json`, con el campo `key` de la llave autorizada. La llave y la imagen quedan fuera del repositorio. La prueba local puede mostrar el flujo con una llave ficticia al iniciar la aplicación con `COURSE_RENEWAL_BANK_DEMO=true`.

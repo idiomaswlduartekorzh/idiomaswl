@@ -79,3 +79,36 @@
   .term > p { padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+
+.transferPanel {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #dce3f1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.transferPanel h2 { margin: 0; font-size: 20px; font-weight: 750; }
+.transferPanel p { padding: 0; background: transparent; }
+.bankQr { display: block; width: min(100%, 310px); height: auto; border-radius: 7px; }
+.bankKey {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #eaf0ff;
+  font-size: 14px;
+}
+.bankKey code { overflow-wrap: anywhere; font-size: 16px; font-weight: 700; }
+.bankCopy {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #0b2e97;
+  border-radius: 7px;
+  color: #0b2e97;
+  cursor: pointer;
+}

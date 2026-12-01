@@ -99,7 +99,7 @@ function paymentDate(row: AdminPaymentLedgerRow): string {
 function ledgerExportRows(rows: AdminPaymentLedgerRow[]): (string | number)[][] {
   const header = [
     'Fecha del movimiento', 'Periodo de origen', 'Estado', 'Origen', 'Concepto', 'Cliente', 'Correo', 'Teléfono',
-    'Valor COP', 'Método', 'Referencia', 'ID Wompi', 'Ambiente',
+    'Valor COP', 'Método', 'Referencia', 'ID de transacción', 'Ambiente',
   ];
   return [
     header,
@@ -290,6 +290,7 @@ export default function PaymentsAdminClient({
           <span className={styles.admin}>{adminEmail}</span>
           <Link href="/dashboard/admin/agenda" className={styles.secondaryButton}>Agenda de clases</Link>
           {owner && <Link href={NUMBERS_REVIEW_PATH} prefetch={false} className={styles.secondaryButton}>Revisar pagos de Numbers</Link>}
+          {owner && <Link href="/dashboard/admin/pagos/transferencias" prefetch={false} className={styles.secondaryButton}>Revisar transferencias</Link>}
           <button type="button" className={styles.secondaryButton} onClick={() => window.location.reload()}>
             <RefreshCw size={15} /> Actualizar
           </button>

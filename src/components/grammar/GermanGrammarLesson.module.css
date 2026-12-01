@@ -38,3 +38,20 @@
 :global([data-theme='dark']) .visualLesson :is(h1, article h2, h2[id='german-visual-title']) {
   color: var(--ink);
 }
+
+.diagramLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .78rem 1.05rem;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .88rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.diagramLink:hover { text-decoration: underline; }
+.diagramLink:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }

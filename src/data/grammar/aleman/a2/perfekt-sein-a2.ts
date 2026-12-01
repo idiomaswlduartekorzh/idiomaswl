@@ -66,7 +66,7 @@ const topic: GrammarTopic = {
       heading: '¿Cómo son los Partizip II de los verbos con sein?',
       paragraphs: [
         'La mayoría de los verbos con sein son irregulares: gehen → gegangen, kommen → gekommen, fahren → gefahren, fliegen → geflogen, laufen → gelaufen, bleiben → geblieben, werden → geworden, sein → gewesen.',
-        'Algunos son regulares: reisen → gereist, passieren → passiert (no lleva ge- porque el acento está en la raíz). Aprende estos participios de memoria — son los más frecuentes en el alemán cotidiano.',
+        'Algunos son regulares: reisen → gereist, passieren → passiert (el sufijo -ieren excluye ge-). Aprende estos participios de memoria — son los más frecuentes en el alemán cotidiano.',
       ],
     },
   ],
