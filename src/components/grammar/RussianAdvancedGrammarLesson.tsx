@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getRussianAdvancedGrammarResource, type RussianAdvancedGrammarLevel } from '@/data/russian-advanced-grammar-resources'
@@ -16,7 +16,7 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'materials', number: '05', label: 'Материалы' },
 ]
 
-export default function RussianAdvancedGrammarLesson({ topic, level }: { topic: GrammarTopic; level: RussianAdvancedGrammarLevel }) {
+export default function RussianAdvancedGrammarLesson({ topic, level, verbGuide }: { topic: GrammarTopic; verbGuide?: ReactNode; level: RussianAdvancedGrammarLevel }) {
   const resource = getRussianAdvancedGrammarResource(topic, level), [active, setActive] = useState<SectionId>('understand')
   const courseStage = level === 'a1' ? 'Базовая грамматика' : level === 'a2' ? 'Развивающая грамматика' : level === 'b1' ? 'Самостоятельная грамматика' : 'Продвинутая грамматика'
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
@@ -28,6 +28,7 @@ export default function RussianAdvancedGrammarLesson({ topic, level }: { topic: 
     <header className={styles.hero}><div className={styles.heroCopy}><p className={styles.eyebrow}>Русский язык · {topic.category} · {level.toUpperCase()}</p><h1 id="russian-advanced-grammar-title">{topic.shortTitle}</h1><p className={styles.lead}>{topic.lead}</p><div className={styles.heroActions}><button type="button" onClick={() => selectSection('practice')}>Начать практику <span>→</span></button><button type="button" className={styles.secondary} onClick={() => selectSection('visual')}>Открыть карту</button></div><div className={styles.metrics}><span><b>{topic.practice.levels.length}</b>этапов</span><span><b>{activityCount}</b>заданий</span><span><b>{resource.studyMinutes}</b>минут</span></div></div>
       <div className={styles.heroVisual} aria-label={`Визуальная карта: ${topic.shortTitle}`}><div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 22% 18%, #fff 0 2%, transparent 2.4%), linear-gradient(145deg, #f8faff 0%, #e8efff 48%, #bdcaec 100%)' }} /><div style={{ position: 'absolute', inset: '12% 9% 24%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(.55rem, 2vw, 1rem)', transform: 'rotate(-2deg)' }}>{heroWords(topic).map((word, index) => <span key={word} style={{ display: 'grid', placeItems: 'center', padding: '.5rem', textAlign: 'center', borderRadius: 18, background: index === 0 ? '#24458F' : index === 3 ? '#D92F45' : 'rgba(255,255,255,.96)', color: index === 0 || index === 3 ? '#fff' : '#20345f', fontWeight: 950, fontSize: 'clamp(.78rem, 1.8vw, 1.18rem)', boxShadow: '0 14px 28px rgba(36,69,143,.14)', border: '1px solid rgba(255,255,255,.9)' }}>{word}</span>)}</div><div className={styles.heroShade} /><span className={styles.heroGlyph}>Я</span><p>{topic.guide.goal}</p></div>
     </header>
+    {verbGuide}
     <GrammarTopicVisual topic={topic} idioma="ruso" nivel={level} uiLanguage="ru" />
     <nav id="russian-advanced-grammar-nav" className={styles.tabs} aria-label="Разделы урока">{sections.map((section) => <button key={section.id} type="button" data-russian-advanced-section={section.id} className={active === section.id ? styles.active : ''} onClick={() => selectSection(section.id)}><span>{section.number}</span>{section.label}</button>)}</nav>
     <div className={styles.panel}>

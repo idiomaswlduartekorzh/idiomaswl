@@ -5,14 +5,36 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Conjugación visual de los ocho idiomas — 1 de diciembre de 2026
+
+- Trabajo `conjugacion-visual-ocho-idiomas`, responsable Codex. Estado
+  `EN_VALIDACION`. Rama `codex/conjugacion-visual-ocho-idiomas`, base
+  `origin/main@f55387930`.
+- Alcance. 510 lecciones de A1 a C2 con tablas y diagramas en inglés,
+  italiano, portugués de Brasil, ruso, japonés y coreano. Las 195 lecciones
+  con material propio en francés y alemán conservan su presentación.
+  Se mantienen las láminas de cada tema y sus URL canónicas.
+- Las 167 lecciones que comparan paradigmas usan modelos del conjugador.
+  Las demás muestran estructuras y ejemplos propios de cada tema. El
+  prebuild verifica las tablas y la cobertura de las rutas de tiempos.
+  Sin migraciones, variables ni dependencias nuevas.
+
 ## Plusquamperfekt en la lección de narración B2
 
-- Trabajo `plusquamperfekt-b2`, responsable Codex. Estado `EN_CURSO`.
+- Trabajo `plusquamperfekt-b2`, responsable Codex. Estado `DESPLEGADO`.
   Rama `codex/plusquamperfekt-b2`, base `origin/main@327f1c45c`.
 - Alcance. Línea de tiempo, conjugación de los auxiliares, diagrama de
   elección y texto en español en la lección existente `erzaehlzeiten-b2`.
   Compartidos. Componentes de gramática alemana y metadatos. Integración
   prevista por fast-forward. Sin migraciones ni variables nuevas.
+- Validación. Catálogo, gramática alemana B2–C2, fragmentos SEO,
+  TypeScript, prebuild y compilación de Vercel pasaron. Se verificaron
+  el HTML sin JavaScript, los metadatos, las seis formas de los auxiliares
+  y el recorrido entre la guía visual y la práctica.
+- Producción. `main@330472d17b9f1781a6fcd577f28c9fdce7e4edb3` y
+  [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/8cpgguPpgcRUnJKoohhFHZrugoVA).
+  La página B2 respondió con la guía, la tabla completa a 320 px y el
+  flujo de hatte y war. También pasó la muestra del flujo de Perfekt.
 
 ## Orden del Präsens y ejemplos TDMN — 1 de diciembre de 2026
 

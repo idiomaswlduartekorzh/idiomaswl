@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getEnglishGrammarResource, isAdvancedPilot, type EnglishGrammarLevel } from '@/data/english-grammar-preview'
@@ -34,9 +34,11 @@ export default function EnglishGrammarLesson({
   topic,
   level,
   relatedWritingExercises,
+  verbGuide,
 }: {
   topic: GrammarTopic
   level: EnglishGrammarLevel
+  verbGuide?: ReactNode
   relatedWritingExercises: RelatedWritingExercise[]
 }) {
   const resource = getEnglishGrammarResource(topic, level)
@@ -95,6 +97,7 @@ export default function EnglishGrammarLesson({
         </div>
       </header>
 
+      {verbGuide}
       <GrammarTopicVisual topic={topic} idioma="ingles" nivel={level} uiLanguage={english ? 'en' : 'es'} />
 
       <nav id="english-grammar-nav" className={styles.tabs} aria-label={english ? 'Lesson content' : 'Contenido de la lección'}>
