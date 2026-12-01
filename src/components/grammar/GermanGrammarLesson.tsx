@@ -5,6 +5,8 @@ import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import type { VerbStudy } from '@/data/grammar/verb-study-types'
 import { VerbPoster, VerbStudyBoard } from './VerbStudy'
+import { getVerbMatrixStage } from '@/data/grammar/aleman/verb-matrix'
+import GermanVerbMatrix from './GermanVerbMatrix'
 import { getGermanGrammarResource, type GermanGrammarLevel } from '@/data/german-grammar-resources'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
 import GrammarTopicVisual from '@/components/grammar/GrammarTopicVisual'
@@ -28,6 +30,8 @@ export default function GermanGrammarLesson({ topic, level, verbStudy }: { topic
   const [active, setActive] = useState<SectionId>('verstehen')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
   const activityCount = countPracticeActivities(topic)
+  const matrixStage = getVerbMatrixStage(topic.slug)
+  const matrix = matrixStage && <GermanVerbMatrix key={topic.slug} stage={matrixStage} slug={topic.slug} />
 
   function selectSection(id: SectionId) {
     setActive(id)
@@ -73,7 +77,7 @@ export default function GermanGrammarLesson({ topic, level, verbStudy }: { topic
           </div>}
           {verbStudy ? (
             <>
-              <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman" />
+              <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman">{matrix}</VerbStudyBoard>
               <details className={studyStyles.explanationDetails}>
                 <summary>Explicación completa y más ejemplos</summary>
                 <LessonExplanation topic={topic} />
@@ -83,7 +87,7 @@ export default function GermanGrammarLesson({ topic, level, verbStudy }: { topic
         </article>
       ) : null}
 
-      {active === 'karte' ? <section className={styles.visualSection} aria-labelledby="german-visual-title"><SectionIntro kicker="Visuelles Labor" title="Die Regel auf einen Blick" copy={topic.visual.teacherLens} titleId="german-visual-title" />{topic.visual.clocks && <ClockGallery lang="de" examples={topic.visual.clocks} />}{verbStudy ? <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman" showAllPosters /> : <><div className={styles.formula} aria-label={`Formel: ${topic.guide.formula}`}>{formulaParts.map((part, index) => <div key={`${part}-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}><span>{String(index + 1).padStart(2, '0')}</span><b>{part}</b></div>)}</div><div className={styles.sceneGrid}>{topic.visual.scene.map(([pattern, meaning], index) => <div key={pattern} style={{ '--delay': `${index * 110}ms` } as React.CSSProperties}><strong lang="de">{pattern}</strong><span>→</span><p>{meaning}</p></div>)}</div><ReferenceTable rows={topic.guide.table} /><div className={styles.modeRow}>{topic.visual.learnerModes.map((mode) => <span key={mode}>{mode}</span>)}</div></>}</section> : null}
+      {active === 'karte' ? <section className={styles.visualSection} aria-labelledby="german-visual-title"><SectionIntro kicker="Visuelles Labor" title="Die Regel auf einen Blick" copy={topic.visual.teacherLens} titleId="german-visual-title" />{topic.visual.clocks && <ClockGallery lang="de" examples={topic.visual.clocks} />}{verbStudy ? <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman" showAllPosters>{matrix}</VerbStudyBoard> : <><div className={styles.formula} aria-label={`Formel: ${topic.guide.formula}`}>{formulaParts.map((part, index) => <div key={`${part}-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}><span>{String(index + 1).padStart(2, '0')}</span><b>{part}</b></div>)}</div><div className={styles.sceneGrid}>{topic.visual.scene.map(([pattern, meaning], index) => <div key={pattern} style={{ '--delay': `${index * 110}ms` } as React.CSSProperties}><strong lang="de">{pattern}</strong><span>→</span><p>{meaning}</p></div>)}</div><ReferenceTable rows={topic.guide.table} /><div className={styles.modeRow}>{topic.visual.learnerModes.map((mode) => <span key={mode}>{mode}</span>)}</div></>}</section> : null}
 
       {active === 'schritte' ? <section className={styles.steps} aria-labelledby="german-steps-title"><SectionIntro kicker="Gelenktes Denken" title="Entscheiden statt Wort für Wort übersetzen" titleId="german-steps-title" /><div className={styles.modelHeader}><p>Zentrales Modell der Lektion</p><span>Form · Kontrast · Verwendung</span></div><div className={styles.modelCard}><span>Modell</span><strong lang="de">{topic.guide.model}</strong></div><ol className={styles.stepList}>{topic.guide.decisions.map((decision, index) => <li key={decision}><span>{index + 1}</span><p>{decision}</p></li>)}</ol><div className={styles.warningBox}><h3>Häufige Fehler vermeiden</h3>{topic.guide.mistakes.map((mistake) => <p key={mistake}><span>×</span>{mistake}</p>)}</div></section> : null}
 

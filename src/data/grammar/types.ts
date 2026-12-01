@@ -117,6 +117,8 @@ type NamedGrammarTable = { caption: string; rows: string[][] }
 export type GrammarConjugationTable = NamedGrammarTable & {
   kind: 'conjugation'
   endings: readonly string[]
+  columnEndings?: Record<string, readonly string[]>
+  anchor?: string
   intro?: string
   columnNotes?: readonly string[]
   highlightedSubjects?: Record<string, readonly string[]>

@@ -1,5 +1,6 @@
 import type { GrammarConjugationTable, GrammarTopic } from '../types'
 import type { VerbExample, VerbLessonTable, VerbPlate, VerbStudy } from '../verb-study-types'
+import { verbCorrelation, verbMatrixPlates } from './verb-matrix'
 
 const persons = ['ich', 'du', 'er / sie / es', 'wir', 'ihr', 'sie / Sie']
 const presentEndings = ['e', 'st', 't', 'en', 't', 'en']
@@ -13,15 +14,17 @@ type Column = [name: string, forms: string[]]
 function paradigm(
   caption: string,
   columns: Column[],
-  options: { intro?: string; endings?: string[]; notes?: string[]; subjects?: string[]; highlight?: string[]; focus?: Array<[string, string[]]> } = {},
+  options: { anchor?: string; intro?: string; endings?: string[]; columnEndings?: Record<string, string[]>; notes?: string[]; subjects?: string[]; highlight?: string[]; focus?: Array<[string, string[]]> } = {},
 ): GrammarConjugationTable {
   const subjects = options.subjects ?? persons
   return {
     caption,
+    anchor: options.anchor,
     intro: options.intro,
     kind: 'conjugation',
     columnNotes: options.notes,
     endings: options.endings ?? [],
+    columnEndings: options.columnEndings,
     highlightedSubjects: options.focus ? Object.fromEntries(options.focus)
       : options.highlight ? Object.fromEntries(options.highlight.map((name) => [name, subjects])) : undefined,
     rows: [
@@ -45,37 +48,70 @@ const presentAux = paradigm('Haben, sein y werden', [
   ['haben', haben], ['sein', sein], ['werden', werden],
 ], { intro: 'Como verbos principales tienen significado propio. Como auxiliares construyen tiempos y estructuras.' })
 
+const syllableEndings = ['e', 't', 't', 'en', 't', 'en']
+const shortPresentEndings = ['e', 'st', 't', 'n', 't', 'n']
 const regularPresent = [
-  paradigm('Verbos regulares · terminaciones básicas', [
-    ['spielen', build('spiel', presentEndings)], ['lernen', build('lern', presentEndings)],
+  paradigm('Regla 1 · terminaciones básicas', [
     ['machen', build('mach', presentEndings)],
-  ], { endings: presentEndings, notes: ['spiel-', 'lern-', 'mach-'] }),
-  paradigm('Raíz en -d o -t · vocal de apoyo', [
+    ['spielen', build('spiel', presentEndings)],
+    ['trinken', build('trink', presentEndings)],
+  ], { anchor: 'regla-prasens-1', endings: presentEndings,
+    intro: 'Trinken sigue la regla general en Präsens. Compara su Präteritum y su Partizip II en la tabla de los tres sistemas.' }),
+  paradigm('Regla 2 · TDMN y la e de apoyo', [
     ['arbeiten', build('arbeit', dentalEndings)], ['reden', build('red', dentalEndings)],
-    ['warten', build('wart', dentalEndings)],
-  ], { endings: dentalEndings, intro: 'La e facilita la pronunciación en du, er / sie / es e ihr.' }),
-  paradigm('Raíz con sibilante · du termina en -t', [
-    ['putzen', ['putze', 'putzt', 'putzt', 'putzen', 'putzt', 'putzen']],
-    ['tanzen', ['tanze', 'tanzt', 'tanzt', 'tanzen', 'tanzt', 'tanzen']],
-    ['reisen', ['reise', 'reist', 'reist', 'reisen', 'reist', 'reisen']],
-  ], { endings: ['e', 't', 't', 'en', 't', 'en'] }),
+    ['atmen', build('atm', dentalEndings)], ['öffnen', build('öffn', dentalEndings)],
+  ], { anchor: 'regla-prasens-2', endings: dentalEndings, notes: ['-t', '-d', 'consonante + m', 'consonante + n'],
+    intro: 'Con raíces en -t o -d, o en ciertas combinaciones de consonante + m / n, añade e en du, er / sie / es e ihr. Consulta abajo las seis excepciones.' }),
+  paradigm('TDMN · seis excepciones', [
+    ['kämmen', build('kämm', presentEndings)], ['rahmen', build('rahm', presentEndings)],
+    ['träumen', build('träum', presentEndings)], ['rennen', build('renn', presentEndings)],
+    ['wohnen', build('wohn', presentEndings)], ['weinen', build('wein', presentEndings)],
+  ], { endings: presentEndings, notes: ['mm', 'hm', 'vocal + m', 'nn', 'hn', 'vocal + n'],
+    intro: 'Estas seis terminaciones de raíz llevan las terminaciones generales. Filmen y lernen también se conjugan sin e de apoyo, tras -lm y -rn.' }),
+  paradigm('Regla 3 · silbantes', [
+    ['reisen', build('reis', syllableEndings)], ['heißen', build('heiß', syllableEndings)],
+    ['tanzen', build('tanz', syllableEndings)], ['mixen', build('mix', syllableEndings)],
+  ], { anchor: 'regla-prasens-3', endings: syllableEndings, notes: ['-s', '-ß', '-z', '-x'],
+    intro: 'Tras una raíz con sonido silbante, du toma -t.' }),
+  paradigm('Regla 7 · infinitivos cortos en -ern y -eln', [
+    ['ändern', build('änder', shortPresentEndings)],
+    ['wandern', build('wander', shortPresentEndings)],
+    ['sammeln', ['sammle', 'sammelst', 'sammelt', 'sammeln', 'sammelt', 'sammeln']],
+  ], { anchor: 'regla-prasens-7', endings: shortPresentEndings, notes: ['-ern', '-ern', '-eln'],
+    intro: 'Wir y sie / Sie tienen -n. En -eln es habitual que desaparezca la e de la raíz en ich, como en ich sammle.' }),
 ]
+
 const vowelChangePersons = ['du', 'er / sie / es']
 const strongPresent = [
-  paradigm('Cambio de vocal · a → ä y au → äu', [
+  paradigm('Regla 4 · cambio e → i', [
+    ['geben', ['gebe', 'gibst', 'gibt', 'geben', 'gebt', 'geben']],
+    ['nehmen', ['nehme', 'nimmst', 'nimmt', 'nehmen', 'nehmt', 'nehmen']],
+    ['essen', ['esse', 'isst', 'isst', 'essen', 'esst', 'essen']],
+    ['sprechen', ['spreche', 'sprichst', 'spricht', 'sprechen', 'sprecht', 'sprechen']],
+  ], { anchor: 'regla-prasens-4', endings: presentEndings, columnEndings: { essen: syllableEndings },
+    focus: ['geben', 'nehmen', 'essen', 'sprechen'].map((verb) => [verb, vowelChangePersons]),
+    intro: 'La raíz cambia en du y er / sie / es. En du isst se aplica además la regla de las silbantes.' }),
+  paradigm('Regla 5 · cambio e → ie', [
+    ['sehen', ['sehe', 'siehst', 'sieht', 'sehen', 'seht', 'sehen']],
+    ['lesen', ['lese', 'liest', 'liest', 'lesen', 'lest', 'lesen']],
+    ['empfehlen', ['empfehle', 'empfiehlst', 'empfiehlt', 'empfehlen', 'empfehlt', 'empfehlen']],
+  ], { anchor: 'regla-prasens-5', endings: presentEndings, columnEndings: { lesen: syllableEndings },
+    focus: ['sehen', 'lesen', 'empfehlen'].map((verb) => [verb, vowelChangePersons]),
+    intro: 'El cambio e → ie se ve en du y er / sie / es.' }),
+  paradigm('Regla 6 · cambios a → ä, au → äu y o → ö', [
     ['fahren', ['fahre', 'fährst', 'fährt', 'fahren', 'fahrt', 'fahren']],
     ['schlafen', ['schlafe', 'schläfst', 'schläft', 'schlafen', 'schlaft', 'schlafen']],
     ['laufen', ['laufe', 'läufst', 'läuft', 'laufen', 'lauft', 'laufen']],
-  ], { endings: presentEndings, focus: [['fahren', vowelChangePersons], ['schlafen', vowelChangePersons], ['laufen', vowelChangePersons]] }),
-  paradigm('Cambio de vocal · e → i', [
-    ['geben', ['gebe', 'gibst', 'gibt', 'geben', 'gebt', 'geben']],
-    ['nehmen', ['nehme', 'nimmst', 'nimmt', 'nehmen', 'nehmt', 'nehmen']],
-    ['sprechen', ['spreche', 'sprichst', 'spricht', 'sprechen', 'sprecht', 'sprechen']],
-  ], { endings: presentEndings, focus: [['geben', vowelChangePersons], ['nehmen', vowelChangePersons], ['sprechen', vowelChangePersons]] }),
-  paradigm('Cambio de vocal · e → ie', [
-    ['lesen', ['lese', 'liest', 'liest', 'lesen', 'lest', 'lesen']],
-    ['sehen', ['sehe', 'siehst', 'sieht', 'sehen', 'seht', 'sehen']],
-  ], { endings: ['e', '', 't', 'en', 't', 'en'], focus: [['lesen', vowelChangePersons], ['sehen', vowelChangePersons]] }),
+    ['stoßen', ['stoße', 'stößt', 'stößt', 'stoßen', 'stoßt', 'stoßen']],
+  ], { anchor: 'regla-prasens-6', endings: presentEndings, columnEndings: { stoßen: syllableEndings },
+    focus: ['fahren', 'schlafen', 'laufen', 'stoßen'].map((verb) => [verb, vowelChangePersons]),
+    intro: 'Las formas con cambio son du y er / sie / es. El caso o → ö aparece en stoßen y sus derivados.' }),
+  paradigm('Cuando coinciden un cambio de raíz y la regla TDMN', [
+    ['halten', ['halte', 'hältst', 'hält', 'halten', 'haltet', 'halten']],
+    ['laden', ['lade', 'lädst', 'lädt', 'laden', 'ladet', 'laden']],
+  ], { endings: ['e', 'st', '', 'en', 'et', 'en'], columnEndings: { laden: ['e', 'st', 't', 'en', 'et', 'en'] },
+    focus: [['halten', vowelChangePersons], ['laden', vowelChangePersons]],
+    intro: 'Compara du hältst y er hält con ihr haltet. En laden sucede algo parecido: du lädst, er lädt, ihr ladet.' }),
 ]
 
 const modalNames = ['dürfen', 'können', 'mögen', 'müssen', 'sollen', 'wollen']
@@ -94,18 +130,29 @@ const moechten = paradigm('Möchten · petición o deseo cortés', [['möchten',
   intro: 'Es una forma de Konjunktiv II de mögen, de uso frecuente para pedir algo.',
 })
 
+const dentalPast = weakPast.map((ending) => 'e' + ending)
 const praeteritum = [
-  paradigm('Präteritum · verbos regulares', [
-    ['machen', build('mach', weakPast)], ['lernen', build('lern', weakPast)], ['spielen', build('spiel', weakPast)],
-  ], { endings: weakPast }),
-  paradigm('Präteritum · verbos fuertes', [
-    ['gehen', build('ging', pastEndings)], ['kommen', build('kam', pastEndings)],
-    ['lesen', build('las', pastEndings)], ['schreiben', build('schrieb', pastEndings)],
-  ], { endings: pastEndings, notes: ['ging-', 'kam-', 'las-', 'schrieb-'], intro: 'Cambia la raíz. Ich y er / sie / es se quedan sin terminación.' }),
-  paradigm('Präteritum · verbos mixtos', [
-    ['bringen', build('brach', weakPast)], ['denken', build('dach', weakPast)],
-    ['kennen', build('kann', weakPast)], ['wissen', build('wuss', weakPast)],
-  ], { endings: weakPast, intro: 'El verbo cambia de raíz y conserva las terminaciones del modelo regular.' }),
+  paradigm('Regla 1 · débiles con -te', [
+    ['machen', build('mach', weakPast)], ['lernen', build('lern', weakPast)], ['ändern', build('änder', weakPast)],
+  ], { anchor: 'regla-praeteritum-1', endings: weakPast, intro: 'Conserva la raíz del infinitivo y añade las terminaciones débiles.' }),
+  paradigm('Regla 2 · débiles con -ete', [
+    ['arbeiten', build('arbeit', dentalPast)], ['reden', build('red', dentalPast)], ['atmen', build('atm', dentalPast)],
+  ], { anchor: 'regla-praeteritum-2', endings: dentalPast, intro: 'La e de apoyo se coloca antes de todas las terminaciones de la regla 1.' }),
+  paradigm('Regla 3 · fuertes con raíz propia', [
+    ['essen', ['aß', 'aßest', 'aß', 'aßen', 'aßt', 'aßen']],
+    ['gehen', build('ging', pastEndings)],
+    ['finden', ['fand', 'fandest', 'fand', 'fanden', 'fandet', 'fanden']],
+    ['schreiben', build('schrieb', pastEndings)],
+  ], { anchor: 'regla-praeteritum-3', endings: pastEndings, notes: ['aß-', 'ging-', 'fand-', 'schrieb-'],
+    columnEndings: { essen: ['', 'est', '', 'en', 't', 'en'], finden: ['', 'est', '', 'en', 'et', 'en'] },
+    highlight: ['essen', 'gehen', 'finden', 'schreiben'],
+    intro: 'Cambia la raíz. Ich y er / sie / es usan la raíz sola. Fandest y fandet llevan e de apoyo y siguen siendo formas fuertes.' }),
+  paradigm('Regla 4 · mixtos con raíz nueva y -te', [
+    ['denken', build('dach', weakPast)], ['bringen', build('brach', weakPast)],
+    ['rennen', build('rann', weakPast)], ['kennen', build('kann', weakPast)],
+  ], { anchor: 'regla-praeteritum-4', endings: weakPast, notes: ['dach-', 'brach-', 'rann-', 'kann-'],
+    highlight: ['denken', 'bringen', 'rennen', 'kennen'],
+    intro: 'Combina el cambio de raíz con las terminaciones débiles de la regla 1.' }),
   paradigm('Auxiliares en Präteritum', [['haben', hatten], ['sein', waren], ['werden', wurden]]),
 ]
 const imperative = paradigm('Imperativo · modelos regulares e irregulares', [
@@ -337,9 +384,9 @@ const specificTables: Record<string, VerbLessonTable[]> = {
   'imperativ': [imperative],
   'imperativ-b1': [imperative],
   'trennbare-verben': [separable],
-  'trennbare-verben-praeteritum-a2': [separable, ...praeteritum.slice(0, 2)],
+  'trennbare-verben-praeteritum-a2': [separable, ...praeteritum],
   'praeteritum-basic-a2': praeteritum,
-  'prateritum-starke-verben-b1': [praeteritum[1], praeteritum[2], praeteritum[3]],
+  'prateritum-starke-verben-b1': [...praeteritum.slice(2), ...praeteritum.slice(0, 2)],
   'modalverben-praeteritum-a2': [modalPast, modalPresent],
   'modalverben-prateritum-b1': [modalPast, brackets],
   'futur-i-a2': [futureForms, future],
@@ -379,10 +426,10 @@ export function getGermanVerbStudy(topic: GrammarTopic): VerbStudy | null {
   if (/^perfekt-(haben|sein)/.test(slug)) {
     return {
       plates: slug === 'perfekt-haben-a2'
-        ? [perfectBuild, perfectChoice, participles]
-        : [perfectChoice, perfectBuild, participles],
+        ? [perfectBuild, perfectChoice, participles, ...verbMatrixPlates.participle]
+        : [perfectChoice, perfectBuild, participles, ...verbMatrixPlates.participle],
       tables: [choice, auxiliary('Auxiliares del Perfekt en presente', haben, sein),
-        weakParticiples, strongParticiples, mixedParticiples, auxContrast, brackets],
+        weakParticiples, strongParticiples, mixedParticiples, auxContrast, brackets, verbCorrelation],
       links: links.filter((link) => link.slug !== slug),
     }
   }
@@ -407,26 +454,19 @@ export function getGermanVerbStudy(topic: GrammarTopic): VerbStudy | null {
     return { plates: [own], tables: [brackets, reference(topic)] }
   }
   if (slug === 'prasens-regelmaessig' || slug === 'prasens-unregelmaessig') {
+    const regular = slug === 'prasens-regelmaessig'
+    const [regularPlate, strongPlate] = verbMatrixPlates.present
     return {
-      plates: [
-        slug === 'prasens-regelmaessig'
-          ? { title: 'Presente · tres patrones regulares', kind: 'choice', examples: [
-            ['Patrón básico', 'du spielst', 'Stamm spiel- + terminación -st.'],
-            ['Raíz en -d o -t', 'du arbeitest', 'Aparece una e de apoyo.'],
-            ['Raíz con sibilante', 'du tanzt', 'Con du se añade -t.'],
-          ] }
-          : { title: 'Presente · dónde cambia la vocal', kind: 'choice', examples: [
-            ['a → ä', 'ich fahre · du fährst', 'Compara con er fährt y wir fahren.'],
-            ['e → i', 'ich gebe · du gibst', 'Compara con er gibt y wir geben.'],
-            ['e → ie', 'ich sehe · du siehst', 'Compara con er sieht y wir sehen.'],
-          ] },
-        own,
-      ],
-      tables: specificTables[slug],
-      links: slug === 'prasens-regelmaessig'
-        ? [{ level: 'a1', slug: 'prasens-unregelmaessig', title: 'Comparar con los irregulares' }]
-        : [{ level: 'a1', slug: 'prasens-regelmaessig', title: 'Comparar con los regulares' }],
+      plates: regular ? [regularPlate, strongPlate, own] : [strongPlate, regularPlate, own],
+      tables: [...specificTables[slug], verbCorrelation],
+      links: regular
+        ? [{ level: 'a1', slug: 'prasens-unregelmaessig', title: 'Ver reglas 4, 5 y 6 del Präsens' }]
+        : [{ level: 'a1', slug: 'prasens-regelmaessig', title: 'Ver reglas 1, 2, 3 y 7 del Präsens' }],
     }
+  }
+  if (slug === 'praeteritum-basic-a2' || slug === 'prateritum-starke-verben-b1' || slug === 'trennbare-verben-praeteritum-a2') {
+    const [matrixPlate] = verbMatrixPlates.past
+    return { plates: [matrixPlate, own], tables: [...specificTables[slug], verbCorrelation, reference(topic)] }
   }
 
   return { plates: [own], tables: [...(specificTables[slug] ?? []), reference(topic)] }
