@@ -1683,6 +1683,8 @@ La recuperación termina cuando:
 
 ### Resaltado de las formas verbales
 
-- Estado `EN_VALIDACION`. Rama `codex/conjugador-en-fr`, con base actualizada a `origin/main@6e0ff2623`.
+- Estado `DESPLEGADO`. Rama `codex/conjugador-en-fr`, integrada en `main@67b968c65436d901bc3397768a851063adc89007`.
 - Las fichas muestran las terminaciones en rojo con subrayado continuo y los cambios de la forma en azul con subrayado punteado. El resaltado se genera al renderizar las formas existentes y se omite cuando no hay una separación reconocible.
 - Verificación local en Chromium de las 32 combinaciones de ocho idiomas, anchos de 320 y 1280 px y modos claro y oscuro. Las muestras incluyeron `harnesses`, `harnessed`, `harnessing` y `arbeitet`. Contraste mínimo 7:1, ocho enlaces desde Herramientas y cero errores de JavaScript. Pasaron las 15 pruebas del conjugador, ESLint, TypeScript de los archivos afectados y el control del catálogo de práctica.
+- El [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/6ocmkvAq1vJrupYYd1yauDWcNk9M) está en estado `READY` y asignado a `www.idiomaswl.com`. La compilación completa, TypeScript y la generación de rutas pasaron en Vercel. El intento local se detuvo después de compilar porque el disco tenía menos de 2 GB disponibles.
+- En producción pasaron las 32 combinaciones de idioma, ancho y tema en Chromium. El contraste mínimo fue 7:1, los ocho enlaces de Herramientas estaban presentes y no se detectaron errores de JavaScript ni errores de runtime en el despliegue. Once rutas públicas devolvieron HTTP 200 y el buscador encontró `harness` a partir de `harnesses`.

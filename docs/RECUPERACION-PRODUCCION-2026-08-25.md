@@ -1077,3 +1077,13 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   dentro de los ejercicios.
 - Estado: `DESPLEGADO`. Este asiento de release solo modifica documentación;
   el contenido publicado corresponde al commit de contenido citado arriba.
+
+## 1 de diciembre de 2026 — colores en el conjugador
+
+- Estado `DESPLEGADO`. El commit `67b968c65436d901bc3397768a851063adc89007` de `main`
+  se publicó en [Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/6ocmkvAq1vJrupYYd1yauDWcNk9M)
+  como `dpl_6ocmkvAq1vJrupYYd1yauDWcNk9M` y se asignó a `www.idiomaswl.com`.
+- Chromium verificó una ficha por idioma en los modos claro y oscuro a 320 y
+  1280 px. Pasaron las 32 combinaciones con un contraste mínimo de 7:1,
+  sin desbordamiento horizontal ni errores de JavaScript. También pasaron los
+  ocho accesos desde Herramientas y los controles HTTP de las rutas principales.
