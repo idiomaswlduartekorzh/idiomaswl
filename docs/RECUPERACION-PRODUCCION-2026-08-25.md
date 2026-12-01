@@ -785,6 +785,10 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
 - Validación local: prebuild completo, TypeScript, ESLint dirigido y build.
   Chromium verificó la navegación, las imágenes y el destino de los enlaces
   de consulta a 320, 390 y 1280 px.
+- Segunda revisión de Kids. La muestra de inglés general incorpora ejercicios de
+  lectura, gramática y expresión. La de programación incluye un reto sobre una
+  regla del videojuego. Los dos ejemplos muestran consignas en el HTML y
+  permiten ver las soluciones sin JavaScript. El intento se corrige en la página.
 
 ### 13 de octubre de 2026 — biblioteca de transcripciones de exámenes
 
