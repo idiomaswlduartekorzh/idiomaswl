@@ -112,7 +112,7 @@ type Result = { code: string; rule: Rule; participle?: ParticipleResult }
 export type VerbDecision = { prompt: string; choices: { label: string; next: VerbDecision | Result }[] }
 
 const result = (code: number, rule: Rule): Result => ({ code: String(code), rule })
-const present = (rule: PresentRule) => result(rule, presentRules[rule])
+const present = (rule: PresentRule, example = presentRules[rule].example) => result(rule, { ...presentRules[rule], example })
 const past = (rule: PastRule) => result(rule, pastRules[rule])
 
 export const verbDecisionFlows: Record<Stage, { title: string; intro: string; start: VerbDecision }> = {
@@ -139,8 +139,8 @@ export const verbDecisionFlows: Record<Stage, { title: string; intro: string; st
               prompt: '¿La raíz entra en TDMN o sigue el modelo general?',
               choices: [
                 { label: 'Final -t, -d o grupo como -tm, -fn o -gn', next: present(2) },
-                { label: 'mm, hm, vocal + m, nn, hn o vocal + n', next: present(1) },
-                { label: '-m o -n después de l o r', next: present(1) },
+                { label: 'mm, hm, vocal + m, nn, hn o vocal + n', next: present(1, 'du kämmst · du wohnst · du weinst') },
+                { label: '-m o -n después de l o r', next: present(1, 'du filmst · du lernst') },
               ],
             } },
             { label: 'Raíz del modelo general', next: present(1) },
