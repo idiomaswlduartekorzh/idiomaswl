@@ -73,176 +73,260 @@
 }
 
 .diagram {
-  min-width: 0;
   margin: 0;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--line);
-  border-radius: .85rem;
+  border-radius: 1rem;
   background: var(--surface);
 }
 
 .diagram figcaption {
-  display: grid;
-  gap: .25rem;
-  padding: .85rem 1rem;
+  padding: .8rem clamp(.8rem, 3vw, 1.4rem);
   border-bottom: 1px solid var(--line);
   background: var(--tint);
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-weight: 775;
 }
 
-.diagram figcaption strong { font-size: clamp(1.02rem, 2.4vw, 1.3rem); }
-.diagram figcaption span { color: var(--muted); font-size: .85rem; line-height: 1.45; }
-
-.tree {
-  padding: clamp(.65rem, 2.1vw, 1.1rem);
-  background: color-mix(in srgb, var(--ink) 2%, var(--surface));
-  overflow-wrap: anywhere;
-}
-
-.root {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0;
-  padding: .65rem .85rem;
-  border-radius: .5rem;
-  color: var(--surface);
-  background: var(--ink);
-  font-size: clamp(.9rem, 2.1vw, 1.05rem);
-  font-weight: 750;
-  line-height: 1.4;
-}
-
-.trunks,
-.branches {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 .85rem;
-}
-
-.trunks li,
-.branches li {
-  position: relative;
-  min-width: 0;
-}
-
-.branches > li,
-.trunks > li {
-  padding-top: .55rem;
-}
-
-.branches > li::before,
-.trunks > li::before {
-  position: absolute;
-  top: 0;
-  left: -.85rem;
-  width: .85rem;
-  height: 1.45rem;
-  border-left: 1px solid var(--tree-edge);
-  border-bottom: 1px solid var(--tree-edge);
-  border-radius: 0 0 0 .3rem;
-  content: '';
-}
-
-.branches > li:not(:last-child)::after,
-.trunks > li:not(:last-child)::after {
-  position: absolute;
-  inset: 1.42rem auto 0 -.85rem;
-  border-left: 1px solid var(--tree-edge);
-  content: '';
-}
-
-.decision,
-.outcome {
-  position: relative;
+.flowMap,
+.participle {
   display: grid;
-  gap: .35rem;
-  padding: .55rem .62rem;
-  border: 1px solid var(--line);
-  border-radius: .55rem;
-  background: var(--surface);
-}
-
-.decision { border-color: var(--tree-edge); background: var(--tint); }
-
-.condition {
-  color: var(--muted);
-  font-size: .74rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.prompt,
-.form,
-.infinitive {
-  margin: 0;
+  gap: 1rem;
+  padding: clamp(.65rem, 2.5vw, 1.4rem);
   line-height: 1.35;
 }
 
-.prompt { font-size: .86rem; font-weight: 750; }
-.form { font-size: .83rem; font-weight: 750; }
-.infinitive { color: var(--muted); font-size: .75rem; }
+.root {
+  margin: 0 auto;
+  padding: .55rem .85rem;
+  border-radius: .55rem;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 750;
+  text-align: center;
+}
 
-.rule {
+.paths,
+.options,
+.tdmn ul,
+.panels,
+.families {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.paths {
+  display: grid;
+  gap: .75rem;
+}
+
+.path {
+  position: relative;
+  min-width: 0;
+  padding: .6rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--tint);
+}
+
+.pathTitle {
+  display: grid;
+  gap: .2rem;
+  padding: .15rem .15rem .5rem;
+  font-size: .89rem;
+}
+
+.pathTitle span,
+.condition,
+.result div > span {
+  color: var(--muted);
+  font-size: .77rem;
+}
+
+.options {
+  display: grid;
+  gap: .4rem;
+}
+
+.result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .5rem;
+  padding: .48rem .56rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .83rem;
+}
+
+.result strong,
+.result div > span,
+.result .condition {
+  display: block;
+}
+
+.result:is(a) { text-decoration: none; }
+.result:is(a):hover strong { text-decoration: underline; }
+
+.badge {
+  display: inline-block;
+  padding: .18rem .35rem;
+  border-radius: .27rem;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: .72rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.tdmn {
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--tree-edge);
+  border-radius: .55rem;
+  scroll-margin-top: var(--matrix-scroll-margin);
+  font-size: .84rem;
+}
+
+.tdmn > strong { display: block; margin: 0 0 .5rem; }
+
+.tdmn ul {
+  display: grid;
+  gap: .45rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.tdmn li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: .35rem;
+  padding: .45rem;
+  border-radius: .4rem;
+  background: var(--tint);
+}
+
+.tdmn li strong {
+  grid-column: 2;
+  margin-top: .2rem;
+  font-size: .8rem;
+}
+
+.step h3 {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: .32rem;
-  font-size: .79rem;
-  font-weight: 700;
-  line-height: 1.3;
+  gap: .4rem .65rem;
+  margin: 0 0 .55rem;
+  font-size: clamp(.98rem, 2vw, 1.18rem);
 }
 
-.rule b {
-  padding: .13rem .35rem;
-  border-radius: .28rem;
+.step h3 b {
+  padding: .25rem .45rem;
+  border-radius: .25rem;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .8rem;
+}
+
+.panels {
+  display: grid;
+  gap: .5rem;
+}
+
+.panels > li {
+  min-width: 0;
+  padding: .62rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
   background: var(--tint);
-  color: var(--ink);
+  font-size: .84rem;
 }
 
-.rule b[data-code='haben'],
-.rule b[data-code='sein'] {
-  background: color-mix(in srgb, var(--ge) 12%, var(--surface));
+.panels > li > strong:first-child { font-size: 1.12rem; }
+.panels p { margin: .27rem 0 .35rem; color: var(--muted); font-size: .79rem; }
+.suffix { color: var(--ending); }
+.prefix { color: var(--ge); }
+
+.families { display: grid; gap: .35rem; margin-top: .36rem; }
+.families li, .placementTitle { display: flex; align-items: start; gap: .43rem; }
+.families .badge, .placementTitle .badge { background: var(--surface); }
+.families em { display: block; font-style: normal; font-weight: 750; }
+
+.stepArrow {
+  justify-self: center;
+  color: var(--tree-edge);
+  font-size: 1.25rem;
+  line-height: .8;
+}
+
+.placementTitle { margin-bottom: .28rem; color: var(--ge); }
+.diagramNote { margin: .5rem 0 0; color: var(--muted); font-size: .83rem; }
+
+.combine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .65rem;
+  padding: .63rem;
+  border-top: 1px solid var(--line);
+  font-size: .9rem;
+}
+
+.combine > span {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .28rem;
+}
+
+.combine span > b {
+  padding: .22rem .42rem;
+  border-radius: .3rem;
+  background: var(--tint);
+}
+
+.combine > span::before { content: '+'; color: var(--tree-edge); }
+.combine > span:first-of-type::before { content: '→'; }
+.combine > span:last-child::before { content: '='; }
+
+.diagramLink {
+  justify-self: start;
   color: var(--ge);
+  font-size: .86rem;
+  font-weight: 750;
 }
 
-@container (min-width: 44rem) {
-  .root { margin-inline: auto; }
+@container (min-width: 32rem) {
+  .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); position: relative; padding-top: .45rem; }
 
-  .trunks {
-    position: relative;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    margin-top: 1rem;
-    padding: 0;
+  .paths::before, .path::before {
+    position: absolute;
+    border-color: var(--tree-edge);
+    border-style: solid;
+    border-width: 0;
+    content: '';
   }
 
-  .trunks::before {
+  .flowMap .root { position: relative; }
+
+  .flowMap .root::after {
     position: absolute;
-    inset: -1rem auto auto 50%;
-    height: 1rem;
+    top: 100%;
+    left: 50%;
+    height: .5rem;
     border-left: 1px solid var(--tree-edge);
     content: '';
   }
 
-  .trunks > li { padding: 1rem .25rem 0; }
+  .paths::before { inset: -.5rem calc(25% - .1875rem) auto; height: .5rem; border-top-width: 1px; }
+  .path::before { top: -.95rem; left: 50%; height: .95rem; border-left-width: 1px; }
+  .panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
-  .trunks > li::before {
-    inset: 0 0 auto 0;
-    width: auto;
-    height: 0;
-    border: 0;
-    border-top: 1px solid var(--tree-edge);
-  }
-
-  .trunks > li:first-child::before { left: 50%; }
-  .trunks > li:last-child::before { right: 50%; }
-
-  .trunks > li::after,
-  .trunks > li:not(:last-child)::after {
-    position: absolute;
-    inset: 0 auto auto 50%;
-    height: 1rem;
-    border-left: 1px solid var(--tree-edge);
-    content: '';
-  }
+@container (max-width: 31.99rem) {
+  .path { border-left: 2px solid var(--tree-edge); }
 }

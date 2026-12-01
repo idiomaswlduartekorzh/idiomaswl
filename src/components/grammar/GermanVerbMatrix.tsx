@@ -42,9 +42,10 @@ export default function GermanVerbMatrix({ stage, slug, guide }: { stage: Stage;
       </nav>
       {guide && <>
         <nav className={styles.jumps} aria-label="Ir a una sección de la matriz">
-          <a href="#explicacion-verbal">Explicación</a>
+          <a href="#explicacion-verbal">Resumen</a>
+          <a href="#guia-verbal-completa">Guía completa</a>
           <a href="#diagrama-verbal">Diagrama de flujo</a>
-          {stage === 'participle' && <a href="#diagrama-auxiliar">Haben o sein</a>}
+          {stage === 'participle' && <><a href="#diagrama-auxiliar">Haben o sein</a><a href="#codigos-partizip">Los 13 códigos</a></>}
           <a href="#practica-verbal">Practicar las reglas</a>
         </nav>
         <div className={styles.guide}>{guide}</div>
@@ -117,7 +118,7 @@ function Word({ form }: { form: Form }) {
 function ParticipleGrid() {
   const captionId = useId()
   return (
-    <figure className={styles.grid}>
+    <figure id="codigos-partizip" className={styles.grid}>
       <figcaption id={captionId}>Matriz del Partizip II</figcaption>
       <div className={styles.scroller} role="region" aria-labelledby={captionId} tabIndex={0}>
         <table aria-labelledby={captionId}>

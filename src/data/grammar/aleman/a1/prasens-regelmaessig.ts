@@ -8,7 +8,7 @@ const topic: GrammarTopic = {
   level: 'A1',
   title: 'Präsens en alemán A1: conjugación, reglas especiales y cambios vocálicos',
   shortTitle: 'Präsens: sistema completo',
-  metaTitle: 'Präsens alemán A1: reglas, TDMN, sibilantes e irregulares',
+  metaTitle: 'Präsens en alemán A1: conjugación, usos y ejercicios',
   description:
     'El presente alemán parte de seis terminaciones estables, pero la pronunciación y el radical crean familias que hay que reconocer. Esta lección integra el patrón general, la vocal de apoyo con T/D/M/N, las raíces sibilantes, los verbos en -eln/-ern, los cambios a→ä, e→i y e→ie, y un puente hacia los verbos de conjugación propia.',
   lead: 'No memorices cada verbo como una isla: identifica el radical, mira cómo termina y decide si necesita una vocal de apoyo, pierde la s de -st o cambia la vocal en du y er/sie/es.',
@@ -52,6 +52,27 @@ const topic: GrammarTopic = {
   },
 
   seo: [
+    {
+      heading: '¿Cuándo se usa el presente en alemán?',
+      paragraphs: [
+        'El Präsens sirve para describir lo que sucede ahora, lo que se repite y lo que suele ser cierto. En Ich warte gerade auf den Bus (estoy esperando el bus), gerade sitúa la espera en este momento. En Ich warte jeden Montag hier (espero aquí todos los lunes), el mismo verbo expresa un hábito. La expresión de tiempo hace la distinción.',
+        'También puedes usar Präsens para un plan futuro si incluyes una fecha. Morgen kaufe ich ein (mañana hago la compra) ya indica cuándo. Con seit se usa el presente si la situación continúa. Ich lerne seit März Deutsch significa «Estudio alemán desde marzo». Si la situación terminó, elige una forma del pasado.',
+      ],
+    },
+    {
+      heading: '¿Cómo encuentro la raíz antes de elegir una terminación?',
+      paragraphs: [
+        'Empieza por localizar el infinitivo. Al quitar -en de machen queda mach-. Después añade la terminación que corresponde al sujeto. Con du obtienes mach-st y con ihr obtienes mach-t. Para wandern y sammeln quita solo la -n, porque los infinitivos en -ern y -eln siguen la regla 7.',
+        'Man se conjuga como er, sie o es. Sie de cortesía usa la forma plural aunque hables con una sola persona. Compara Man arbeitet hier (aquí se trabaja) con Arbeiten Sie hier? (¿Usted trabaja aquí?).',
+      ],
+    },
+    {
+      heading: '¿Por qué se dice du arbeitest, du wohnst y du tanzt?',
+      paragraphs: [
+        'Arbeit- termina en t y entra en TDMN. La e de apoyo aparece en du arbeitest, er arbeitet e ihr arbeitet. Wohn- tiene el final hn y conserva la terminación habitual en du wohnst. Tanz- termina en una silbante. Con du se añade -t, como se ve en du tanzt.',
+        'En la tabla TDMN puedes comparar las seis excepciones con un ejemplo para cada una. Busca kämmst, rahmst, träumst, rennst, wohnst y weinst. También puedes contrastar öffnen con lernen. Se dice du öffnest y du lernst. La r junto a la n deja que lern- siga la regla general.',
+      ],
+    },
     {
       heading: '¿Cuál es el patrón general del Präsens alemán?',
       paragraphs: [

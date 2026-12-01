@@ -8,7 +8,7 @@ const topic: GrammarTopic = {
   level: 'A2',
   title: 'Verbos separables e inseparables en Präteritum alemán A2',
   shortTitle: 'Trennbare Verben Prät.',
-  metaTitle: 'Verbos separables en Präteritum alemán A2 — aufmachen, besuchen y más',
+  metaTitle: 'Verbos separables en Präteritum: reglas y ejemplos A2',
   description:
     'Los verbos separables (trennbare Verben) tienen un prefijo que se separa en el presente pero permanece unido en el Präteritum. Los verbos inseparables (untrennbare Verben) nunca separan su prefijo. Dominar esta diferencia es clave en el pasado narrativo alemán.',
   lead: 'Er rief an, sie besuchte: domina los verbos separables e inseparables en pasado.',
@@ -46,6 +46,13 @@ const topic: GrammarTopic = {
   },
 
   seo: [
+    {
+      heading: 'Cómo clasificar un verbo separable en las cuatro reglas',
+      paragraphs: [
+        'Aparta el prefijo para examinar el verbo base. Aufmachen sigue a machen y queda machte auf en la regla 1. Mitarbeiten sigue a arbeiten y queda arbeitete mit en la regla 2. Ankommen sigue a kommen y queda kam an en la regla 3. Mitbringen sigue a bringen y queda brachte mit en la regla 4.',
+        'Al empezar con una expresión de tiempo el verbo conjugado sigue en segunda posición. Gestern kam sie spät an significa «Ayer llegó tarde». Con weil, la forma verbal vuelve a juntarse al final. Ich wartete, weil sie spät ankam significa «Esperé porque llegó tarde».',
+      ],
+    },
     {
       heading: '¿Cómo funcionan los verbos separables en Präteritum?',
       paragraphs: [

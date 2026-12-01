@@ -5,6 +5,16 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Diagramas y búsqueda de tiempos verbales — 1 de diciembre de 2026
+
+- Trabajo `mapas-y-seo-verbos`, responsable Codex. Estado `EN_CURSO`.
+  Rama `codex/mapas-y-seo-verbos`, base `origin/main@26aa178b4`.
+- Alcance. Diagramas y guías de alemán y revisión de intención de búsqueda
+  de las lecciones de tiempos verbales. Compartidos. Componentes de
+  gramática y metadatos. Integración prevista mediante fast-forward a
+  `main` tras validar. Sin dependencias con otras ramas, migraciones,
+  variables nuevas ni activos externos requeridos.
+
 ## Revisión visual de Matecraft — 27 de noviembre de 2026
 
 - Trabajo `chess-ui-320px-fix-20261127`, responsable Codex. Estado

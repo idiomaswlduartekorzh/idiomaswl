@@ -101,7 +101,7 @@ function buildFamily(digit: string, family: Family) {
       detail: `${family.detail} ${placements[placement].detail}`,
     }
   })
-  return { digit, label: family.label, forms }
+  return { digit, label: family.label, ending: family.ending, forms }
 }
 
 export const participleFamilies = Object.entries(endingFamilies).map(([digit, family]) => buildFamily(digit, family))
@@ -176,11 +176,11 @@ export const verbDecisionFlows: Record<Stage, { title: string; intro: string; st
     title: 'Construye el código del Partizip II',
     intro: 'La primera cifra dice cómo se forma el participio. La segunda indica la posición de ge-.',
     start: {
-      prompt: '¿Qué modelo de participio sigue el verbo?',
+      prompt: 'Primera cifra · ¿Qué terminación y familia tiene el participio?',
       choices: participleFamilies.map(({ digit, label, forms }) => ({
         label: `${digit} · ${label}`,
         next: {
-          prompt: digit === '3' ? '¿Qué pasa con ge- en los verbos con sufijo -ieren?' : '¿Dónde va ge-?',
+          prompt: digit === '3' ? 'Segunda cifra · Con el sufijo -ieren, elige sin ge-' : 'Segunda cifra · ¿Dónde va ge-?',
           choices: forms.map((form) => ({
             label: `${form.placement} · ${placements[form.placement].label}`,
             next: {
@@ -237,8 +237,8 @@ export const verbMatrixPlates = {
   ],
   participle: [
     { title: 'Partizip II · dos cifras, dos decisiones', kind: 'sequence', examples: [
-      ['Modelo del verbo', '1 · débil en -t', 'Los otros modelos son 2: -et, 3: sufijo -ieren, 4: fuerte, 5: mixto.'],
-      ['Posición de ge-', '2 · después de auf-', '1: ge- al inicio. 2: ge- en medio. 3: sin ge-.'],
+      ['Primera cifra · terminación', '1 · débil en -t', '-t agrupa 1, 3 y 5. La familia 2 usa -et y la fuerte 4 usa -en o -n.'],
+      ['Segunda cifra · posición de ge-', '2 · después de auf-', 'Elige 1 para ge- al inicio, 2 para ge- en medio o 3 para dejarlo sin ge-.'],
       ['Código y forma', '12 · aufgemacht', 'Primera cifra: cómo termina. Segunda cifra: dónde va ge-.'],
     ], note: 'El código describe el participio. En Perfekt decide también qué auxiliar lleva la oración.' },
   ],

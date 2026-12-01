@@ -8,7 +8,7 @@ const topic: GrammarTopic = {
   level: 'A1',
   title: 'Präsens unregelmäßiger Verben im Deutschen A1',
   shortTitle: 'Präsens unregelmäßig',
-  metaTitle: 'Verbos irregulares alemanes A1 — sprechen, lesen, fahren, essen',
+  metaTitle: 'Verbos irregulares en Präsens alemán A1: reglas y tabla',
   description:
     'Los llamados "irregulares" del presente alemán no forman un solo grupo. Muchos son verbos fuertes que cambian la vocal solo en du y er/sie/es; otros, como sein, haben, werden y wissen, poseen formas propias. Esta lección los organiza por familias para que no tengas que memorizar una lista desordenada.',
   lead: 'Aprende familias, no verbos aislados: e→i, e→ie, a→ä, au→äu y cuatro paradigmas de alta frecuencia que se memorizan completos.',
@@ -49,6 +49,19 @@ const topic: GrammarTopic = {
   },
 
   seo: [
+    {
+      heading: 'Cómo aprender los cambios de raíz con tres formas',
+      paragraphs: [
+        'Anota el infinitivo, la forma de du y la de er/sie/es. En essen obtienes essen, du isst y er isst. En lesen obtienes lesen, du liest y er liest. Aunque ambas parejas tienen la misma terminación escrita, la primera cambia e por i y la segunda cambia e por ie.',
+        'Comprueba después una forma del plural para fijar el contraste. En ihr esst, ihr lest e ihr fahrt se recupera la vocal del infinitivo. Practica el cambio con frases breves. Du fährst zur Arbeit significa «Vas al trabajo» y Ihr fahrt zur Arbeit significa «Ustedes van al trabajo».',
+      ],
+    },
+    {
+      heading: '¿Todo verbo fuerte cambia la vocal en presente?',
+      paragraphs: [
+        'Algunos verbos fuertes mantienen la vocal del infinitivo en Präsens. Trinken da du trinkst, pero cambia a trank en Präteritum y a getrunken en Partizip II. En la tabla de los tres sistemas, fíjate en el número de cada columna. Así se ve qué parte de la conjugación sigue un patrón conocido y qué forma conviene memorizar.',
+      ],
+    },
     {
       heading: '¿Todos los verbos irregulares alemanes son iguales?',
       paragraphs: [

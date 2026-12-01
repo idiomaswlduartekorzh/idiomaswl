@@ -8,7 +8,7 @@ const topic: GrammarTopic = {
   level: 'B1',
   title: 'Präteritum starker Verben — Pretérito de verbos fuertes en alemán B1',
   shortTitle: 'Präteritum starke Verben',
-  metaTitle: 'Präteritum starke Verben B1 — El pretérito de verbos irregulares alemanes',
+  metaTitle: 'Präteritum de verbos fuertes y mixtos en alemán B1',
   description:
     "El Präteritum (pretérito imperfecto) de los verbos fuertes es fundamental para narrar en alemán. A diferencia de los verbos débiles (que añaden -te), los verbos fuertes cambian la vocal del radical sin añadir sufijo en la 1ª y 3ª persona singular. Se usa principalmente en la lengua escrita y en narraciones formales.",
   lead: "Domina el Präteritum de los verbos fuertes alemanes más importantes: las formas, los cambios vocálicos y cuándo usarlo frente al Perfekt.",
@@ -46,6 +46,19 @@ const topic: GrammarTopic = {
   },
 
   seo: [
+    {
+      heading: 'Cómo reconocer la raíz fuerte cuando lleva e de apoyo',
+      paragraphs: [
+        'En du fandest e ihr fandet, la e facilita la unión de la raíz fand- con la terminación personal. Sigue siendo la regla 3 porque en ich fand y er fand solo aparece la raíz. En la regla 2 la e de apoyo sí aparece desde la forma de ich, como en ich arbeitete.',
+        'Una comparación de tres formas evita confundir la terminación con la raíz. Schreiben da schrieb y geschrieben. Finden da fand y gefunden. Sprechen da sprach y gesprochen. El cambio del Präteritum y el del Partizip II se aprenden con cada verbo.',
+      ],
+    },
+    {
+      heading: 'Cómo mantener el orden de un relato en Präteritum',
+      paragraphs: [
+        'Puedes iniciar con la hora o el día y mantener el verbo conjugado en segunda posición. Um sieben kam Amir an significa que Amir llegó a las siete. Después, er fand seine Kollegin y sie schrieben die Nachricht enlazan acciones del relato. Kam y fand muestran la raíz fuerte en singular. En schrieben se ve la terminación de wir o sie en plural.',
+      ],
+    },
     {
       heading: '¿Cómo cambian la vocal los verbos fuertes en Präteritum?',
       paragraphs: [
