@@ -30,18 +30,18 @@ async function readRoute(params: Props['params']) {
   const language = isLanguage(segment) ? segment : 'ingles'
   const entry = slug ? getVerb(language, slug) : undefined
   if (slug && !entry) notFound()
-  return { language, entry, hub: verb.length === 0 }
+  return { language, entry, slug, hub: verb.length === 0 }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { language, entry, hub } = await readRoute(params)
+  const { language, entry, slug, hub } = await readRoute(params)
   const name = LANGUAGES[language].name
   const title = entry ? 'Conjugación de ' + entry.lemma + ' en ' + name + ' | WeLearn'
     : (hub ? 'Conjugador de inglés y francés' : 'Conjugador de verbos en ' + name) + ' | WeLearn'
   const description = entry
     ? 'Consulta los tiempos y las formas del verbo ' + entry.lemma + ' en ' + name + '.'
     : 'Busca un infinitivo o una forma conjugada y consulta sus tiempos verbales con el conjugador gratuito de WeLearn.'
-  const path = hub ? conjugatorPath() : conjugatorPath(language, entry?.lemma)
+  const path = hub ? conjugatorPath() : conjugatorPath(language, slug)
   return {
     title, description, alternates: { canonical: path },
     openGraph: { title, description, url: path, type: 'website' },
@@ -132,13 +132,20 @@ export default async function Conjugador({ params }: Props) {
         </section>
         {entry ? <Conjugation entry={entry} language={language} /> : (
           <aside className={styles.catalog}>
-            <p><strong>{verbCount(language)} verbos en {lang.name}</strong>
+            <p><strong>{verbCount(language).toLocaleString('es-CO')} verbos en {lang.name}</strong>
               <span>{language === 'ingles' ? 'Regulares, irregulares, modales y phrasal verbs.' : 'Verbos regulares, irregulares y pronominales.'}</span>
             </p>
             <Link href={lang.study} className={styles.study} prefetch={false}>
               <BookOpen size={18} aria-hidden="true" /> {lang.studyLabel} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </aside>
+        )}
+        {language === 'ingles' && (
+          <p className={styles.attribution}>
+            Flexiones de AGID, con aportes de WeLearn. Derechos de Kevin Atkinson, Princeton University y J Ross Beresford.{' '}
+            <a href="/conjugador-datos/agid-fuente.txt">Fuente y licencias</a> ·{' '}
+            <a href="/conjugador-datos/ingles.json" download>Descargar datos</a>
+          </p>
         )}
         {language === 'frances' && (
           <p className={styles.attribution}>

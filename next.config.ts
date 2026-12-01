@@ -157,6 +157,8 @@ const nextConfig: NextConfig = {
 
   // Route handlers read these standalone class assets at runtime on Vercel.
   outputFileTracingIncludes: {
+    '/api/conjugador': ['public/conjugador-datos/*.json', 'src/data/conjugador/*-formas.tsv.gz'],
+    '/conjugador/**': ['public/conjugador-datos/*.json'],
     // El diccionario de pronunciación inglesa (3,45 MB) lo lee la ruta con `fs`, así que
     // tiene que viajar dentro de la función. Sin esta línea funciona en local —donde el
     // repositorio entero está en disco— y devuelve 500 en producción.

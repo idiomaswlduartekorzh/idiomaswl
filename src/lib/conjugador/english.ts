@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import bank from '../../data/conjugador/phrasal-verbs.json' with { type: 'json' }
 import { IRREGULAR_VERBS_100 } from '../../data/practica/recursos/verbos-irregulares-100'
 import type { VerbEntry, VerbRow, VerbTable } from './shared'
 
@@ -21,6 +24,7 @@ walk want warn wash watch water wish wonder work worry wrap yell
 `.trim().split(/\s+/)
 
 const phrasals: Record<string, string> = {
+  ...bank,
   'break down': 'averiarse / descomponer', 'bring up': 'mencionar / criar',
   'call back': 'devolver la llamada', 'carry on': 'continuar', 'check in': 'registrarse',
   'check out': 'revisar / dejar el alojamiento', 'come back': 'regresar',
@@ -57,7 +61,8 @@ const glosses: Record<string, string> = {
   close: 'cerrar', start: 'empezar', finish: 'terminar', arrive: 'llegar', call: 'llamar',
   learn: 'aprender', read: 'leer', have: 'tener / haber',
 }
-const special: Record<string, [string, string, string, string]> = {
+type PrincipalParts = [third: string, past: string, participle: string, progressive: string]
+const special: Record<string, PrincipalParts> = {
   be: ['is', 'was / were', 'been', 'being'],
   have: ['has', 'had', 'had', 'having'],
   do: ['does', 'did', 'done', 'doing'],
@@ -76,15 +81,49 @@ const special: Record<string, [string, string, string, string]> = {
   cancel: ['cancels', 'canceled / cancelled', 'canceled / cancelled', 'canceling / cancelling'],
   focus: ['focuses', 'focused / focussed', 'focused / focussed', 'focusing / focussing'],
   panic: ['panics', 'panicked', 'panicked', 'panicking'],
+  babysit: ['babysits', 'babysat', 'babysat', 'babysitting'],
+  'baby-sit': ['baby-sits', 'baby-sat', 'baby-sat', 'baby-sitting'],
+  'binge-watch': ['binge-watches', 'binge-watched', 'binge-watched', 'binge-watching'],
+  'fact-check': ['fact-checks', 'fact-checked', 'fact-checked', 'fact-checking'],
+  doomscroll: ['doomscrolls', 'doomscrolled', 'doomscrolled', 'doomscrolling'],
+  google: ['googles', 'googled', 'googled', 'googling'],
+  livestream: ['livestreams', 'livestreamed', 'livestreamed', 'livestreaming'],
+  podcast: ['podcasts', 'podcast / podcasted', 'podcast / podcasted', 'podcasting'],
+  screenshot: ['screenshots', 'screenshotted', 'screenshotted', 'screenshotting'],
+  text: ['texts', 'texted', 'texted', 'texting'],
+  uninstall: ['uninstalls', 'uninstalled', 'uninstalled', 'uninstalling'],
+  upskill: ['upskills', 'upskilled', 'upskilled', 'upskilling'],
 }
 const doubled = new Set('admit beg chat clap dig drop fit forget get grab hop hug let nod occur plan plug prefer put refer regret rid rob run set shop shut sit skip slip spin step stop submit swim tap trap wrap'.split(' '))
 
-export const englishLemmas = Array.from(new Set([...irregular.keys(), ...regular, ...Object.keys(special), ...Object.keys(phrasals), ...Object.keys(modals)]))
+export const preferredEnglish = [...irregular.keys(), ...regular, ...Object.keys(modals), ...Object.keys(glosses)]
+let paradigms: Record<string, PrincipalParts> | undefined
 
-function inflect(base: string) {
+function readEnglishParadigms() {
+  paradigms ??= (JSON.parse(readFileSync(join(process.cwd(), 'public/conjugador-datos/ingles.json'), 'utf8')) as {
+    paradigms: Record<string, PrincipalParts>
+  }).paradigms
+  return paradigms
+}
+
+export function englishLemmas() {
+  return [...new Set([
+    ...preferredEnglish, ...Object.keys(special), ...Object.keys(phrasals), ...Object.keys(readEnglishParadigms()),
+  ])]
+}
+
+export function englishGloss(lemma: string) {
+  return phrasals[lemma] ?? modals[lemma]?.gloss ?? glosses[lemma] ?? irregular.get(lemma)?.es
+}
+
+function inflect(base: string): PrincipalParts {
   const exception = special[base]
   if (exception) return exception
   const known = irregular.get(base)
+  const attested = readEnglishParadigms()[base]
+  if (attested) return [
+    attested[0], known?.past ?? attested[1], known?.participle ?? attested[2], attested[3],
+  ]
   const y = /[^aeiou]y$/.test(base)
   const last = doubled.has(base) ? base.slice(-1) : ''
   const third = y ? base.slice(0, -1) + 'ies' : /(?:s|x|z|ch|sh)$/.test(base) ? base + 'es' : base + 's'
@@ -98,6 +137,14 @@ const searchableSubjects = [['I'], ['you'], ['he', 'she', 'it'], ['we'], ['you']
 const presentBe = ['am', 'are', 'is', 'are', 'are', 'are']
 const pastBe = ['was', 'were', 'was', 'were', 'were', 'were']
 const split = (value: string) => value.split(' / ')
+
+export function englishSearchForms(lemma: string) {
+  if (modals[lemma]) return split(modals[lemma].negative)
+  if (lemma === 'be') return [...presentBe, ...pastBe, 'been', 'being']
+  const [base, ...particles] = lemma.split(' ')
+  const suffix = particles.length ? ' ' + particles.join(' ') : ''
+  return inflect(base).flatMap((form) => split(form).map((variant) => variant + suffix))
+}
 const personRows = (forms: (person: number) => string[]): VerbRow[] => subjects.map((label, person) => {
   const values = forms(person)
   return { label, forms: values, searchForms: values.flatMap((form) => searchableSubjects[person].map((subject) => subject + ' ' + form)) }
@@ -162,5 +209,5 @@ export function englishEntry(lemma: string): VerbEntry {
   const note = base === 'be' ? 'Las formas continuas de be suelen describir un comportamiento temporal, como You are being kind.'
     : base === 'lie' ? 'Aquí lie significa «estar acostado». En el sentido de «mentir», el pasado y el participio son lied.'
       : suffix ? 'La partícula se conserva al conjugar el verbo.' : known?.note
-  return { lemma, gloss: phrasals[lemma] ?? glosses[lemma] ?? known?.es, note, groups: tenses, aliases: [base + suffix] }
+  return { lemma, gloss: englishGloss(lemma), note, groups: tenses }
 }

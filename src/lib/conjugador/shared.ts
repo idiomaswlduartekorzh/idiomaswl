@@ -25,9 +25,12 @@ export function isLanguage(value: string | null | undefined): value is Language 
   return value === 'ingles' || value === 'frances'
 }
 
+export function normalizeLiteral(value: string) {
+  return value.normalize('NFC').toLowerCase().replace(/[‘’ʼ]/g, "'").trim().replace(/\s+/g, ' ')
+}
+
 export function normalize(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/[‘’ʼ]/g, "'").replace(/œ/g, 'oe').trim().replace(/\s+/g, ' ')
+  return normalizeLiteral(value).normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe')
 }
 
 export function normalizeQuery(language: Language, value: string) {

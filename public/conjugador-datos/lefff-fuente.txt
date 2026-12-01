@@ -5,7 +5,8 @@ morphological and syntactic lexicon for French. LREC 2010, Estambul.
 Fuente de esta distribución: conjugations.json de french-verbs-lefff 3.4.0 (RosaeNLG).
 https://registry.npmjs.org/french-verbs-lefff/-/french-verbs-lefff-3.4.0.tgz
 
-El 30 de noviembre de 2026, WeLearn seleccionó un subconjunto editorial de paradigmas sin cambiar sus registros.
+El 1 de diciembre de 2026, WeLearn amplió la selección de paradigmas. Excluyó códigos
+internos y entradas sin formas conjugadas y conservó el texto de los registros seleccionados.
 La selección se distribuye con la licencia original LGPL-LR, sin garantía.
 Consulta lefff-licencia.txt. El código del conjugador genera los tiempos compuestos
 y añade fichas para pronominales y variantes de uso.

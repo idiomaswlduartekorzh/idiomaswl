@@ -5,7 +5,7 @@ import { join } from 'node:path'
 const source = process.argv[2]
 if (!source) throw new Error('Indica el directorio dist de french-verbs-lefff@3.4.0')
 
-// Lista editorial. Los verbos pronominales se configuran en el motor.
+// Prioridad del catálogo original. Conserva sus URLs y el orden de sugerencias.
 const lemmas = `
 être avoir aller faire dire pouvoir vouloir savoir voir venir devoir prendre mettre donner parler aimer finir
 croire falloir tenir trouver laisser passer penser demander rendre rester répondre entendre attendre comprendre
@@ -44,10 +44,19 @@ participer autoriser comparer contribuer recommander consulter expédier danser 
 `.trim().split(/\s+/)
 
 const original = JSON.parse(await readFile(join(source, 'conjugations.json'), 'utf8'))
-const selected = [...new Set(lemmas)].sort().map((lemma) => {
-  if (!original[lemma]) throw new Error('Forma ausente en Lefff: ' + lemma)
-  return [lemma, original[lemma]]
-})
+const preferred = [...new Set(lemmas)]
+const selected = Object.entries(original).filter(([lemma, paradigm]) =>
+  /^[\p{Ll}]+(?:-[\p{Ll}]+)*$/u.test(lemma)
+  && /(?:er|[iï]r|re|oir)$/u.test(lemma)
+  && paradigm.W?.includes(lemma)
+  && Object.entries(paradigm).some(([tense, forms]) =>
+    tense !== 'W' && forms.some((form) => form && form !== 'NA')),
+).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+const selectedLemmas = new Set(selected.map(([lemma]) => lemma))
+for (const lemma of preferred) {
+  if (!selectedLemmas.has(lemma)) throw new Error('Forma ausente en Lefff: ' + lemma)
+}
+if (selected.length < 7_000) throw new Error('La fuente de francés no alcanzó la cobertura esperada')
 
 const destination = new URL('../public/conjugador-datos/', import.meta.url)
 const rows = selected.map(([lemma, paradigm]) => JSON.stringify(lemma) + ':' + JSON.stringify(paradigm))
@@ -55,12 +64,12 @@ const sourceNotice = {
   resource: 'Lefff, Benoît Sagot y colaboradores',
   source: 'french-verbs-lefff 3.4.0',
   license: 'LGPL-LR · lefff-licencia.txt',
-  change: 'Subconjunto de paradigmas seleccionado por WeLearn el 30 de noviembre de 2026, sin cambios en las formas.',
+  change: 'Selección ampliada por WeLearn el 1 de diciembre de 2026. Se excluyen códigos internos y entradas sin paradigma.',
   warranty: 'Sin garantía.',
 }
 await writeFile(
   new URL('frances.json', destination),
-  '{"source":' + JSON.stringify(sourceNotice) + ',"paradigms":{\n' + rows.join(',\n') + '\n}}\n',
+  '{"source":' + JSON.stringify(sourceNotice) + ',"preferred":' + JSON.stringify(preferred) + ',"paradigms":{\n' + rows.join(',\n') + '\n}}\n',
 )
 const license = await readFile(join(source, 'LICENSE'), 'utf8')
 await writeFile(new URL('lefff-licencia.txt', destination), license.replace(/[ \t]+$/gm, ''))
