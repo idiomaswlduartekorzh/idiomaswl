@@ -47,6 +47,15 @@ interface Tool {
 
 const TOOLS: Tool[] = [
   {
+    slug: 'conjugador',
+    href: '/conjugador',
+    flag: 'Aa',
+    name: 'Conjugador de verbos',
+    tagline: 'Busca un verbo o una forma conjugada y consulta sus tiempos, modos y participios.',
+    detail: 'Inglés y francés',
+    color: SKILL_ACCENT.gramatica.light,
+  },
+  {
     slug: 'practica-ajedrez',
     href: '/kids/ingles-ajedrez/practica',
     flag: '♞',
@@ -120,6 +129,7 @@ export default function HerramientasPage() {
             <Link
               key={tool.slug}
               href={tool.href}
+              prefetch={tool.slug === 'conjugador' ? false : undefined}
               className="wl-catalog-card"
               style={{
                 '--exam-color': tool.color,

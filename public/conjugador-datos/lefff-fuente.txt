@@ -1,0 +1,11 @@
+Lefff (Lexique des Formes Fléchies du Français), de Benoît Sagot y colaboradores.
+https://pauillac.inria.fr/~sagot/
+Referencia: Benoît Sagot (2010), The Lefff, a freely available and large-coverage
+morphological and syntactic lexicon for French. LREC 2010, Estambul.
+Fuente de esta distribución: conjugations.json de french-verbs-lefff 3.4.0 (RosaeNLG).
+https://registry.npmjs.org/french-verbs-lefff/-/french-verbs-lefff-3.4.0.tgz
+
+El 30 de noviembre de 2026, WeLearn seleccionó un subconjunto editorial de paradigmas sin cambiar sus registros.
+La selección se distribuye con la licencia original LGPL-LR, sin garantía.
+Consulta lefff-licencia.txt. El código del conjugador genera los tiempos compuestos
+y añade fichas para pronominales y variantes de uso.

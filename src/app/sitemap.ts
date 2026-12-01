@@ -78,6 +78,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Los idiomas salen del registro, no de una lista a mano: así añadir uno no puede
     // dejarlo fuera del sitemap.
     { url: `${BASE}/herramientas`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE}/conjugador`, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${BASE}/conjugador/ingles`, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${BASE}/conjugador/frances`, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE}/herramientas/vocabulario`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE}/herramientas/vocabulario/ingles`, changeFrequency: 'monthly', priority: 0.82 },
     {

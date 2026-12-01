@@ -1,0 +1,154 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ArrowDownRight, ArrowRight, BookOpen } from 'lucide-react'
+import { getVerb, verbCount } from '@/lib/conjugador/catalog'
+import { conjugatorPath, isLanguage, LANGUAGES, verbSlug } from '@/lib/conjugador/shared'
+import type { Language, VerbEntry } from '@/lib/conjugador/shared'
+import SearchVerb from '../SearchVerb'
+import styles from '../conjugador.module.css'
+
+type Props = { params: Promise<{ verb?: string[] }> }
+const languages = Object.keys(LANGUAGES) as Language[]
+
+export const dynamic = 'force-static'
+
+export function generateStaticParams() {
+  return [
+    { verb: [] },
+    ...languages.flatMap((language) => [
+      { verb: [language] },
+      ...LANGUAGES[language].examples.map((lemma) => ({ verb: [language, verbSlug(lemma)] })),
+    ]),
+  ]
+}
+
+async function readRoute(params: Props['params']) {
+  const { verb = [] } = await params
+  const [segment, slug] = verb
+  if (verb.length > 2 || (segment && !isLanguage(segment))) notFound()
+  const language = isLanguage(segment) ? segment : 'ingles'
+  const entry = slug ? getVerb(language, slug) : undefined
+  if (slug && !entry) notFound()
+  return { language, entry, hub: verb.length === 0 }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { language, entry, hub } = await readRoute(params)
+  const name = LANGUAGES[language].name
+  const title = entry ? 'Conjugación de ' + entry.lemma + ' en ' + name + ' | WeLearn'
+    : (hub ? 'Conjugador de inglés y francés' : 'Conjugador de verbos en ' + name) + ' | WeLearn'
+  const description = entry
+    ? 'Consulta los tiempos y las formas del verbo ' + entry.lemma + ' en ' + name + '.'
+    : 'Busca un infinitivo o una forma conjugada y consulta sus tiempos verbales con el conjugador gratuito de WeLearn.'
+  const path = hub ? conjugatorPath() : conjugatorPath(language, entry?.lemma)
+  return {
+    title, description, alternates: { canonical: path },
+    openGraph: { title, description, url: path, type: 'website' },
+  }
+}
+
+function Conjugation({ entry, language }: { entry: VerbEntry; language: Language }) {
+  const lang = LANGUAGES[language]
+  return (
+    <section className={styles.result} id="conjugacion" tabIndex={-1} aria-labelledby="verbo">
+      <header className={styles.resultHead}>
+        <div>
+          <p className={styles.kicker}>{lang.label}</p>
+          <h2 id="verbo" lang={lang.code}>{entry.lemma}</h2>
+          {entry.gloss && <p className={styles.gloss}>{entry.gloss}</p>}
+        </div>
+        <Link href={lang.study} className={styles.study} prefetch={false}>
+          <BookOpen size={18} aria-hidden="true" /> {lang.studyLabel} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </header>
+      {entry.note && <p className={styles.note}>{entry.note}</p>}
+      {entry.groups.length > 1 && (
+        <nav className={styles.jumpLinks} aria-label="Grupos de conjugaciones">
+          {entry.groups.map((group, index) => (
+            <a key={group.title} href={'#formas-' + index}>{group.title} <ArrowDownRight size={14} aria-hidden="true" /></a>
+          ))}
+        </nav>
+      )}
+      {entry.groups.map((group, index) => (
+        <section key={group.title} id={'formas-' + index} className={styles.group} aria-labelledby={'titulo-' + index}>
+          <h3 id={'titulo-' + index}>{group.title}</h3>
+          <div className={styles.tables}>
+            {group.tables.map((table) => (
+              <div className={styles.tableCard} key={table.title}>
+                <table>
+                  <caption lang={language === 'frances' ? 'fr' : undefined}>{table.title}</caption>
+                  <tbody>
+                    {table.rows.map((row) => (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        <td lang={lang.code}>{row.forms.map((form) => <span key={form}>{form}</span>)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {table.note && <p className={styles.tableNote}>{table.note}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+  )
+}
+
+export default async function Conjugador({ params }: Props) {
+  const { language, entry, hub } = await readRoute(params)
+  const lang = LANGUAGES[language]
+  return (
+    <div className={styles.page} data-language={language}>
+      <div className={'wrap ' + styles.container}>
+        <nav className={styles.breadcrumb} aria-label="Ubicación">
+          <Link href="/herramientas">Herramientas</Link><span aria-hidden="true">/</span>
+          {hub ? <span aria-current="page">Conjugador</span> : <Link href={conjugatorPath()}>Conjugador</Link>}
+        </nav>
+        <section className={styles.hero} aria-labelledby="conjugador-titulo">
+          <div className={styles.heroTop}>
+            <div>
+              <h1 id="conjugador-titulo">{hub ? 'Conjugador de verbos' : entry ? 'Conjugación de ' : 'Conjugador de '}{entry
+                ? <span lang={lang.code}>{entry.lemma}</span> : !hub && <span>{lang.name}</span>}</h1>
+              <p>Consulta los tiempos y las formas de los verbos en inglés y francés.</p>
+            </div>
+            <nav className={styles.languages} aria-label="Idioma del verbo">
+              {languages.map((choice) => (
+                <Link key={choice} href={conjugatorPath(choice)} aria-current={choice === language ? 'true' : undefined} prefetch={false}>
+                  {LANGUAGES[choice].label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <SearchVerb key={language + '/' + (entry?.lemma ?? '')} language={language} />
+          <div className={styles.examples}>
+            <span>Prueba con</span>
+            {lang.examples.map((lemma) => (
+              <Link key={lemma} href={conjugatorPath(language, lemma) + '#conjugacion'} lang={lang.code} prefetch={false}>{lemma}</Link>
+            ))}
+          </div>
+        </section>
+        {entry ? <Conjugation entry={entry} language={language} /> : (
+          <aside className={styles.catalog}>
+            <p><strong>{verbCount(language)} verbos en {lang.name}</strong>
+              <span>{language === 'ingles' ? 'Regulares, irregulares, modales y phrasal verbs.' : 'Verbos regulares, irregulares y pronominales.'}</span>
+            </p>
+            <Link href={lang.study} className={styles.study} prefetch={false}>
+              <BookOpen size={18} aria-hidden="true" /> {lang.studyLabel} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </aside>
+        )}
+        {language === 'frances' && (
+          <p className={styles.attribution}>
+            Paradigmas de Lefff, con una selección de WeLearn.{' '}
+            <a href="/conjugador-datos/lefff-fuente.txt">Fuente</a> ·{' '}
+            <a href="/conjugador-datos/lefff-licencia.txt">Licencia LGPL-LR</a> ·{' '}
+            <a href="/conjugador-datos/frances.json" download>Descargar datos</a>
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
