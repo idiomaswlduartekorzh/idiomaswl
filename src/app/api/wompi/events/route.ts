@@ -1,4 +1,4 @@
-import { queueCoursePaymentReconciliation, reconcileCoursePayment } from '@/lib/course-pricing/payments.server';
+import { reconcileCoursePayment } from '@/lib/course-pricing/payments.server';
 import { persistVerifiedAdminPaymentLinkTransaction } from '@/lib/admin-payments/server';
 import { persistVerifiedIcfesTransaction } from '@/lib/icfes/payment-events.server';
 import { persistVerifiedWompiTransaction } from '@/lib/wompi/persistence';
@@ -95,8 +95,6 @@ export async function POST(request: Request): Promise<Response> {
         return json({ received: false, code: 'invalid_course_signature' }, 401);
       }
       try {
-        const queuedOrderId=await queueCoursePaymentReconciliation(candidate.reference,candidate.id);
-        if(!queuedOrderId)return json({received:true,ignored:true},200);
         await reconcileCoursePayment(candidate.id);
         return json({ received: true }, 200);
       } catch {

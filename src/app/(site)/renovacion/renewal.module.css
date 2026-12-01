@@ -151,3 +151,11 @@
 @media (max-width: 600px) {
   .cards { grid-template-columns: 1fr; }
 }
+
+.back {
+  justify-self: start; min-height: 40px; padding: 4px 0; border: 0; background: transparent;
+  color: #0b2e97; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.back:focus-visible { outline: 3px solid #0b2e97; outline-offset: 4px; }
+.back:disabled { opacity: .6; cursor: wait; }

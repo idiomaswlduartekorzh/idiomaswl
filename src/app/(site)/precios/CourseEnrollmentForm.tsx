@@ -29,7 +29,8 @@ export default function CourseEnrollmentForm({ selection, salesEnabled, bankTran
   const [message, setMessage] = useState('');
   const [acceptedRules, setAcceptedRules] = useState(false);
   const keys = useRef<Partial<Record<'bre_b' | 'wompi', string>>>({});
-  const unlockedForm = useRef<HTMLDivElement>(null);
+  const unlockedForm = useRef<HTMLFieldSetElement>(null);
+  const rulesHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (!acceptedRules) return;
@@ -107,7 +108,7 @@ export default function CourseEnrollmentForm({ selection, salesEnabled, bankTran
   return <form onSubmit={submit} className={styles.enrollment}>
     <div className={styles.rulesIntro}>
       <p className={styles.eyebrow}>02 / REGLAMENTO</p>
-      <h3>Lo importante, antes de inscribirte</h3>
+      <h3 ref={rulesHeading} tabIndex={-1}>Lo importante, antes de inscribirte</h3>
       <p>Lee estas condiciones con calma. Los puntos que más afectan la programación y el pago están resaltados.</p>
     </div>
     <div className={styles.rulesGrid}>
@@ -130,10 +131,11 @@ export default function CourseEnrollmentForm({ selection, salesEnabled, bankTran
       <span><strong>Leí y acepto el reglamento completo.</strong><small>Revisé la vigencia, la programación, las ausencias y las devoluciones. Recibiré una copia en PDF por correo.</small></span>
     </label>
 
-    {!acceptedRules ? <div className={styles.formLocked} aria-live="polite">
+    {!acceptedRules && <div className={styles.formLocked} aria-live="polite">
       <span aria-hidden="true">🔒</span>
       <p><strong>Marca la casilla de arriba para abrir el formulario.</strong><br />Te llevaremos directamente a los datos para que puedas continuar.</p>
-    </div> : <div ref={unlockedForm} className={styles.formUnlocked} style={{ scrollMarginTop: 24 }}>
+    </div>}
+    <fieldset ref={unlockedForm} className={styles.formUnlocked} hidden={!acceptedRules} disabled={!acceptedRules} style={{ scrollMarginTop: 24 }}>
       <p className={styles.eyebrow}>03 / DATOS Y FIRMA</p>
       <h3>Completa la contratación</h3>
       <p className={styles.small}>Después de confirmar el pago crearemos la cuenta del estudiante y enviaremos el acceso a este correo.</p>
@@ -161,9 +163,14 @@ export default function CourseEnrollmentForm({ selection, salesEnabled, bankTran
         {bankTransferAvailable && <button type="submit" value="bre_b" className={styles.paymentAlternative} disabled={busy || !COURSE_LEGAL_READY || !salesEnabled}>
           Continuar con transferencia Bre-B
         </button>}
+        <button className={styles.back} type="button" disabled={busy} onClick={() => {
+          setAcceptedRules(false);
+          setMessage('');
+          rulesHeading.current?.focus();
+        }}>← Volver al reglamento</button>
       </div>
       {salesEnabled && <p className={styles.small}>Tu orden queda reservada durante 15 minutos para iniciar el pago.</p>}
-    </div>}
+    </fieldset>
     <p role="status" className={styles.small}>{message}</p>
     <a className={styles.small} href="/inscripcion">Consultar una inscripción o pago</a>
   </form>;

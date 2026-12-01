@@ -12,6 +12,7 @@ import styles from './course-pricing.module.css';
 export default function CoursePricingClient({ initialSelection, initialReviewing = false, corrected, salesEnabled, bankTransferAvailable }: { initialSelection: Selection; initialReviewing?: boolean; corrected: boolean; salesEnabled: boolean; bankTransferAvailable: boolean }) {
   const [selection, setSelection] = useState(initialSelection);
   const [reviewing, setReviewing] = useState(initialReviewing);
+  const [openedReview, setOpenedReview] = useState(initialReviewing);
   const [copyStatus, setCopyStatus] = useState('');
   const [fallback, setFallback] = useState('');
   const reviewRef = useRef<HTMLHeadingElement>(null);
@@ -25,6 +26,7 @@ export default function CoursePricingClient({ initialSelection, initialReviewing
     setFallback('');
   }
   function switchReview(value: boolean) {
+    if (value) setOpenedReview(true);
     setReviewing(value);
     setCopyStatus('');
     setFallback('');
@@ -107,7 +109,9 @@ export default function CoursePricingClient({ initialSelection, initialReviewing
           <button type="button" className={styles.primary} onClick={() => switchReview(true)}>Revisar mi selección <span aria-hidden="true">→</span></button>
           <p className={styles.small}>Sin renovación automática. Puedes cambiar tu selección antes de continuar.</p>
         </aside>
-      </div> : <section className={styles.review} aria-labelledby="review-heading">
+      </div> : null}
+      {openedReview && <section className={styles.review} aria-labelledby="review-heading" hidden={!reviewing}>
+        <button className={styles.back} type="button" onClick={() => switchReview(false)}>← Volver al plan</button>
         <p className={styles.eyebrow}>PLAN ELEGIDO</p>
         <h2 id="review-heading" tabIndex={-1} ref={reviewRef}>Todo claro antes de seguir.</h2>
         <p>Revisa el curso que elegiste. Después encontrarás el reglamento y, al confirmar que lo leíste, se abrirá el formulario de inscripción.</p>
@@ -126,7 +130,6 @@ export default function CoursePricingClient({ initialSelection, initialReviewing
         <a className={styles.secondary} href={whatsappLink(selection)} target="_blank" rel="noopener noreferrer">Necesito orientación por WhatsApp <span aria-hidden="true">↗</span></a>
         <p className={styles.small}>Se abre el mensaje para que lo revises y lo envíes tú.</p>
         <div className={styles.actions}>
-          <button type="button" onClick={() => switchReview(false)}>← Cambiar selección</button>
           <button type="button" onClick={() => copy('summary')}>Copiar resumen</button>
           <button type="button" onClick={() => copy('link')}>Copiar enlace</button>
         </div>

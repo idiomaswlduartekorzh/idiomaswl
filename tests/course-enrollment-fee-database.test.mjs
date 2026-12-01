@@ -9,11 +9,11 @@ test('enrollment and one-time exam platform fees are frozen and verified', async
     await db.exec('create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key)');
     await db.exec('create schema storage; create table storage.buckets(id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[])');
     for (const file of [
-      '20260907202922_course_orders_wompi.sql', '20261031172547_course_enrollment_fee.sql',
+      '20260907202922_course_orders_wompi.sql', '20260908173000_course_payment_recovery.sql', '20261031172547_course_enrollment_fee.sql',
       '20261031174346_course_exam_platform_fee.sql', '20261105090000_manual_course_enrollment_invites.sql',
       '20261109202857_allow_course_terms_v5.sql', '20261201134202_course_renewals.sql',
       '20261201150616_renewal_by_contact.sql', '20261201154754_renewal_retry_window.sql',
-      '20261201160657_first_course_transfer.sql',
+      '20261201163540_first_course_transfer.sql', '20261201163547_course_payment_integrity.sql',
     ]) {
       await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
     }
@@ -103,6 +103,7 @@ test('enrollment and one-time exam platform fees are frozen and verified', async
     await assert.rejects(confirm(transfer), /bank_cycle_already_paid/);
 
     const actual = await create({ ...bankPurchase, email: 'new-paying-student@example.test' });
+    await assert.rejects(approve(actual, 'forged-bank-credit'), /payment_method_mismatch/);
     await db.query('select public.report_course_renewal_transfer($1)', [actual.id]);
     await assert.rejects(confirm(actual, 'BANK-NEW-002', 32000000), /bank_amount_mismatch/);
     assert.equal((await confirm(actual, 'BANK-NEW-002')).rows[0].confirmed, true);
@@ -120,7 +121,33 @@ test('enrollment and one-time exam platform fees are frozen and verified', async
     const fresh = await create({ email: timedOut.purchaser_email, terms: timedOut.terms_version, method: 'bre_b' });
     assert.notEqual(fresh.id, timedOut.id);
 
+    const paymentId = 'verified-transaction';
+    const queue = (order, amount = Number(order.amount_in_cents)) => db.query(
+      'select public.queue_verified_course_payment($1,$2,$3,$4) as id', [order.reference, order.environment, paymentId, amount]);
+    assert.equal((await queue(fresh)).rows[0].id, null);
+    assert.equal((await queue(timedOut, 1)).rows[0].id, null);
+    await db.query('select public.queue_course_payment_reconciliation($1,$2,$3)', [next.reference, 'sandbox', paymentId]);
+    assert.equal((await queue(timedOut)).rows[0].id, timedOut.id);
+    assert.equal((await db.query('select order_id from course_payment_reconciliation_queue where provider_id=$1', [paymentId])).rows[0].order_id, timedOut.id);
+
+    await db.query('select public.cancel_unpaid_renewal_transfer($1)', [fresh.id]);
+    const secondOrder = await create({ email: timedOut.purchaser_email, terms: timedOut.terms_version });
+    assert.notEqual(secondOrder.id, timedOut.id);
+    await approve(secondOrder, 'second-order-payment');
+    await approve(timedOut, 'late-first-payment');
+    assert.equal((await db.query('select status from course_payment_transactions where order_id=$1', [timedOut.id])).rows[0].status, 'APPROVED');
+    assert.equal((await db.query('select order_id from course_enrollments where order_id=$1', [timedOut.id])).rows.length, 0);
+    assert.equal((await db.query('select kind from course_coordination_jobs where order_id=$1', [timedOut.id])).rows[0].kind, 'financial_review');
+    const lease = '72345678-1234-4234-8234-123456789012';
+    const claim = order => db.query("select public.claim_course_job($1,'student_welcome',$2) as claimed", [order.id, lease]);
+    assert.equal((await claim(timedOut)).rows[0].claimed, false);
+    assert.equal((await claim(secondOrder)).rows[0].claimed, true);
+    await db.query("select public.record_course_payment($1,'sandbox','second-order-payment',$2,'COP','VOIDED',now(),'voided-payment')", [secondOrder.reference, secondOrder.amount_in_cents]);
+    const ownerJob = await db.query("select public.claim_course_job($1,'owner_notification',$2) as claimed", [secondOrder.id, lease]);
+    assert.equal(ownerJob.rows[0].claimed, false);
+
     await db.exec('set role anon');
+    await assert.rejects(queue(timedOut), /permission denied/);
     await assert.rejects(create({email:'anon@example.com'}),/permission denied/);
   } finally { await db.close(); }
 });

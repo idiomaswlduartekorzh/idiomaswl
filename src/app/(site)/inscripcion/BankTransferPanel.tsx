@@ -70,9 +70,9 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
   }
 
   const cancelOption = canCancel && <details className={styles.bankCancel}>
-    <summary>¿Elegiste por error?</summary>
+    <summary>← Volver y cambiar el pago</summary>
     <button type="button" className={styles.bankCopy} disabled={busy} onClick={cancel}>
-      Cancelar orden, aún no transferí
+      Aún no transferí · Cancelar y volver
     </button>
   </details>;
 

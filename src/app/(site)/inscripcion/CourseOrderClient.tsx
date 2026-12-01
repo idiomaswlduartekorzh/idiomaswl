@@ -184,6 +184,10 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
           {['expired', 'cancelled'].includes(status) && <a className={styles.primary} href={retryPath}>
             {isRenewal ? 'Volver a elegir mi plan y pago' : 'Volver a elegir cómo pagar'} <span aria-hidden="true">→</span>
           </a>}
+          {!isBankTransfer && ['created', 'not_completed'].includes(status) && <>
+            <a className={styles.support} href={retryPath}>← Volver {isRenewal ? 'a renovación' : 'al plan'}</a>
+            <small>La orden sigue activa hasta que termine su reserva. Guarda esta página si quieres retomar el pago.</small>
+          </>}
           {supportUrl && <a className={styles.support} href={supportUrl} target="_blank" rel="noopener noreferrer">¿Necesitas ayuda? Escríbenos</a>}
         </section>
 

@@ -155,3 +155,13 @@
 .paymentAlternative:hover { background: #eef2ff; }
 .paymentAlternative:focus-visible { outline: 3px solid #ae6c27; outline-offset: 4px; }
 .paymentAlternative:disabled { opacity: .6; cursor: wait; }
+
+.formUnlocked { min-width: 0; margin-inline: 0; }
+.back {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 4px 0;
+  border: 0; background: transparent; color: #10266b; font: inherit;
+  font-size: 14px; font-weight: 650; text-decoration: underline;
+  text-underline-offset: 4px; cursor: pointer;
+}
+.back:focus-visible { outline: 3px solid #ae6c27; outline-offset: 4px; }
+.back:disabled { opacity: .6; cursor: wait; }

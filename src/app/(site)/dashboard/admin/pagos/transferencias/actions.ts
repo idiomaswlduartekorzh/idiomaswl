@@ -14,6 +14,10 @@ export async function confirmBankTransfer(
   try { admin = await requireOwnerAdmin(); }
   catch { return { ok: false, message: 'Esta operación requiere una cuenta de propietario.' }; }
 
+  if (process.env.VERCEL_ENV !== 'production' || form.get('verifiedBankStatement') !== 'on') {
+    return { ok: false, message: 'Confirma que verificaste el abono en el extracto bancario de producción.' };
+  }
+
   const id = String(form.get('order') ?? '');
   const reference = String(form.get('bankReference') ?? '').trim().toUpperCase();
   const received = String(form.get('received') ?? '').trim().replace(',', '.');
