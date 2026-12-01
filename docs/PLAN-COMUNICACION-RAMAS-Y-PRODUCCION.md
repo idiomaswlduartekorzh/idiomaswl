@@ -1633,4 +1633,7 @@ La recuperación termina cuando:
   editorial, TypeScript y ESLint. En Chrome se recorrieron los dos índices y las
   doce etapas con 58 respuestas correctas. Las vistas finales se revisaron a
   320 px y los tres enlaces de cada lección apuntan a sus PDF.
-- Pendientes la compilación completa, la integración y la verificación pública.
+- La compilación de producción con Node 24 generó 6.413 páginas. Los dos
+  índices y las dos lecciones contienen los enlaces y ejemplos actualizados.
+- El conector de GitHub devolvió HTTP 403 al abrir el pull request. Quedan
+  pendientes la integración en `main` y la verificación pública.
