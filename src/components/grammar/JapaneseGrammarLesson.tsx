@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react'
 'use client'
 
 import Image from 'next/image'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getJapaneseGrammarResource } from '@/data/japanese-grammar-a1'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
