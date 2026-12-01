@@ -789,6 +789,9 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   lectura, gramática y expresión. La de programación incluye un reto sobre una
   regla del videojuego. Los dos ejemplos muestran consignas en el HTML y
   permiten ver las soluciones sin JavaScript. El intento se corrige en la página.
+  Publicada desde `main@f070998981ae8d412159b8edbbc33a2d75f00e54` en
+  [Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/EtXYjRXyE49xrpuDkhv3Q4brVdmn).
+  Se verificaron ambos destinos públicos, sus canónicas y sus consignas.
 
 ### 13 de octubre de 2026 — biblioteca de transcripciones de exámenes
 
