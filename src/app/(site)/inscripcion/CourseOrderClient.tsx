@@ -110,32 +110,33 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
   };
   const order = result.order;
   const status = result.status ?? 'created';
+  const isRenewal = order?.feeReason === 'verified_renewal';
   const sections = acceptedSections(order?.legalSnapshot ?? null);
   const coursePrice = order ? (order.amountInCents - order.enrollmentFeeInCents - order.platformFeeInCents) / 100 : 0;
   const examFeeApplies = order?.selection.objective !== 'general' && order?.platformFeeReason !== 'legacy';
   const supportUrl = order
-    ? 'https://wa.me/573005004253?text=' + encodeURIComponent('Hola, quiero consultar mi inscripción ' + order.reference)
+    ? 'https://wa.me/573005004253?text=' + encodeURIComponent((isRenewal ? 'Hola, quiero consultar mi renovación ' : 'Hola, quiero consultar mi inscripción ') + order.reference)
     : null;
 
   return <div className={styles.page}>
     <div className={styles.shell}>
       <header className={styles.heading}>
-        <p className={styles.kicker}>WELEARN / INSCRIPCIONES</p>
-        <h1>{order ? labels[status] ?? labels.created : 'Mis inscripciones'}</h1>
+        <p className={styles.kicker}>WELEARN / {isRenewal ? 'RENOVACIONES' : 'INSCRIPCIONES'}</p>
+        <h1>{isRenewal && status === 'created' ? 'Tu renovación está lista' : order ? labels[status] ?? labels.created : 'Mis inscripciones'}</h1>
         {order && <p className={styles.courseName}>
           {LANGUAGES.find(item => item.id === order.selection.language)?.name} · {objectiveLabel(order.selection.objective)} · {PLANS.find(item => item.id === order.selection.plan)?.name ?? order.selection.plan}
         </p>}
       </header>
 
       {order && <>
-        <section className={styles.receipt} aria-label="Resumen de tu inscripción">
+        <section className={styles.receipt} aria-label={isRenewal ? 'Resumen de tu renovación' : 'Resumen de tu inscripción'}>
           <div className={styles.amount}>
             <span>Total de la orden</span>
             <strong>{formatCOP(order.amountInCents / 100)} <small>COP</small></strong>
           </div>
           <dl className={styles.breakdown}>
             <div><dt>Clases</dt><dd>{formatCOP(coursePrice)} COP</dd></div>
-            <div><dt>Inscripción{order.feeReason === 'continuous_cycle' ? ' · continuidad' : ''}</dt><dd>{formatCOP(order.enrollmentFeeInCents / 100)} COP</dd></div>
+            <div><dt>Inscripción{order.feeReason === 'continuous_cycle' || isRenewal ? ' · continuidad' : ''}</dt><dd>{formatCOP(order.enrollmentFeeInCents / 100)} COP</dd></div>
             {examFeeApplies && <div><dt>Plataforma para exámenes{order.platformFeeReason === 'previous_exam_course' || order.platformFeeReason === 'existing_welearn_access' ? ' · ya cubierta' : ''}</dt><dd>{formatCOP(order.platformFeeInCents / 100)} COP</dd></div>}
           </dl>
           <div className={styles.facts}>
@@ -148,7 +149,7 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
 
         <section className={styles.nextStep} aria-label="Siguiente paso">
           {status === 'paid' && <p>Ahora coordinaremos contigo el horario de las clases. El pago está registrado; no necesitas volver a pagar.</p>}
-          {(status === 'pending' || status === 'review') && <p>Conservamos tu inscripción. No hagas otro pago mientras revisamos el actual.</p>}
+          {(status === 'pending' || status === 'review') && <p>Conservamos tu orden. No hagas otro pago mientras revisamos el actual.</p>}
           {['created', 'not_completed'].includes(status) && <button type="button" className={styles.primary} disabled={busy} onClick={pay}>Pagar con Wompi <span aria-hidden="true">→</span></button>}
           {supportUrl && <a className={styles.support} href={supportUrl} target="_blank" rel="noopener noreferrer">¿Necesitas ayuda? Escríbenos</a>}
         </section>
@@ -176,6 +177,7 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
           ? <a className={styles.primary} href={'/login?next=' + encodeURIComponent(orderId ? '/inscripcion?orden=' + orderId + (transactionId ? '&id=' + encodeURIComponent(transactionId) : '') : '/inscripcion')}>Iniciar sesión</a>
           : <button type="button" disabled={busy} onClick={() => { setBusy(true); setMessage('Consultando…'); void load(); }}>Actualizar estado</button>}
         <a href="/precios">Ver planes</a>
+        {(!orderId || status === 'paid') && <a href="/renovacion">Renovar un plan</a>}
       </nav>
     </div>
   </div>;

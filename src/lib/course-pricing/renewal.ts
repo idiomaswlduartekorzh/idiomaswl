@@ -1,0 +1,42 @@
+import { objectiveLabel, selectionDetails, type Selection } from './catalog.ts';
+import { normalizeWhatsAppPhone } from './phone.ts';
+import { COURSE_TERMS } from './terms.ts';
+
+export const RENEWAL_PRIVACY_VERSION = 'course-privacy-20261201-v1';
+export const RENEWAL_PRIVACY_NOTICE = 'Autorizo a WeLearn a usar los datos de mi pago anterior y de esta solicitud para verificar el pago y gestionar mi renovación y mis clases. Esta autorización excluye el uso publicitario.';
+export const RENEWAL_TERMS_VERSION = 'course-20261201-v1';
+export const RENEWAL_TERMS = COURSE_TERMS.map(section =>
+  section.title === 'Tu curso y tu pago' ? {
+    title: 'Tu curso y tu pago',
+    text: 'Esta renovación conserva el plan de tu último pago verificado. Pagarás únicamente el precio del ciclo que aparece en tu orden, sin tarifa de inscripción ni un nuevo cobro de plataforma. Cada clase dura 100 minutos (dos sesiones de 50). El pago corresponde a un ciclo de cuatro semanas y no autoriza cobros automáticos. La preparación para exámenes no incluye la inscripción al examen oficial ni garantiza una calificación.',
+  } : { title: section.title, text: section.text }
+);
+export const RENEWAL_LEGAL_SNAPSHOT = JSON.stringify({
+  version: RENEWAL_TERMS_VERSION, privacyVersion: RENEWAL_PRIVACY_VERSION, privacyNotice: RENEWAL_PRIVACY_NOTICE, sections: RENEWAL_TERMS,
+});
+
+export function parseRenewalLookup(input: Record<string, unknown>) {
+  const { name = '', email = '', phone = '' } = input;
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof phone !== 'string') return null;
+  const fullName = name.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  const address = email.trim().toLowerCase();
+  const number = phone.trim() ? normalizeWhatsAppPhone(phone) : null;
+  if ((fullName && !parseRenewalSigner(fullName)) ||
+      (address && (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) ||
+      (phone.trim() && !number) || (!fullName && !address && !number)) return null;
+  return { name: fullName || null, email: address || null, phone: number?.slice(1) ?? null };
+}
+
+export function parseRenewalSigner(input: unknown) {
+  if (typeof input !== 'string') return null;
+  const name = input.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  return name.length >= 2 && name.length <= 100 && !/[\p{Cc}<>]/u.test(name) ? name : null;
+}
+
+export function renewalQuote(selection: Selection) {
+  const { language, plan, classes } = selectionDetails(selection);
+  return {
+    language: language.name, objective: objectiveLabel(selection.objective),
+    plan: plan.name, weekly: plan.weekly, classes, amountInCents: plan.price * 100,
+  };
+}

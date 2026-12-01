@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { GrammarConjugationTable } from '@/data/grammar/types'
@@ -35,10 +35,11 @@ export function VerbPoster({ plate, level, slug, index, hero = false, language =
   )
 }
 
-export function VerbStudyBoard({ study, level, slug, showAllPosters = false, language = 'frances' }: {
+export function VerbStudyBoard({ study, level, slug, showAllPosters = false, language = 'frances', children }: {
   study: VerbStudy
   level: GrammarVisualLevel
   slug: string
+  children?: ReactNode
   showAllPosters?: boolean
   language?: VerbStudyLanguage
 }) {
@@ -61,6 +62,7 @@ export function VerbStudyBoard({ study, level, slug, showAllPosters = false, lan
         ))}
       </ol>
       {lead.note && <p className={tableStyles.verbNote}>{lead.note}</p>}
+      {children}
       {study.tables.length > 0 && <div className={tableStyles.verbTables}>
         {study.tables.map((table) => table.kind === 'conjugation'
           ? <ConjugationTable key={table.caption} table={table} language={language} />
@@ -119,12 +121,12 @@ export function ConjugationTable({ table, language = 'frances' }: { table: Gramm
   const lang = language === 'aleman' ? 'de' : 'fr'
   const captionId = useId()
   const descriptionId = useId()
-  const { caption, intro, rows: [headers, ...body], endings, columnNotes, highlightedSubjects } = table
+  const { anchor, caption, intro, rows: [headers, ...body], endings, columnEndings, columnNotes, highlightedSubjects } = table
   if (!headers) return null
   const [subjectLabel, ...verbs] = headers
 
   return (
-    <figure className={tableStyles.conjugationFigure}>
+    <figure id={anchor} className={tableStyles.conjugationFigure}>
       <figcaption>
         <span id={captionId} className={tableStyles.tableTitle}>{caption}</span>
         {intro && <span id={descriptionId} className={tableStyles.tableIntro}>{intro}</span>}
@@ -150,7 +152,7 @@ export function ConjugationTable({ table, language = 'frances' }: { table: Gramm
                 <th scope="row" lang={lang}>{subject}</th>
                 {forms.map((form, columnIndex) => {
                   const verb = verbs[columnIndex]
-                  const ending = endings[rowIndex]
+                  const ending = (columnEndings?.[verb] ?? endings)[rowIndex]
                   const special = highlightedSubjects?.[verb]?.includes(subject)
                   const hasEnding = ending && form.endsWith(ending)
                   return (

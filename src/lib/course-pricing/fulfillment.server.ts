@@ -8,7 +8,7 @@ import {generateCourseTermsPdf,resolveCourseTermsSnapshot} from './terms-pdf.ser
 import {xpressExamForClassSelection} from '@/lib/student-onboarding/catalog';
 
 type JobKind='student_welcome'|'owner_notification';
-type CourseOrderRecord={id:string;reference:string;amount_in_cents:number;created_at?:string;terms_version?:string;enrollment_fee_in_cents?:number;enrollment_fee_version?:string|null;platform_fee_in_cents?:number;platform_fee_version?:string|null;classes:number;contact:unknown;selection:unknown};
+type CourseOrderRecord={id:string;reference:string;amount_in_cents:number;created_at?:string;terms_version?:string;enrollment_fee_in_cents?:number;enrollment_fee_version?:string|null;platform_fee_in_cents?:number;platform_fee_version?:string|null;renewed_from_payment?:string|null;classes:number;contact:unknown;selection:unknown};
 const DEFAULT_OWNER_NOTIFICATION_EMAIL='david_duarte182@hotmail.com';
 function paymentBreakdown(order:CourseOrderRecord) {
   const total=Number(order.amount_in_cents)/100;
@@ -50,10 +50,11 @@ function acceptanceDateLabel(value?:string) {
 async function welcomeStudent(order:CourseOrderRecord) {
   const admin=createAdminClient();
   const contact=order.contact as {studentName:string;studentEmail:string;payerName?:string;acceptance?:{termsVersion?:string;signedBy?:string;acceptedAt?:string;snapshot?:unknown;sha256?:string}};
-  let profile=await findProfile(contact.studentEmail);
+  const isRenewal=!!order.renewed_from_payment;
+  let profile=isRenewal?null:await findProfile(contact.studentEmail);
   let invited=false;
   let accountActionLink:string|null=null;
-  if(!profile){
+  if(!isRenewal && !profile){
     const options={
       data:{full_name:contact.studentName,source:'course_payment',course_order_id:order.id,course_language:(order.selection as {language:string}).language},
       redirectTo:`https://www.idiomaswl.com/auth/callback?next=${encodeURIComponent(`/inscripcion?orden=${order.id}`)}`,
@@ -66,26 +67,28 @@ async function welcomeStudent(order:CourseOrderRecord) {
     accountActionLink=generated.data.properties.action_link;
   }
   const selection=order.selection as {language:string;objective:string;level:string;plan:string};
-  const assignedExam=xpressExamForClassSelection(selection.language,selection.objective);
-  const studentPlan=selection.plan==='intensivo'||selection.plan==='diario'?'intensivo':'preparacion';
-  const {error:profileError}=await admin.from('profiles').upsert({
-    id:profile.id,email:contact.studentEmail,name:contact.studentName,full_name:contact.studentName,
-    language:selection.language,level:selection.level,subject:assignedExam??selection.language,plan:studentPlan,role:'user',
-    student_path:'welearn',target_exam:assignedExam,xpress_plan_interest:null,onboarding_completed_at:new Date().toISOString(),enrolled_at:new Date().toISOString(),
-  },{onConflict:'id'});
-  if(profileError)throw new Error('student_profile_update_failed');
-  if(assignedExam){
-    const {error:accessError}=await admin.rpc('grant_welearn_exam_access',{
-      p_user:profile.id,p_exam:assignedExam,p_source_reference:`course-order:${order.id}`,p_created_by:null,
-    });
-    if(accessError)throw new Error('welearn_exam_access_failed');
+  if(profile){
+    const assignedExam=xpressExamForClassSelection(selection.language,selection.objective);
+    const studentPlan=selection.plan==='intensivo'||selection.plan==='diario'?'intensivo':'preparacion';
+    const {error:profileError}=await admin.from('profiles').upsert({
+      id:profile.id,email:contact.studentEmail,name:contact.studentName,full_name:contact.studentName,
+      language:selection.language,level:selection.level,subject:assignedExam??selection.language,plan:studentPlan,role:'user',
+      student_path:'welearn',target_exam:assignedExam,xpress_plan_interest:null,onboarding_completed_at:new Date().toISOString(),enrolled_at:new Date().toISOString(),
+    },{onConflict:'id'});
+    if(profileError)throw new Error('student_profile_update_failed');
+    if(assignedExam){
+      const {error:accessError}=await admin.rpc('grant_welearn_exam_access',{
+        p_user:profile.id,p_exam:assignedExam,p_source_reference:`course-order:${order.id}`,p_created_by:null,
+      });
+      if(accessError)throw new Error('welearn_exam_access_failed');
+    }
+    const {error:orderError}=await admin.from('course_orders').update({user_id:profile.id}).eq('id',order.id).is('user_id',null);
+    if(orderError)throw new Error('student_order_link_failed');
   }
-  const {error:orderError}=await admin.from('course_orders').update({user_id:profile.id}).eq('id',order.id).is('user_id',null);
-  if(orderError)throw new Error('student_order_link_failed');
   const language=LANGUAGES.find(item=>item.id===selection.language)?.name??selection.language;
-  const accountMessage=invited?'Creamos tu cuenta. Verifica que este correo es tuyo y actívala con el botón.':accountActionLink?'Usa este enlace seguro para verificar el correo y entrar a tu inscripción.':'Tu cuenta existente quedó vinculada a esta inscripción. Entra con tus datos habituales.';
+  const accountMessage=isRenewal?'Consulta tu renovación desde tu cuenta de WeLearn.':invited?'Creamos tu cuenta. Verifica que este correo es tuyo y actívala con el botón.':accountActionLink?'Usa este enlace seguro para verificar el correo y entrar a tu inscripción.':'Tu cuenta existente quedó vinculada a esta inscripción. Entra con tus datos habituales.';
   const accountHref=accountActionLink??`https://www.idiomaswl.com/login?next=${encodeURIComponent(`/inscripcion?orden=${order.id}`)}`;
-  const accountLabel=invited?'Verificar correo y activar cuenta':accountActionLink?'Verificar correo y continuar':'Entrar a mi inscripción';
+  const accountLabel=invited?'Verificar correo y activar cuenta':accountActionLink?'Verificar correo y continuar':isRenewal?'Consultar mi renovación':'Entrar a mi inscripción';
   const acceptance=contact.acceptance;
   if(typeof acceptance?.snapshot==='string' && acceptance.sha256){
     const snapshotHash=createHash('sha256').update(acceptance.snapshot).digest('hex');
@@ -106,10 +109,11 @@ async function welcomeStudent(order:CourseOrderRecord) {
   ];
   await sendCourseEmail({
     to:contact.studentEmail,
-    subject:invited?'Verifica tu correo y activa tu cuenta de WeLearn':'Tu inscripción en WeLearn está confirmada',
+    subject:isRenewal?'Tu renovación en WeLearn está confirmada':invited?'Verifica tu correo y activa tu cuenta de WeLearn':'Tu inscripción en WeLearn está confirmada',
     idempotencyKey:`course-welcome/${order.id}`,
     html:buildCourseWelcomeEmail({
       studentName:contact.studentName,
+      renewal:isRenewal,
       courseLabel:`${language} · ${objectiveLabel(selection.objective)} · ${plan}`,
       orderReference:order.reference,
       paymentItems,
@@ -136,10 +140,11 @@ async function notifyOwner(order:CourseOrderRecord) {
   const selection=order.selection as {language:string;objective:string;plan:string;level:string};
   const language=LANGUAGES.find(item=>item.id===selection.language)?.name??selection.language;
   const plan=PLANS.find(item=>item.id===selection.plan)?.name??selection.plan;
+  const isRenewal=!!order.renewed_from_payment;
   await sendCourseEmail({
-    to,subject:`Nuevo pago confirmado: ${language} · ${contact.studentName}`,
+    to,subject:`${isRenewal?'Renovación confirmada':'Nuevo pago confirmado'}: ${language} · ${contact.studentName}`,
     idempotencyKey:`course-owner/${order.id}`,
-    html:`<h1>Nuevo estudiante para coordinar</h1><p>Se confirmó el pago de la inscripción de <strong>${escapeEmailHtml(contact.studentName)}</strong>.</p>${paymentBreakdown(order)}<ul><li>Curso: ${escapeEmailHtml(language)} · ${escapeEmailHtml(objectiveLabel(selection.objective))}</li><li>Plan: ${escapeEmailHtml(plan)} · ${escapeEmailHtml(order.classes)} clases</li><li>Nivel: ${escapeEmailHtml(selection.level)}</li><li>Correo: ${escapeEmailHtml(contact.studentEmail)}</li><li>WhatsApp: ${escapeEmailHtml(contact.phone)}</li><li>Dirección: ${escapeEmailHtml(contact.address??'No registrada')} · ${escapeEmailHtml(contact.city??'')}</li><li>Propósito: ${escapeEmailHtml(contact.purpose??'No registrado')}</li><li>Pagador: ${escapeEmailHtml(contact.payerName)}</li><li>Firmante: ${escapeEmailHtml(contact.signerName??contact.payerName)}</li><li>Referencia: ${escapeEmailHtml(order.reference)}</li></ul><p>La tarea de coordinación quedó registrada en la plataforma.</p>`,
+    html:`<h1>${isRenewal?'Renovación para coordinar':'Nuevo estudiante para coordinar'}</h1><p>Se confirmó el pago ${isRenewal?'de la renovación':'de la inscripción'} de <strong>${escapeEmailHtml(contact.studentName)}</strong>.</p>${paymentBreakdown(order)}<ul><li>Curso: ${escapeEmailHtml(language)} · ${escapeEmailHtml(objectiveLabel(selection.objective))}</li><li>Plan: ${escapeEmailHtml(plan)} · ${escapeEmailHtml(order.classes)} clases</li><li>Nivel: ${escapeEmailHtml(selection.level)}</li><li>Correo: ${escapeEmailHtml(contact.studentEmail)}</li><li>WhatsApp: ${escapeEmailHtml(contact.phone)}</li><li>Dirección: ${escapeEmailHtml(contact.address??'No registrada')} · ${escapeEmailHtml(contact.city??'')}</li><li>Propósito: ${escapeEmailHtml(contact.purpose??'No registrado')}</li><li>Pagador: ${escapeEmailHtml(contact.payerName)}</li><li>Firmante: ${escapeEmailHtml(contact.signerName??contact.payerName)}</li><li>Referencia: ${escapeEmailHtml(order.reference)}</li></ul><p>La tarea de coordinación quedó registrada en la plataforma.</p>`,
   });
 }
 

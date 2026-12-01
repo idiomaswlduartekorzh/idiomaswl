@@ -23,3 +23,11 @@ La preparación para **cualquier examen** suma **$99.000 COP** por acceso a la p
 ## Despliegue
 
 Las migraciones `20261031172547_course_enrollment_fee.sql` y `20261031174346_course_exam_platform_fee.sql` ya se aplicaron en el proyecto Supabase canónico. La API nueva exige ambas versiones de tarifa y falla antes de abrir Wompi si falta alguna. Desplegar el código desde `main` y confirmar con una transacción Sandbox el total y la firma antes de una venta real.
+
+## Renovación desde un pago anterior
+
+La ruta `/renovacion` identifica el último pago de clases por correo, teléfono o nombre completo. Cuando el contacto es compartido, el correo registrado o un nombre que distinga al estudiante permite acotar la búsqueda. El formulario muestra el plan solo después de verificar un código enviado al correo del pago.
+
+El enlace aplica el precio vigente del ciclo y congela en la orden $0 de inscripción y $0 de plataforma para el mismo plan, incluso si pasaron más de 42 días. El canal de compra `/precios` sigue aplicando su regla habitual. Si el estudiante pide otro plan o solo tiene un registro histórico de caja sin contacto y plan verificables, puede contactar al equipo por WhatsApp.
+
+La búsqueda admite órdenes de clases aprobadas y consignaciones registradas con importe, plan y finalización confirmada. La migración `20261201134202_course_renewals.sql` se aplicó en el proyecto canónico y debe estar presente antes de publicar la ruta. La orden usa la misma confirmación de Wompi y el correo de comprobante marca el pago como renovación.

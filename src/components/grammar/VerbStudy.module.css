@@ -40,6 +40,7 @@
 }
 
 .conjugationFigure {
+  scroll-margin-top: 6rem;
   --grid-line: color-mix(in srgb, var(--ink) 12%, var(--surface));
   --grid-stripe: color-mix(in srgb, var(--ink) 3%, var(--surface));
   --grid-heading: color-mix(in srgb, #345bc7 7%, var(--surface));
