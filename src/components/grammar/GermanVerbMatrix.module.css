@@ -1,10 +1,12 @@
 .matrix {
+  container-type: inline-size;
+  --tree-edge: color-mix(in srgb, #aa7b19 64%, var(--ink));
   --line: color-mix(in srgb, var(--ink) 15%, var(--surface));
   --tint: color-mix(in srgb, #d7a300 13%, var(--surface));
   --ge: #2257a5;
   --ending: #a52d23;
   min-width: 0;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 10rem;
   padding: clamp(.85rem, 3vw, 1.65rem);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -15,6 +17,7 @@
 :global([data-theme='dark']) .matrix {
   --ge: #8ab7ff;
   --ending: #ff9f92;
+  --tree-edge: #ba9857;
 }
 
 .tabs,
@@ -42,7 +45,7 @@
 .tabs a { text-decoration: none; }
 .tabs [aria-current], .tabs a:hover { background: var(--tint); }
 
-.matrix > h2 {
+.practice h2 {
   margin: 0;
   font-size: clamp(1.35rem, 3vw, 2rem);
   line-height: 1.12;
@@ -259,3 +262,26 @@
   margin-inline: .1rem .25rem;
   content: '→' / '';
 }
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .9rem;
+  margin: -.45rem 0 1rem;
+  font-size: .83rem;
+}
+
+.jumps a {
+  color: var(--ge);
+  padding-block: .25rem;
+  font-weight: 750;
+  text-underline-offset: .18em;
+}
+
+.guide {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.practice { scroll-margin-top: 10rem; }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { GrammarTopic } from '@/data/grammar/types'
+import { getGermanVerbMatrixGuide } from '@/data/grammar/aleman/verb-matrix-guide'
 import { grammarVisualAlt, grammarVisualUrl, isGrammarVisualLanguage } from '@/lib/grammar-visual'
 import {
   buildGrammarDescription,
@@ -60,8 +61,11 @@ export function generateGrammarMetadata(
   // ni `topic.description` en crudo. `description` se pinta además en el cuerpo
   // del artículo, así que está escrita para leerse en la página: en el resultado
   // de Google salía cortada y regalaba la respuesta. Ver `@/lib/seo-snippet`.
+  const germanVerbGuide = idioma === 'aleman' ? getGermanVerbMatrixGuide(topic.slug) : undefined
   const title = english || french || german || italian || portuguese || korean || japanese || russian ? fitTitle(topic.metaTitle) : buildGrammarTitle(topic)
-  const description = english
+  const description = germanVerbGuide
+    ? fitDescription(germanVerbGuide.summary)
+    : english
     ? fitDescription(`${topic.description} Includes a visual map, progressive practice and three printable PDFs.`)
     : french
     ? fitDescription(`${topic.description} Carte visuelle, pratique progressive et trois PDF à imprimer.`)

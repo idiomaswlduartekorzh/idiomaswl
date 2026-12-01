@@ -3,6 +3,9 @@ import type { GrammarTopic } from '@/data/grammar/types'
 import type { GermanGrammarLevel } from '@/data/german-grammar-resources'
 import { getGermanGrammarResource } from '@/data/german-grammar-resources'
 import GermanGrammarLesson from '@/components/grammar/GermanGrammarLesson'
+import GermanVerbGuide from '@/components/grammar/GermanVerbGuide'
+import { getVerbMatrixStage } from '@/data/grammar/aleman/verb-matrix'
+import { getGermanVerbMatrixGuide } from '@/data/grammar/aleman/verb-matrix-guide'
 import ClockLesson from '@/components/grammar/ClockLesson'
 import TopicNav from '@/components/grammar/TopicNav'
 import { getGermanVerbStudy } from '@/data/grammar/aleman/verb-study'
@@ -17,11 +20,14 @@ export default function GermanGrammarTopicPage({ topic, level }: { topic: Gramma
   const indexUrl = `https://www.idiomaswl.com/practica/aleman/${level}/gramatica`
   const resource = getGermanGrammarResource(topic, level)
   const verbStudy = getGermanVerbStudy(topic)
+  const guide = getGermanVerbMatrixGuide(topic.slug)
+  const matrixStage = getVerbMatrixStage(topic.slug)
+  const matrixGuide = guide && matrixStage ? <GermanVerbGuide guide={guide} stage={matrixStage} /> : undefined
   const jsonLd = {
     '@context': 'https://schema.org', '@graph': [
       {
-        '@type': 'LearningResource', name: topic.title, description: topic.description, url: canonical,
-        educationalLevel: topic.level, inLanguage: 'de', teaches: topic.shortTitle,
+        '@type': 'LearningResource', name: topic.title, description: guide?.summary ?? topic.description, url: canonical,
+        educationalLevel: topic.level, inLanguage: guide ? ['es', 'de'] : 'de', teaches: topic.shortTitle,
         image: verbStudy ? verbStudy.plates.map((_, index) => 'https://www.idiomaswl.com' + verbStudyPlatePath('aleman', level, topic.slug, index)) : grammarVisualUrl('aleman', level, topic.slug),
         learningResourceType: ['Interaktive Lektion', 'Übungsheft', 'Lerninfografik'],
         timeRequired: `PT${resource.studyMinutes}M`, isAccessibleForFree: true,
@@ -64,7 +70,7 @@ export default function GermanGrammarTopicPage({ topic, level }: { topic: Gramma
           </nav>
           {clocks?.length
             ? <ClockLesson topic={topic} language="aleman" clocks={clocks} resource={resource} visualUrl={grammarVisualPath('aleman', level, topic.slug)} />
-            : <GermanGrammarLesson topic={topic} level={level} verbStudy={verbStudy} />}
+            : <GermanGrammarLesson topic={topic} level={level} verbStudy={verbStudy} matrixGuide={matrixGuide} />}
           <TopicNav idioma="aleman" nivel={level} slug={topic.slug}
             indexLabel={`${clocks ? 'Gramática' : 'Grammatik'} ${levelLabel}`} uiLanguage={clocks ? 'es' : 'de'} />
         </div>

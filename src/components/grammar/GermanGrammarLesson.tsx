@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import type { VerbStudy } from '@/data/grammar/verb-study-types'
@@ -25,18 +25,19 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'materialien', number: '05', label: 'Materialien' },
 ]
 
-export default function GermanGrammarLesson({ topic, level, verbStudy }: { topic: GrammarTopic; level: GermanGrammarLevel; verbStudy?: VerbStudy | null }) {
+export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGuide }: { topic: GrammarTopic; level: GermanGrammarLevel; verbStudy?: VerbStudy | null; matrixGuide?: ReactNode }) {
   const resource = getGermanGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('verstehen')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
   const activityCount = countPracticeActivities(topic)
   const matrixStage = getVerbMatrixStage(topic.slug)
-  const matrix = matrixStage && <GermanVerbMatrix key={topic.slug} stage={matrixStage} slug={topic.slug} />
+  const matrix = matrixStage && <GermanVerbMatrix key={topic.slug} stage={matrixStage} slug={topic.slug} guide={matrixGuide} />
 
-  function selectSection(id: SectionId) {
+  function selectSection(id: SectionId, anchor?: string) {
     setActive(id)
     requestAnimationFrame(() => {
-      document.getElementById('german-grammar-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById(anchor ?? 'german-grammar-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      if (anchor) return
       document.querySelector<HTMLButtonElement>(`[data-german-section="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
     })
   }
@@ -49,7 +50,13 @@ export default function GermanGrammarLesson({ topic, level, verbStudy }: { topic
       <p className={styles.eyebrow}>Deutsch · {topic.category} · {level.toUpperCase()}</p>
       <h1 id="german-grammar-title">{topic.shortTitle}</h1><p className={styles.lead}>{topic.lead}</p>
       <div className={styles.heroActions}>
-        {verbStudy && <button type="button" onClick={() => selectSection('verstehen')}>Tabellen und Lernkarten ansehen <span>↓</span></button>}
+        {matrixGuide ? (
+          <a className={germanStyles.diagramLink} href="#diagrama-verbal" lang="es" onClick={(event) => {
+            if (active === 'verstehen' || active === 'karte') return
+            event.preventDefault()
+            selectSection('verstehen', 'diagrama-verbal')
+          }}>Ver diagrama de flujo <span aria-hidden="true">↓</span></a>
+        ) : verbStudy && <button type="button" onClick={() => selectSection('verstehen')}>Tabellen und Lernkarten ansehen <span>↓</span></button>}
         <button type="button" className={verbStudy ? styles.secondary : undefined} onClick={() => selectSection('uebungen')}>Übungen beginnen <span>→</span></button>
         {!verbStudy && <button type="button" className={styles.secondary} onClick={() => selectSection('karte')}>Visuelle Karte ansehen</button>}
       </div>
@@ -79,7 +86,7 @@ export default function GermanGrammarLesson({ topic, level, verbStudy }: { topic
             <>
               <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman">{matrix}</VerbStudyBoard>
               <details className={studyStyles.explanationDetails}>
-                <summary>Explicación completa y más ejemplos</summary>
+                <summary>{matrixGuide ? 'Más ejemplos y detalles de la lección' : 'Explicación completa y más ejemplos'}</summary>
                 <LessonExplanation topic={topic} />
               </details>
             </>

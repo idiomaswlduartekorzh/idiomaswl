@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import {
   participleFamilies, participlePlacements, verbDecisionFlows, verbMatrixRoutes,
@@ -7,7 +7,7 @@ import styles from './GermanVerbMatrix.module.css'
 
 type Stage = keyof typeof verbDecisionFlows
 
-export default function GermanVerbMatrix({ stage, slug }: { stage: Stage; slug: string }) {
+export default function GermanVerbMatrix({ stage, slug, guide }: { stage: Stage; slug: string; guide?: ReactNode }) {
   const { title, intro, start } = verbDecisionFlows[stage]
   const [answers, setAnswers] = useState<number[]>([])
   const headingId = useId()
@@ -34,55 +34,67 @@ export default function GermanVerbMatrix({ stage, slug }: { stage: Stage; slug: 
   }
 
   return (
-    <section id="matriz-verbal" className={styles.matrix} lang="es" aria-labelledby={headingId}>
+    <section id="matriz-verbal" className={styles.matrix} lang="es" aria-label="Matriz verbal">
       <nav aria-label="Tiempos de la matriz verbal" className={styles.tabs}>
         {verbMatrixRoutes.map((item) => item.stage === stage
           ? <span key={item.stage} aria-current="true" lang="de">{item.title}</span>
           : <Link key={item.stage} href={item.href} lang="de">{item.title}</Link>)}
       </nav>
-      <h2 id={headingId}>{title}</h2>
-      <p className={styles.intro}>{intro}</p>
+      {guide && <>
+        <nav className={styles.jumps} aria-label="Ir a una sección de la matriz">
+          <a href="#explicacion-verbal">Explicación</a>
+          <a href="#diagrama-verbal">Diagrama de flujo</a>
+          {stage === 'participle' && <a href="#diagrama-auxiliar">Haben o sein</a>}
+          <a href="#practica-verbal">Practicar las reglas</a>
+        </nav>
+        <div className={styles.guide}>{guide}</div>
+      </>}
 
-      <div className={styles.flow}>
-        {steps.length > 0 && <ol className={styles.trail} aria-label="Decisiones tomadas">
-          {steps.map((step, index) => <li key={step}>
-            <span aria-hidden="true">{index + 1}</span>{step}
-          </li>)}
-        </ol>}
-        {'choices' in node ? (
-          <>
-            <h3 ref={nextHeading} tabIndex={-1} className={styles.prompt}>{node.prompt}</h3>
-            <div className={styles.choices}>
-              {node.choices.map(({ label }, index) => (
-                <button key={label} type="button" onClick={() => navigate([...answers, index])}>
-                  {label}<span aria-hidden="true">→</span>
-                </button>
-              ))}
+      <section id="practica-verbal" className={styles.practice} aria-labelledby={headingId}>
+        <h2 id={headingId}>{title}</h2>
+        <p className={styles.intro}>{intro}</p>
+
+        <div className={styles.flow}>
+          {steps.length > 0 && <ol className={styles.trail} aria-label="Decisiones tomadas">
+            {steps.map((step, index) => <li key={step}>
+              <span aria-hidden="true">{index + 1}</span>{step}
+            </li>)}
+          </ol>}
+          {'choices' in node ? (
+            <>
+              <h3 ref={nextHeading} tabIndex={-1} className={styles.prompt}>{node.prompt}</h3>
+              <div className={styles.choices}>
+                {node.choices.map(({ label }, index) => (
+                  <button key={label} type="button" onClick={() => navigate([...answers, index])}>
+                    {label}<span aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className={styles.result}>
+              <span className={styles.code} aria-hidden="true">{node.code}</span>
+              <div>
+                <h3 ref={nextHeading} tabIndex={-1} className={styles.prompt}>
+                  <span className={styles.srOnly}>{node.participle ? 'Código ' : 'Regla '}{node.code} · </span>{node.rule.title}
+                </h3>
+                {node.participle
+                  ? <p className={styles.resultExample} lang="de">{node.participle.infinitive} <span aria-hidden="true">→</span>{' '}
+                      <Word form={node.participle} />
+                    </p>
+                  : <p className={styles.resultExample} lang="de">{node.rule.example}</p>}
+                <p className={styles.detail}>{node.rule.detail}</p>
+                {!node.participle && <TableLink href={tableHref(node.code)} code={node.code} />}
+                {node.participle?.alternatives && <p className={styles.detail}>{node.participle.alternatives}</p>}
+              </div>
             </div>
-          </>
-        ) : (
-          <div className={styles.result}>
-            <span className={styles.code} aria-hidden="true">{node.code}</span>
-            <div>
-              <h3 ref={nextHeading} tabIndex={-1} className={styles.prompt}>
-                <span className={styles.srOnly}>{node.participle ? 'Código ' : 'Regla '}{node.code} · </span>{node.rule.title}
-              </h3>
-              {node.participle
-                ? <p className={styles.resultExample} lang="de">{node.participle.infinitive} <span aria-hidden="true">→</span>{' '}
-                    <Word form={node.participle} />
-                  </p>
-                : <p className={styles.resultExample} lang="de">{node.rule.example}</p>}
-              <p className={styles.detail}>{node.rule.detail}</p>
-              {!node.participle && <TableLink href={tableHref(node.code)} code={node.code} />}
-              {node.participle?.alternatives && <p className={styles.detail}>{node.participle.alternatives}</p>}
-            </div>
-          </div>
-        )}
-        {answers.length > 0 && <div className={styles.controls}>
-          <button type="button" onClick={() => navigate(answers.slice(0, -1))}>← Volver</button>
-          {answers.length > 1 && <button type="button" onClick={() => navigate([])}>Reiniciar</button>}
-        </div>}
-      </div>
+          )}
+          {answers.length > 0 && <div className={styles.controls}>
+            <button type="button" onClick={() => navigate(answers.slice(0, -1))}>← Volver</button>
+            {answers.length > 1 && <button type="button" onClick={() => navigate([])}>Reiniciar</button>}
+          </div>}
+        </div>
+      </section>
 
       {stage === 'participle' && <ParticipleGrid />}
     </section>
