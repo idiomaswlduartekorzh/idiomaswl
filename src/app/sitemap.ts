@@ -35,6 +35,7 @@ import {
   PHRASAL_VERBS_BASE_PATH,
 } from '@/data/herramientas/vocabulario';
 import { grammarVisualUrl } from '@/lib/grammar-visual';
+import { LANGUAGES as CONJUGATOR_LANGUAGES } from '@/lib/conjugador/shared';
 
 // www es el dominio canónico (idiomaswl.com hace 307 → www.idiomaswl.com).
 // Las URLs del sitemap deben ser las canónicas finales, no redirecciones.
@@ -79,11 +80,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // dejarlo fuera del sitemap.
     { url: `${BASE}/herramientas`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE}/conjugador`, changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${BASE}/conjugador/ingles`, changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${BASE}/conjugador/frances`, changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${BASE}/conjugador/aleman`, changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${BASE}/conjugador/portugues`, changeFrequency: 'monthly', priority: 0.75 },
-    { url: `${BASE}/conjugador/italiano`, changeFrequency: 'monthly', priority: 0.75 },
+    ...Object.keys(CONJUGATOR_LANGUAGES).map((language) => ({
+      url: `${BASE}/conjugador/${language}`, changeFrequency: 'monthly' as const, priority: 0.75,
+    })),
     { url: `${BASE}/herramientas/vocabulario`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE}/herramientas/vocabulario/ingles`, changeFrequency: 'monthly', priority: 0.82 },
     {

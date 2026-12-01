@@ -7,7 +7,10 @@ import { frenchLemmas, frenchSearchForms } from '../src/lib/conjugador/french.ts
 import { germanLemmas, germanSearchForms } from '../src/lib/conjugador/german.ts'
 import { portugueseLemmas, portugueseSearchForms } from '../src/lib/conjugador/portuguese.ts'
 import { italianLemmas, italianSearchForms } from '../src/lib/conjugador/italian.ts'
-import { normalize } from '../src/lib/conjugador/shared.ts'
+import { russianLemmas, russianSearchForms } from '../src/lib/conjugador/russian.ts'
+import { japaneseLemmas, japaneseSearchForms } from '../src/lib/conjugador/japanese.ts'
+import { koreanLemmas, koreanSearchForms } from '../src/lib/conjugador/korean.ts'
+import { normalizeSearchTerm } from '../src/lib/conjugador/shared.ts'
 
 for (const [language, lemmas, forms] of [
   ['ingles', englishLemmas(), englishSearchForms],
@@ -15,10 +18,13 @@ for (const [language, lemmas, forms] of [
   ['aleman', germanLemmas(), germanSearchForms],
   ['portugues', portugueseLemmas(), portugueseSearchForms],
   ['italiano', italianLemmas(), italianSearchForms],
+  ['ruso', russianLemmas(), russianSearchForms],
+  ['japones', japaneseLemmas(), japaneseSearchForms],
+  ['coreano', koreanLemmas(), koreanSearchForms],
 ]) {
   const index = new Map()
   for (const [id, lemma] of lemmas.entries()) {
-    for (const key of new Set([lemma, ...new Set(forms(lemma))].map(normalize))) {
+    for (const key of new Set([lemma, ...new Set(forms(lemma))].map((value) => normalizeSearchTerm(language, value)))) {
       const matches = index.get(key)
       if (matches) matches.push(id)
       else index.set(key, [id])

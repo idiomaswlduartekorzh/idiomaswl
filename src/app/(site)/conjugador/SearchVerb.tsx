@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
-import { conjugatorPath, LANGUAGES, MAX_QUERY_LENGTH, normalize, normalizeQuery } from '@/lib/conjugador/shared'
+import { conjugatorPath, LANGUAGES, MAX_QUERY_LENGTH, minimumQueryLength, normalizeQuery, normalizeSearchTerm } from '@/lib/conjugador/shared'
 import type { Language, VerbSuggestion } from '@/lib/conjugador/shared'
 import styles from './conjugador.module.css'
 
@@ -24,12 +24,13 @@ export default function SearchVerb({ language }: { language: Language }) {
   const [active, setActive] = useState(-1)
   const [result, setResult] = useState<Result>()
   const [pending, startTransition] = useTransition()
+  const [composing, setComposing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const submitRequest = useRef<AbortController>(null)
   const id = useId()
   const router = useRouter()
   const query = value.trim()
-  const ready = query.length >= 2
+  const ready = !composing && query.length >= minimumQueryLength(language)
   const current = result?.query === query ? result : undefined
   const items = current?.matches ?? []
   const showOptions = focused && !hidden && items.length > 0
@@ -61,6 +62,7 @@ export default function SearchVerb({ language }: { language: Language }) {
   }
 
   function onKeys(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || composing) return
     if (event.key === 'Escape') {
       setHidden(true)
       setActive(-1)
@@ -87,7 +89,7 @@ export default function SearchVerb({ language }: { language: Language }) {
     try {
       const matches = current && !current.error ? current.matches : await lookup(language, query, controller.signal)
       if (controller.signal.aborted) return
-      const exactLemma = matches.find((item) => normalize(item.lemma) === normalizeQuery(language, query))
+      const exactLemma = matches.find((item) => normalizeSearchTerm(language, item.lemma) === normalizeQuery(language, query))
       if (exactLemma || matches.length === 1) {
         openVerb(exactLemma ?? matches[0])
         return
@@ -126,6 +128,8 @@ export default function SearchVerb({ language }: { language: Language }) {
             onFocus={() => { setFocused(true); setHidden(false) }}
             onBlur={() => { setFocused(false); setActive(-1) }}
             onKeyDown={onKeys}
+            onCompositionStart={() => { submitRequest.current?.abort(); setComposing(true); setHidden(true) }}
+            onCompositionEnd={() => { setComposing(false); setHidden(false) }}
             onChange={(event) => {
               submitRequest.current?.abort()
               setValue(event.target.value)

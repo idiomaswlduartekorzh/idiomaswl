@@ -6,7 +6,10 @@ import { frenchAliases, frenchEntry, frenchGloss, frenchLemmas, preferredFrench 
 import { germanEntry, germanGloss, germanLemmas, germanPreferred } from './german'
 import { portugueseEntry, portugueseGloss, portugueseLemmas, portuguesePreferred } from './portuguese'
 import { italianEntry, italianGloss, italianLemmas, italianPreferred } from './italian'
-import { LANGUAGES, normalize, normalizeLiteral, normalizeQuery, verbSlug } from './shared'
+import { russianEntry, russianGloss, russianLemmas, russianPreferred } from './russian'
+import { japaneseAliases, japaneseEntry, japaneseGloss, japaneseLemmas, japanesePreferred } from './japanese'
+import { koreanEntry, koreanGloss, koreanLemmas, koreanPreferred } from './korean'
+import { LANGUAGES, normalizeLiteral, normalizeQuery, normalizeSearchTerm, verbSlug } from './shared'
 import type { Language, VerbEntry, VerbSuggestion } from './shared'
 
 const sources = {
@@ -29,6 +32,18 @@ const sources = {
   italiano: {
     lemmas: italianLemmas, entry: italianEntry, gloss: italianGloss,
     aliases: () => [], preferred: () => italianPreferred,
+  },
+  ruso: {
+    lemmas: russianLemmas, entry: russianEntry, gloss: russianGloss,
+    aliases: () => [], preferred: () => russianPreferred,
+  },
+  japones: {
+    lemmas: japaneseLemmas, entry: japaneseEntry, gloss: japaneseGloss,
+    aliases: japaneseAliases, preferred: japanesePreferred,
+  },
+  coreano: {
+    lemmas: koreanLemmas, entry: koreanEntry, gloss: koreanGloss,
+    aliases: () => [], preferred: () => koreanPreferred,
   },
 }
 
@@ -94,7 +109,7 @@ function searchIndex(language: Language) {
   const forms = gunzipSync(readFileSync(indexPath)).toString('utf8').trimEnd().split('\n')
   const rank = new Map(items.map((item, index) => [item, index]))
   for (const item of items) {
-    const lemmaTerms = new Set([item.lemma, ...source.aliases(item.lemma)].map(normalize))
+    const lemmaTerms = new Set([item.lemma, ...source.aliases(item.lemma)].map((value) => normalizeSearchTerm(language, value)))
     for (const key of lemmaTerms) {
       orderedTerms.push({ key, item })
       addMatch(direct, key, item)
@@ -133,14 +148,14 @@ function matchingIds(forms: string[], key: string) {
   return row.slice(key.length + 1).split(',').map(Number)
 }
 
-function formMatch(entry: VerbEntry, raw: string, term: string) {
+function formMatch(language: Language, entry: VerbEntry, raw: string, term: string) {
   let folded = false
   for (const group of entry.groups) {
     for (const table of group.tables) {
       for (const row of table.rows) {
         for (const form of [...row.forms, ...(row.searchForms ?? [])]) {
           if (normalizeLiteral(form) === raw) return 2
-          if (!folded && normalize(form) === term) folded = true
+          if (!folded && normalizeSearchTerm(language, form) === term) folded = true
         }
       }
     }
@@ -164,7 +179,7 @@ export function searchVerbs(language: Language, rawQuery: string): VerbSuggestio
   const conjugated = [...candidates].flatMap((id) => {
     const item = catalog.items[id]
     if (!item || seen.has(item)) return []
-    const score = formMatch(sources[language].entry(item.lemma), raw, term)
+    const score = formMatch(language, sources[language].entry(item.lemma), raw, term)
     return score ? [{ item, score }] : []
   }).sort((a, b) => b.score - a.score || byRank(a.item, b.item))
   for (const { item } of conjugated) seen.add(item)

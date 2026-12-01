@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { SKILL_ACCENT } from '@/data/practica/skill-accents'
+import { LANGUAGES } from '@/lib/conjugador/shared'
 
 const URL = 'https://www.idiomaswl.com/herramientas'
 
@@ -52,7 +53,7 @@ const TOOLS: Tool[] = [
     flag: 'Aa',
     name: 'Conjugador de verbos',
     tagline: 'Busca un verbo o una forma conjugada y consulta sus tiempos, modos y participios.',
-    detail: 'Inglés, francés, alemán, portugués e italiano',
+    detail: `${Object.keys(LANGUAGES).length} idiomas`,
     color: SKILL_ACCENT.gramatica.light,
   },
   {

@@ -1,0 +1,7 @@
+UniMorph Korean · Maria Nepomniashchaya, Daria Rodionova y Anastasia Yemelina.
+Fuente anterior: tablas de Wiktionary con sus colaboradores.
+https://github.com/unimorph/kor/tree/35bbecb10a3045e24b783a6efd2202e844a1ba3d
+https://en.wiktionary.org/wiki/Category:Korean_verbs
+
+WeLearn agrupó las formas por nivel de habla, modo y tiempo y completó las entradas de 되다 y 말다.
+La adaptación se distribuye con CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/

@@ -1,0 +1,8 @@
+JMdict · Electronic Dictionary Research and Development Group (EDRDG), titular de los datos.
+https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+Distribución en JSON de JMdict Simplified, datos del 30 de noviembre de 2026.
+https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261201004531
+
+WeLearn seleccionó las entradas verbales, extrajo sus clases y lecturas y genera la flexión.
+Los datos adaptados se distribuyen con CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+Licencia de EDRDG · https://www.edrdg.org/edrdg/licence.html

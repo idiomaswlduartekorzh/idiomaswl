@@ -1,15 +1,19 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { VerbGroup, VerbRow, VerbTable } from './shared'
+import type { Language, VerbGroup, VerbRow, VerbTable } from './shared'
 
 export type EuropeanLanguage = 'aleman' | 'portugues' | 'italiano'
 export type Paradigm = Record<string, (string | string[] | null)[]>
 type Lexicon = { paradigms: Record<string, Paradigm>; auxiliaries: Record<string, string> }
 const lexicons: Partial<Record<EuropeanLanguage, Lexicon>> = {}
 
-export function readLexicon(language: EuropeanLanguage) {
+export function readConjugatorData<T>(language: Language): T {
   const path = join(process.cwd(), 'public/conjugador-datos', language + '.json')
-  return lexicons[language] ??= JSON.parse(readFileSync(path, 'utf8')) as Lexicon
+  return JSON.parse(readFileSync(path, 'utf8')) as T
+}
+
+export function readLexicon(language: EuropeanLanguage) {
+  return lexicons[language] ??= readConjugatorData<Lexicon>(language)
 }
 
 export function formsAt(paradigm: Paradigm, key: string, person = 0): string[] {

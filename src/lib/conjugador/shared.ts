@@ -44,6 +44,33 @@ export const LANGUAGES = {
     study: '/practica/italiano/a2/gramatica/passato-prossimo-essere-a2',
     studyLabel: 'Practicar el passato prossimo',
   },
+  ruso: {
+    name: 'ruso',
+    label: 'Ruso',
+    code: 'ru',
+    examples: ['читать', 'прочитать', 'идти', 'быть'],
+    placeholder: 'Ej. читаю, прочитал o идти',
+    study: '/practica/ruso/a1/gramatica/presente-verbos',
+    studyLabel: 'Practicar el presente de los verbos',
+  },
+  japones: {
+    name: 'japonés',
+    label: 'Japonés',
+    code: 'ja',
+    examples: ['食べる', '行く', 'する', '来る'],
+    placeholder: 'Ej. 食べる, たべました o 行って',
+    study: '/practica/japones/a1/gramatica/masu-kei-conjugacion',
+    studyLabel: 'Practicar la conjugación en ます',
+  },
+  coreano: {
+    name: 'coreano',
+    label: 'Coreano',
+    code: 'ko',
+    examples: ['가다', '먹다', '하다', '듣다'],
+    placeholder: 'Ej. 가다, 먹었어요 o 들어요',
+    study: '/practica/coreano/a1/gramatica/haeyo-presente',
+    studyLabel: 'Practicar el presente cortés',
+  },
 } as const
 
 export type Language = keyof typeof LANGUAGES
@@ -57,7 +84,15 @@ export function normalizeLiteral(value: string) {
 }
 
 export function normalize(value: string) {
-  return normalizeLiteral(value).normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe')
+  return normalizeLiteral(value).normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').replace(/\u0301/g, '').normalize('NFC')
+    .replace(/œ/g, 'oe').replace(/ё/g, 'е')
+}
+
+export function normalizeSearchTerm(language: Language, value: string) {
+  if (language !== 'japones') return normalize(value)
+  // Accept katakana and keyboard halfwidth forms when a reading is stored in hiragana.
+  return normalize(value.normalize('NFKC').replace(/[ァ-ヶ]/gu, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60)))
 }
 
 const goingToContractions: Record<string, string> = {
@@ -66,7 +101,7 @@ const goingToContractions: Record<string, string> = {
 }
 
 export function normalizeQuery(language: Language, value: string) {
-  const normalized = normalize(value)
+  const normalized = normalizeSearchTerm(language, value)
   if (language !== 'ingles') return normalized
   return normalized.replace(/^to /, '')
     .replace(/^[a-z]+'[a-z]+(?= going to )/, (subject) => goingToContractions[subject] ?? subject)
@@ -82,12 +117,17 @@ export function conjugatorPath(language?: Language, verb?: string) {
 
 export const MAX_QUERY_LENGTH = 64
 
+export function minimumQueryLength(language: Language) {
+  return language === 'japones' || language === 'coreano' ? 1 : 2
+}
+
 export type VerbSuggestion = { lemma: string; gloss?: string; slug: string }
 export type VerbRow = { label: string; forms: string[]; searchForms?: string[] }
 export type VerbTable = { title: string; rows: VerbRow[]; note?: string }
 export type VerbGroup = { title: string; tables: VerbTable[]; note?: string }
 export type VerbEntry = {
   lemma: string
+  reading?: string
   gloss?: string
   note?: string
   aliases?: string[]

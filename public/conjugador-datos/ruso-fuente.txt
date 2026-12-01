@@ -1,0 +1,10 @@
+OpenRussian.org · flexiones y pares aspectuales de OpenRussian y sus colaboradores.
+https://en.openrussian.org/dictionary-data
+https://github.com/Badestrand/russian-dictionary/tree/50e210c4803237779cb562bc1abcea529066031c
+
+Formas adicionales de UniMorph ruso (fuente anterior: Wikipedia según UniMorph).
+https://github.com/unimorph/rus/tree/50dcabfd0a04bd4d187ffb0d5cdd54af94863dec
+Licencia original del complemento CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+WeLearn estructuró las flexiones y conservó las variantes registradas.
+La adaptación se distribuye con CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/

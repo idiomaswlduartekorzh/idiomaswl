@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { GET } from '../src/app/api/conjugador/route.ts'
 import { getVerb, searchVerbs, verbCount } from '../src/lib/conjugador/catalog.ts'
+import { LANGUAGES, normalize, verbSlug } from '../src/lib/conjugador/shared.ts'
 import type { Language } from '../src/lib/conjugador/shared.ts'
 
 function forms(language: Language, slug: string, title: string) {
@@ -151,4 +152,61 @@ test('Italian lookup supports auxiliary selection, agreement and pronominal verb
   assert.ok(forms('italiano', 'finire', 'Passato prossimo').includes('ho finito'))
   assert.ok(forms('italiano', 'finire', 'Passato prossimo').includes('è finita'))
   assert.deepEqual(forms('italiano', 'piovere', 'Passato prossimo').sort(), ['ha piovuto', 'è piovuto'])
+})
+
+test('Russian lookup keeps aspect, gender, motion and Cyrillic distinctions', () => {
+  assert.ok(verbCount('ruso') > 14_000)
+  assert.equal(searchVerbs('ruso', 'я чита́ю')[0]?.lemma, 'читать')
+  assert.equal(searchVerbs('ruso', 'буду читать')[0]?.lemma, 'читать')
+  assert.equal(searchVerbs('ruso', 'я бы прочитала')[0]?.lemma, 'прочитать')
+  assert.equal(searchVerbs('ruso', 'он шел')[0]?.lemma, 'идти')
+  assert.equal(searchVerbs('ruso', 'они учатся')[0]?.lemma, 'учиться')
+  assert.notEqual(normalize('поет'), normalize('пойет'))
+  assert.ok(forms('ruso', 'читать', 'Futuro compuesto').includes('буду читать'))
+  assert.ok(forms('ruso', 'прочитать', 'Futuro simple').includes('прочитаю'))
+  assert.ok(forms('ruso', 'прочитать', 'Participios').includes('прочитанный'))
+  assert.ok(!getVerb('ruso', 'прочитать')?.groups[0].tables.some((table) => table.title === 'Presente'))
+  assert.ok(forms('ruso', 'быть', 'Futuro simple').includes('будут'))
+})
+
+test('Japanese inflection uses readings, class exceptions and distinct dakuten', () => {
+  assert.ok(verbCount('japones') >= 25_000)
+  assert.equal(searchVerbs('japones', 'たべました')[0]?.lemma, '食べる')
+  assert.equal(searchVerbs('japones', 'ﾀﾍﾞﾏｼﾀ')[0]?.lemma, '食べる')
+  assert.equal(searchVerbs('japones', '行って')[0]?.lemma, '行く')
+  assert.equal(searchVerbs('japones', 'こなかった')[0]?.lemma, '来る')
+  assert.notEqual(normalize('かぐ'), normalize('かく'))
+  assert.deepEqual(forms('japones', '来る', 'Forma llana'), ['来る', '来ない', '来た', '来なかった'])
+  assert.deepEqual(forms('japones', 'する', 'Forma llana'), ['する', 'しない', 'した', 'しなかった'])
+  assert.ok(forms('japones', '泳ぐ', 'Forma て y aspecto').includes('泳いで'))
+  assert.ok(forms('japones', '帰る', 'Forma て y aspecto').includes('帰って'))
+  assert.ok(forms('japones', '勉強する', 'Forma cortés en ます').includes('勉強しました'))
+  assert.ok(forms('japones', 'ある', 'Forma llana').includes('ない'))
+  assert.ok(forms('japones', '愛する', 'Formas derivadas').includes('愛せる'))
+})
+
+test('Korean lookup respects levels of speech, irregular stems and single syllables', async () => {
+  assert.ok(verbCount('coreano') > 2_500)
+  assert.equal(searchVerbs('coreano', '먹었어요')[0]?.lemma, '먹다')
+  assert.ok(searchVerbs('coreano', '들어요').some((item) => item.lemma === '듣다'))
+  assert.equal(searchVerbs('coreano', '갈 거예요')[0]?.lemma, '가다')
+  assert.equal(searchVerbs('coreano', '가지 마세요')[0]?.lemma, '가다')
+  assert.equal(searchVerbs('coreano', '돼요')[0]?.lemma, '되다')
+  const response = GET(new Request('https://example.com/api/conjugador?' + new URLSearchParams({ idioma: 'coreano', q: '와' })))
+  assert.equal(response.status, 200)
+  assert.ok((await response.json()).some((item: { lemma: string }) => item.lemma === '오다'))
+  assert.ok(forms('coreano', '듣다', 'Presente').includes('듣습니다'))
+  assert.ok(forms('coreano', '가다', 'Honorífico presente').includes('가세요'))
+  assert.ok(forms('coreano', '예쁘다', 'Presente').includes('예뻐요'))
+  assert.ok(forms('coreano', '말다', 'Forma de diccionario y formas nominales').includes('맒'))
+  assert.ok(!getVerb('coreano', '예쁘다')?.groups.flatMap((group) => group.tables).some((table) => table.title === 'Imperativo'))
+})
+
+test('all language examples resolve by their displayed lemma and detail URL', () => {
+  for (const language of Object.keys(LANGUAGES) as Language[]) {
+    for (const lemma of LANGUAGES[language].examples) {
+      assert.equal(searchVerbs(language, lemma)[0]?.lemma, lemma, language)
+      assert.equal(getVerb(language, verbSlug(lemma))?.lemma, lemma, language)
+    }
+  }
 })
