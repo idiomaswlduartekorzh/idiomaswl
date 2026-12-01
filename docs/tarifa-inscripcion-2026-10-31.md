@@ -41,3 +41,9 @@ Para habilitar Bre-B en producción, el bucket privado `welearn-renewal-transfer
 La migración `20261201154754_renewal_retry_window.sql` reserva el plan y el importe de las nuevas órdenes de renovación durante 15 minutos. Una orden Bre-B se puede cancelar desde el navegador que la creó o desde la cuenta asociada si el estudiante todavía no transfirió. Si reportó el pago por error, la cancelación retira el aviso y permite volver a elegir inmediatamente. Los pagos pendientes de confirmación por Wompi mantienen el bloqueo. Los enlaces de Wompi emitidos antes del cambio conservan su vencimiento firmado.
 
 Una persona que sí transfirió puede reportar el comprobante después del vencimiento, dentro de la ventana de siete días. El equipo confirma el abono sin reabrir el cobro. El entorno local puede mostrar el QR bancario original si `COURSE_RENEWAL_BANK_DEMO_QR_PATH` apunta al archivo suministrado por WeLearn. Los mensajes y acciones de esa orden siguen siendo de prueba.
+
+## Transferencias en la inscripción de clases
+
+En `/precios` se puede elegir Wompi o Bre-B después de aceptar el reglamento y completar los datos. Ambos medios muestran el mismo total, incluidas las tarifas vigentes que correspondan. La opción Bre-B abre la orden con el QR original de Bancolombia y la llave copiable. Los abonos se verifican en el mismo panel de transferencias que las renovaciones.
+
+Las nuevas órdenes reservan el importe durante 15 minutos. Si el estudiante eligió Bre-B por error y aún no transfirió, puede cancelar y volver al mismo plan para elegir un medio de pago. Una transacción de Wompi pendiente o un abono reportado siguen en revisión después de vencer la reserva.

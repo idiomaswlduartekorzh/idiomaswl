@@ -5,7 +5,7 @@ import { getWompiServerConfig } from '@/lib/wompi/server';
 import { createWompiIntegritySignature } from '@/lib/wompi/security';
 import { wompiPrivateAuthorization } from '@/lib/wompi/validation';
 import { parseProviderPayment, type parseOrderInput } from './payment';
-import { TERMS_VERSION, COURSE_LEGAL_SNAPSHOT } from './terms';
+import { TERMS_VERSION, LEGACY_COURSE_TERMS_VERSION, COURSE_LEGAL_SNAPSHOT } from './terms';
 import { courseSalesEnabled } from './release';
 import { LEGACY_RENEWAL_TERMS_VERSION, RENEWAL_TERMS_VERSION } from './renewal';
 import { fulfillPaidCourseOrder } from './fulfillment.server';
@@ -68,15 +68,21 @@ function hashesMatch(value:string,expected:string) {
 export async function prepareCourseOrder(input:NonNullable<ReturnType<typeof parseOrderInput>>) {
   const config=getWompiServerConfig();
   if (process.env.VERCEL_ENV!=='production' && config.environment==='production') throw new Error('production_disabled_outside_production');
+  const acceptance = {
+    ...input.acceptance,
+    snapshot: COURSE_LEGAL_SNAPSHOT,
+    sha256: createHash('sha256').update(COURSE_LEGAL_SNAPSHOT).digest('hex'),
+    ...(input.paymentMethod === 'bre_b' ? { paymentMethod: input.paymentMethod, attemptId: input.idempotencyKey } : {}),
+  };
   const {data,error}=await createAdminClient().rpc('prepare_course_order_with_fee',{
     p_user:null,p_email:input.contact.studentEmail,p_access_hash:courseOrderAccessHash(input.idempotencyKey),p_key:input.idempotencyKey,p_environment:config.environment,p_offer:input.offerVersion,
-    p_selection:input.selection,p_contact:{...input.contact,acceptance:{...input.acceptance,snapshot:COURSE_LEGAL_SNAPSHOT,sha256:createHash('sha256').update(COURSE_LEGAL_SNAPSHOT).digest('hex')}},p_amount:input.amountInCents,p_classes:input.classes,p_terms:input.termsVersion,
+    p_selection:input.selection,p_contact:{...input.contact,acceptance},p_amount:input.amountInCents,p_classes:input.classes,p_terms:input.termsVersion,
   }).abortSignal(AbortSignal.timeout(10000));
   if(error){
-    const known=['open_order_exists','idempotency_conflict','order_rate_limit'].find(code=>error.message.includes(code));
+    const known=['open_order_exists','order_attempt_closed','idempotency_conflict','order_rate_limit'].find(code=>error.message.includes(code));
     throw new Error(known??'order_storage_unavailable');
   }
-  if(!data)throw new Error('order_storage_unavailable');
+  if(!data || data.renewal_payment_method !== input.paymentMethod)throw new Error('order_storage_unavailable');
   const fee=Number(data.enrollment_fee_in_cents);
   const platformFee=Number(data.platform_fee_in_cents);
   if(data.enrollment_fee_version!==ENROLLMENT_FEE_VERSION || ![0,ENROLLMENT_FEE_COP*100].includes(fee)
@@ -114,7 +120,7 @@ export async function checkoutForOrder(order:Record<string,unknown>,origin:strin
   if(order.renewal_payment_method==='bre_b')return {status:'bank_transfer'};
   const config=getWompiServerConfig();
   if(config.environment!==order.environment || (process.env.VERCEL_ENV!=='production'&&config.environment==='production')) throw new Error('environment_mismatch');
-  if (!courseSalesEnabled() || ![TERMS_VERSION,RENEWAL_TERMS_VERSION,LEGACY_RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
+  if (!courseSalesEnabled() || ![TERMS_VERSION,LEGACY_COURSE_TERMS_VERSION,RENEWAL_TERMS_VERSION,LEGACY_RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
   const state=await courseOrderState(String(order.id));
   if(state.status==='paid'||state.status==='review'||state.status==='pending') return {status:state.status};
   const expirationTime=new Date(String(order.expires_at)).toISOString();

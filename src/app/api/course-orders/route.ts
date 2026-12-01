@@ -1,7 +1,8 @@
 import { parseOrderInput } from '@/lib/course-pricing/payment';
-import { courseOrderCookie, courseSalesEnabled, courseUser, prepareCourseOrder } from '@/lib/course-pricing/payments.server';
+import { bankCancellationCookie, courseOrderCookie, courseSalesEnabled, courseUser, prepareCourseOrder } from '@/lib/course-pricing/payments.server';
 import { json, readBody, sameOrigin } from '@/lib/course-pricing/http.server';
 import { TERMS_VERSION } from '@/lib/course-pricing/terms';
+import { bankTransferDetails } from '@/lib/course-pricing/bank-transfer.server';
 export const runtime='nodejs';
 export async function POST(request:Request) {
   if(!sameOrigin(request))return json({message:'Solicitud no permitida.'},403);
@@ -13,12 +14,20 @@ export async function POST(request:Request) {
   const input=parseOrderInput(body);
   if(!input)return json({message:'Revisa tus datos y confirma las condiciones.'},400);
   try {
+    if (input.paymentMethod === 'bre_b' && !await bankTransferDetails()) {
+      return json({ message: 'La transferencia Bre-B está temporalmente fuera de servicio. Puedes seguir con Wompi.' }, 503);
+    }
     const order=await prepareCourseOrder(input);
-    return json({orderId:order.id},201,{'Set-Cookie':courseOrderCookie(order.id,input.idempotencyKey)});
+    const response = json({ orderId: order.id }, 201, { 'Set-Cookie': courseOrderCookie(order.id, input.idempotencyKey) });
+    if (input.paymentMethod === 'bre_b') {
+      response.headers.append('Set-Cookie', bankCancellationCookie(order.id, input.idempotencyKey));
+    }
+    return response;
   }catch(error){
     const code=error instanceof Error?error.message:'course_order_prepare_failed';
     console.error('[course-orders] unable to prepare order',{code});
-    if(code==='open_order_exists')return json({message:'Ya tienes una inscripción pendiente de pago con este correo. Vuelve a esa orden para pagar; si no la encuentras, escríbenos por WhatsApp para recuperarla.',code},409);
+    if(code==='open_order_exists')return json({message:'Ya hay una orden activa para este correo. Si elegiste Bre-B y aún no pagaste, cancélala desde la orden. La reserva de las nuevas órdenes vence a los 15 minutos. Si el pago está en proceso, espera la confirmación.',code},409);
+    if(code==='order_attempt_closed')return json({message:'Ese intento ya cerró. Vuelve a elegir cómo pagar.',code},409);
     if(code==='idempotency_conflict')return json({message:'Esta página conserva un intento anterior con datos distintos. Vuelve a la orden que se creó o contáctanos para recuperarla.',code},409);
     if(code==='order_rate_limit')return json({message:'Hubo varios intentos con este correo. Escríbenos por WhatsApp para ayudarte a completar el pago.',code},429);
     return json({

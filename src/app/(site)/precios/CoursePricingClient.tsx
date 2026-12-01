@@ -9,7 +9,7 @@ import {
 import CourseEnrollmentForm from './CourseEnrollmentForm';
 import styles from './course-pricing.module.css';
 
-export default function CoursePricingClient({ initialSelection, initialReviewing = false, corrected, salesEnabled }: { initialSelection: Selection; initialReviewing?: boolean; corrected: boolean; salesEnabled: boolean }) {
+export default function CoursePricingClient({ initialSelection, initialReviewing = false, corrected, salesEnabled, bankTransferAvailable }: { initialSelection: Selection; initialReviewing?: boolean; corrected: boolean; salesEnabled: boolean; bankTransferAvailable: boolean }) {
   const [selection, setSelection] = useState(initialSelection);
   const [reviewing, setReviewing] = useState(initialReviewing);
   const [copyStatus, setCopyStatus] = useState('');
@@ -120,9 +120,9 @@ export default function CoursePricingClient({ initialSelection, initialReviewing
           {platformFee > 0 && <div><dt>Plataforma de preparación para exámenes · pago único</dt><dd>{formatCOP(platformFee)} COP</dd></div>}
           <div><dt>Total de primera inscripción</dt><dd><strong>{formatCOP(plan.price + ENROLLMENT_FEE_COP + platformFee)} COP</strong></dd></div>
         </dl>
-        <p className={styles.small}>El total estimado incluye la tarifa de inscripción de $44.200 COP cuando corresponde. Si ya tienes compras previas, el valor definitivo se calcula con tu correo y se muestra antes de abrir Wompi. La plataforma para exámenes se paga una sola vez por estudiante.</p>
+        <p className={styles.small}>El total estimado incluye la tarifa de inscripción de $44.200 COP cuando corresponde. Si ya tienes compras previas, el valor definitivo se calcula con tu correo y se muestra en la orden antes de pagar. La plataforma para exámenes se paga una sola vez por estudiante.</p>
         <p className={styles.small}>El horario se coordina después del pago. La preparación de exámenes no incluye la inscripción al examen oficial.</p>
-        <CourseEnrollmentForm key={selectionPath(selection)} selection={selection} salesEnabled={salesEnabled} />
+        <CourseEnrollmentForm key={selectionPath(selection)} selection={selection} salesEnabled={salesEnabled} bankTransferAvailable={bankTransferAvailable} />
         <a className={styles.secondary} href={whatsappLink(selection)} target="_blank" rel="noopener noreferrer">Necesito orientación por WhatsApp <span aria-hidden="true">↗</span></a>
         <p className={styles.small}>Se abre el mensaje para que lo revises y lo envíes tú.</p>
         <div className={styles.actions}>
