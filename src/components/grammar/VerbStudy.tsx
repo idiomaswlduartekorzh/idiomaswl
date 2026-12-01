@@ -174,7 +174,7 @@ export function ConjugationTable({ table, language = 'frances', compact = false,
           </tbody>
         </table>
       </div>
-      {(verbs.length > 2 || compact && verbs.length > 1) && (
+      {verbs.length > 2 && (
         <span className={verbs.length > 4 ? tableStyles.wideScrollHint : tableStyles.scrollHint}>
           Desliza para ver todos los verbos <span aria-hidden="true">→</span>
         </span>

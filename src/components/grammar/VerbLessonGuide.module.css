@@ -197,6 +197,10 @@
   content: '';
 }
 
+.contextTable {
+  min-width: 0;
+}
+
 .contextTable :is(th, td) {
   overflow-wrap: anywhere;
 }
