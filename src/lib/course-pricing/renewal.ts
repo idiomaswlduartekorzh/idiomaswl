@@ -4,11 +4,12 @@ import { COURSE_TERMS } from './terms.ts';
 
 export const RENEWAL_PRIVACY_VERSION = 'course-privacy-20261201-v1';
 export const RENEWAL_PRIVACY_NOTICE = 'Autorizo a WeLearn a usar los datos de mi pago anterior y de esta solicitud para verificar el pago y gestionar mi renovación y mis clases. Esta autorización excluye el uso publicitario.';
-export const RENEWAL_TERMS_VERSION = 'course-20261201-v1';
+export const LEGACY_RENEWAL_TERMS_VERSION = 'course-20261201-v1';
+export const RENEWAL_TERMS_VERSION = 'course-20261201-v2';
 export const RENEWAL_TERMS = COURSE_TERMS.map(section =>
   section.title === 'Tu curso y tu pago' ? {
     title: 'Tu curso y tu pago',
-    text: 'Esta renovación conserva el plan de tu último pago verificado. Pagarás únicamente el precio del ciclo que aparece en tu orden, sin tarifa de inscripción ni un nuevo cobro de plataforma. Cada clase dura 100 minutos (dos sesiones de 50). El pago corresponde a un ciclo de cuatro semanas y no autoriza cobros automáticos. La preparación para exámenes no incluye la inscripción al examen oficial ni garantiza una calificación.',
+    text: 'Puedes conservar el plan y el precio del ciclo de tu último pago confirmado o elegir otro plan al precio vigente. La renovación cobra únicamente el ciclo que aparece en tu orden, sin tarifa de inscripción ni un nuevo cobro de plataforma. Cada clase dura 100 minutos (dos sesiones de 50). El pago corresponde a un ciclo de cuatro semanas y no autoriza cobros automáticos. La preparación para exámenes no incluye la inscripción al examen oficial ni garantiza una calificación.',
   } : { title: section.title, text: section.text }
 );
 export const RENEWAL_LEGAL_SNAPSHOT = JSON.stringify({
@@ -33,10 +34,19 @@ export function parseRenewalSigner(input: unknown) {
   return name.length >= 2 && name.length <= 100 && !/[\p{Cc}<>]/u.test(name) ? name : null;
 }
 
-export function renewalQuote(selection: Selection) {
+export type RenewalPaymentMethod = 'wompi' | 'bre_b';
+
+export type RenewalOffer = {
+  planId: string;
+  plan: string;
+  classes: number;
+  amountInCents: number;
+};
+
+export function renewalQuote(selection: Selection, previousAmountInCents?: number) {
   const { language, plan, classes } = selectionDetails(selection);
   return {
     language: language.name, objective: objectiveLabel(selection.objective),
-    plan: plan.name, weekly: plan.weekly, classes, amountInCents: plan.price * 100,
+    planId: plan.id, plan: plan.name, classes, amountInCents: previousAmountInCents ?? plan.price * 100,
   };
 }

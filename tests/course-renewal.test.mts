@@ -21,6 +21,7 @@ test('renewal quotes use only the current cycle price for the verified plan and 
     assert.equal(quote.classes, plan.weekly * 4);
     assert.equal(quote.objective, 'IELTS Academic');
   }
+  assert.equal(renewalQuote(DEFAULT_SELECTION, 49500000).amountInCents, 49500000);
   assert.throws(() => renewalQuote({ ...DEFAULT_SELECTION, plan: 'invented' }));
   const orderTerms = JSON.parse(RENEWAL_LEGAL_SNAPSHOT);
   assert.match(orderTerms.sections[1].text, /sin tarifa de inscripción ni un nuevo cobro de plataforma/);

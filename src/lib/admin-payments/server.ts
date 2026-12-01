@@ -344,7 +344,9 @@ function mapLedgerRow(row: Record<string, unknown>): AdminPaymentLedgerRow | nul
     amountInCents,
     currency: 'COP',
     status: row.status as AdminPaymentLedgerStatus,
-    paymentMethodType: typeof row.payment_method_type === 'string' ? row.payment_method_type : null,
+    paymentMethodType: typeof row.provider_id === 'string' && row.provider_id.startsWith('BREB-')
+      ? 'Bre-B'
+      : typeof row.payment_method_type === 'string' ? row.payment_method_type : null,
     environment: row.environment as WompiEnvironment,
     createdAt: row.created_at,
     observedAt: row.observed_at,

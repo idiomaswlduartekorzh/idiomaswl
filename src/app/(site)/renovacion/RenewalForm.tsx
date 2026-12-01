@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { formatCOP, type Selection } from '@/lib/course-pricing/catalog';
-import { RENEWAL_TERMS, RENEWAL_TERMS_VERSION, RENEWAL_PRIVACY_VERSION, RENEWAL_PRIVACY_NOTICE, type renewalQuote } from '@/lib/course-pricing/renewal';
+import { formatCOP, PLANS } from '@/lib/course-pricing/catalog';
+import { RENEWAL_TERMS, RENEWAL_TERMS_VERSION, RENEWAL_PRIVACY_VERSION, RENEWAL_PRIVACY_NOTICE, type RenewalOffer } from '@/lib/course-pricing/renewal';
 import receipt from '../inscripcion/course-order.module.css';
 import styles from './renewal.module.css';
 
-type Offer = { selection: Selection; quote: ReturnType<typeof renewalQuote> };
-type Step = { kind: 'search' } | { kind: 'code'; id: string } | { kind: 'plan'; id: string; offer: Offer };
+type Match = { id: string; offer: RenewalOffer; transferAvailable: boolean };
 const supportUrl = 'https://wa.me/573005004253?text=' + encodeURIComponent('Hola, necesito ayuda con la renovación de mi plan en WeLearn.');
 
 async function post<T>(body: Record<string, unknown>): Promise<T> {
@@ -22,15 +21,17 @@ async function post<T>(body: Record<string, unknown>): Promise<T> {
 }
 
 export default function RenewalForm() {
-  const [step, setStep] = useState<Step>({ kind: 'search' });
+  const [offer, setOffer] = useState<Match | null>(null);
   const [lookup, setLookup] = useState({ name: '', email: '', phone: '' });
+  const [changingPlan, setChangingPlan] = useState(false);
+  const [planId, setPlanId] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const focusTarget = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (step.kind !== 'search') focusTarget.current?.focus();
-  }, [step.kind]);
+    if (offer) heading.current?.focus();
+  }, [offer]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,26 +40,29 @@ export default function RenewalForm() {
     setBusy(true);
     setMessage('');
     try {
-      if (step.kind === 'search') {
+      if (!offer) {
         const fields = { name: String(form.get('name')), email: String(form.get('email')), phone: String(form.get('phone')) };
         setLookup(fields);
-        const { challengeId } = await post<{ challengeId: string }>({ action: 'search', ...fields });
-        setStep({ kind: 'code', id: challengeId });
-      } else if (step.kind === 'code') {
-        const offer = await post<Offer>({ action: 'verify', challengeId: step.id, code: form.get('code') });
-        setStep({ kind: 'plan', id: step.id, offer });
+        setOffer(await post<Match>({ action: 'lookup', ...fields }));
       } else {
-        const { orderId } = await post<{ orderId: string }>({
-          action: 'confirm',
-          challengeId: step.id,
-          selection: step.offer.selection,
-          amountInCents: step.offer.quote.amountInCents,
-          signer: form.get('signer'),
-          acceptedTerms: form.has('terms') ? RENEWAL_TERMS_VERSION : null,
-          acceptedPrivacy: form.has('privacy') ? RENEWAL_PRIVACY_VERSION : null,
-          acceptedAdult: form.has('adult'),
+        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        const choice = submitter instanceof HTMLButtonElement ? submitter.value : 'same';
+        const change = choice.startsWith('change');
+        const newPlan = change ? PLANS.find(plan => plan.id === planId) : undefined;
+        if (change && !newPlan) throw new Error('Elige un plan para continuar.');
+        const accepted = form.has('consent');
+        const { orderId, checkoutUrl } = await post<{ orderId: string; checkoutUrl?: string }>({
+          action: 'checkout',
+          lookupId: offer.id,
+          planId: newPlan?.id,
+          paymentMethod: choice.endsWith('-bre_b') ? 'bre_b' : 'wompi',
+          amountInCents: newPlan ? newPlan.price * 100 : offer.offer.amountInCents,
+          signer: String(form.get('signer') || '').trim() || lookup.name,
+          acceptedTerms: accepted ? RENEWAL_TERMS_VERSION : null,
+          acceptedPrivacy: accepted ? RENEWAL_PRIVACY_VERSION : null,
+          acceptedAdult: accepted,
         });
-        window.location.assign('/inscripcion?orden=' + encodeURIComponent(orderId));
+        window.location.assign(checkoutUrl || '/inscripcion?orden=' + encodeURIComponent(orderId));
         return;
       }
     } catch (error) {
@@ -67,70 +71,100 @@ export default function RenewalForm() {
     setBusy(false);
   }
 
-  const quote = step.kind === 'plan' ? step.offer.quote : null;
+  const otherPlans = offer ? PLANS.filter(plan => plan.id !== offer.offer.planId) : [];
 
   return <div className={receipt.page}>
     <div className={receipt.shell}>
       <header className={receipt.heading}>
         <h1>Renueva tus clases</h1>
-        <p className={receipt.courseName}>Continúa con tu plan por cuatro semanas más.</p>
+        <p className={receipt.courseName}>Elige cómo quieres seguir con WeLearn.</p>
       </header>
-      <form className={`${receipt.receipt} ${styles.form}`} key={step.kind} onSubmit={submit} aria-busy={busy}>
-        {step.kind === 'search' && <>
-          <h2>Identifícate</h2>
-          <p className={styles.hint}>Ingresa tu nombre, correo o teléfono para encontrar tu plan.</p>
-          <label className={styles.field}>Nombre completo
-            <input name="name" autoComplete="name" maxLength={100} defaultValue={lookup.name} />
-          </label>
-          <label className={styles.field}>Correo electrónico
-            <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={lookup.email} />
-          </label>
-          <label className={styles.field}>Teléfono o WhatsApp
-            <input type="tel" name="phone" autoComplete="tel" maxLength={30} defaultValue={lookup.phone} />
-          </label>
-        </>}
-        {step.kind === 'code' && <>
-          <h2 ref={focusTarget} tabIndex={-1}>Verifica tu correo</h2>
-          <p className={styles.hint}>Si encontramos un pago con esos datos, enviaremos un código al correo registrado en ese pago. Revisa también la carpeta de spam.</p>
-          <label className={styles.field}>Código de seis dígitos
-            <input className={styles.code} name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required />
-          </label>
-        </>}
-        {quote && <>
-          <h2 ref={focusTarget} tabIndex={-1}>¿Sigues con el mismo plan?</h2>
-          <p className={styles.hint}>Encontramos tu plan <strong>{quote.plan}</strong> de {quote.language} · {quote.objective}.</p>
-          <dl className={`${receipt.breakdown} ${styles.breakdown}`}>
-            <div><dt>Clases en cuatro semanas</dt><dd>{quote.classes}</dd></div>
-            <div><dt>Inscripción</dt><dd>$0 COP</dd></div>
-            <div className={styles.total}><dt>Total del ciclo</dt><dd>{formatCOP(quote.amountInCents / 100)} COP</dd></div>
-          </dl>
-          <details className={`${receipt.terms} ${styles.terms}`}>
-            <summary>Leer las condiciones de renovación <span className={receipt.chevron} aria-hidden="true">⌄</span></summary>
-            <div className={receipt.termsBody}>
-              {RENEWAL_TERMS.map(section => <div key={section.title}>
-                <h3>{section.title}</h3><p>{section.text}</p>
-              </div>)}
-            </div>
-          </details>
-          <label className={styles.field}>Firma con tu nombre completo
-            <input name="signer" autoComplete="name" minLength={2} maxLength={100} required />
-          </label>
-          <label className={styles.check}><input type="checkbox" name="terms" required /> <span>Leí y acepto las condiciones de renovación.</span></label>
-          <label className={styles.check}><input type="checkbox" name="adult" required /> <span>Soy mayor de edad y tengo autorización para contratar las clases.</span></label>
-          <label className={styles.check}><input type="checkbox" name="privacy" required /> <span>{RENEWAL_PRIVACY_NOTICE}</span></label>
-        </>}
+
+      {!offer ? <form className={`${receipt.receipt} ${styles.form}`} onSubmit={submit} aria-busy={busy}>
+        <h2>Identifícate</h2>
+        <p className={styles.hint}>Ingresa tu nombre, correo y teléfono para encontrar tu plan.</p>
+        <label className={styles.field}>Nombre completo
+          <input name="name" autoComplete="name" minLength={2} maxLength={100} defaultValue={lookup.name} required />
+        </label>
+        <label className={styles.field}>Correo electrónico
+          <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={lookup.email} required />
+        </label>
+        <label className={styles.field}>Teléfono o WhatsApp
+          <input type="tel" name="phone" autoComplete="tel" maxLength={30} defaultValue={lookup.phone} required />
+        </label>
         {message && <p className={styles.error} role="alert">{message}</p>}
         <button className={receipt.primary} type="submit" disabled={busy}>
-          {busy ? 'Un momento…' : step.kind === 'search' ? 'Continuar' : step.kind === 'code' ? 'Ver mi plan' : 'Sí, renovar este plan'}
-          <span aria-hidden="true">→</span>
+          {busy ? 'Un momento…' : 'Continuar'} <span aria-hidden="true">→</span>
         </button>
-        {step.kind === 'plan' && <p className={styles.hint}>Pago único por este ciclo.</p>}
-      </form>
+      </form> : <form className={styles.form} onSubmit={submit} aria-busy={busy} key={offer.id}>
+        <h2 ref={heading} tabIndex={-1}>¿Cómo quieres continuar?</h2>
+        <div className={styles.cards}>
+          <section className={styles.card} aria-labelledby="keep-plan-title">
+            <h3 id="keep-plan-title">Continuar con mi plan</h3>
+            <p className={styles.hint}>{offer.offer.plan} · {offer.offer.classes} clases en cuatro semanas</p>
+            <p className={styles.price}>{formatCOP(offer.offer.amountInCents / 100)} <small>COP</small></p>
+            <div className={styles.paymentChoices}>
+              <button className={receipt.primary} type="submit" value="same" disabled={busy}>
+                {busy ? 'Un momento…' : 'Pagar con Wompi'} <span aria-hidden="true">→</span>
+              </button>
+              {offer.transferAvailable && <button className={styles.outline} type="submit" value="same-bre_b" disabled={busy}>
+                Transferir por Bre-B
+              </button>}
+            </div>
+          </section>
+          <section className={styles.card} aria-labelledby="change-plan-title">
+            <h3 id="change-plan-title">Cambiar de plan</h3>
+            <p className={styles.hint}>Elige cuántas clases quieres tomar por semana.</p>
+            <button className={styles.outline} type="button" disabled={busy}
+              aria-expanded={changingPlan} aria-controls="other-plans" onClick={() => setChangingPlan(current => !current)}>
+              {changingPlan ? 'Ocultar planes' : 'Ver planes disponibles'}
+            </button>
+          </section>
+        </div>
+
+        {changingPlan && <fieldset className={styles.planChoices} id="other-plans">
+          <legend>Planes para tu próximo ciclo</legend>
+          {otherPlans.map(plan => <label className={styles.planOption} key={plan.id}>
+            <input type="radio" name="new-plan" value={plan.id} checked={planId === plan.id} disabled={busy} onChange={() => setPlanId(plan.id)} />
+            <span><strong>{plan.name}</strong><small>{plan.weekly * 4} clases en cuatro semanas</small></span>
+            <strong>{formatCOP(plan.price)} COP</strong>
+          </label>)}
+          <div className={styles.paymentChoices}>
+            <button className={receipt.primary} type="submit" value="change" disabled={busy || !planId}>
+              {busy ? 'Un momento…' : 'Pagar mi nuevo plan con Wompi'} <span aria-hidden="true">→</span>
+            </button>
+            {offer.transferAvailable && <button className={styles.outline} type="submit" value="change-bre_b" disabled={busy || !planId}>
+              Transferir por mi nuevo plan
+            </button>}
+          </div>
+        </fieldset>}
+
+        <details className={`${receipt.terms} ${styles.terms}`}>
+          <summary>Condiciones de renovación <span className={receipt.chevron} aria-hidden="true">⌄</span></summary>
+          <div className={receipt.termsBody}>
+            {RENEWAL_TERMS.map(section => <div key={section.title}><h3>{section.title}</h3><p>{section.text}</p></div>)}
+            <h3>Autorización de datos</h3>
+            <p>{RENEWAL_PRIVACY_NOTICE}</p>
+          </div>
+        </details>
+        <label className={styles.check}>
+          <input type="checkbox" name="consent" required />
+          <span>Soy mayor de edad, puedo contratar las clases y acepto las condiciones y la autorización de datos.</span>
+        </label>
+        <details className={styles.signer}>
+          <summary>¿Firma otra persona?</summary>
+          <label className={styles.field}>Nombre completo de quien acepta
+            <input name="signer" autoComplete="name" minLength={2} maxLength={100} />
+          </label>
+        </details>
+        <p className={styles.hint}>Pago único por el ciclo. Inscripción $0.</p>
+        {message && <p className={styles.error} role="alert">{message}</p>}
+      </form>}
       <nav className={receipt.footerActions} aria-label="Opciones de renovación">
-        {step.kind !== 'search' && <button type="button" disabled={busy} onClick={() => { setMessage(''); setStep({ kind: 'search' }); }}>
-          {step.kind === 'code' ? 'Cambiar datos o pedir otro código' : 'Buscar otro pago'}
-        </button>}
-        <a href={supportUrl} target="_blank" rel="noreferrer">{step.kind === 'plan' ? 'Quiero cambiar de plan' : 'Ayuda por WhatsApp'}</a>
+        {offer && <button type="button" disabled={busy} onClick={() => {
+          setOffer(null); setChangingPlan(false); setPlanId(''); setMessage('');
+        }}>Cambiar mis datos</button>}
+        <a href={supportUrl} target="_blank" rel="noreferrer">Ayuda por WhatsApp</a>
       </nav>
     </div>
   </div>;

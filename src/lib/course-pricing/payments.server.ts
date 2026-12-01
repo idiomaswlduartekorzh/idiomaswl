@@ -7,7 +7,7 @@ import { wompiPrivateAuthorization } from '@/lib/wompi/validation';
 import { parseProviderPayment, type parseOrderInput } from './payment';
 import { TERMS_VERSION, COURSE_LEGAL_SNAPSHOT } from './terms';
 import { courseSalesEnabled } from './release';
-import { RENEWAL_TERMS_VERSION } from './renewal';
+import { LEGACY_RENEWAL_TERMS_VERSION, RENEWAL_TERMS_VERSION } from './renewal';
 import { fulfillPaidCourseOrder } from './fulfillment.server';
 import { ENROLLMENT_FEE_COP, ENROLLMENT_FEE_VERSION, EXAM_PLATFORM_FEE_COP, EXAM_PLATFORM_FEE_VERSION, hasExamObjective } from './catalog';
 
@@ -84,9 +84,10 @@ export async function courseOrderState(orderId:string) {
   return { status:jobs.data.some(j=>j.kind==='financial_review')?'review':approved.length && enrollment.data?'paid':payments.data.some(p=>p.status==='PENDING')?'pending':payments.data.length?'not_completed':'created', payments:payments.data };
 }
 export async function checkoutForOrder(order:Record<string,unknown>,origin:string) {
+  if(order.renewal_payment_method==='bre_b')return {status:'bank_transfer'};
   const config=getWompiServerConfig();
   if(config.environment!==order.environment || (process.env.VERCEL_ENV!=='production'&&config.environment==='production')) throw new Error('environment_mismatch');
-  if (!courseSalesEnabled() || ![TERMS_VERSION,RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
+  if (!courseSalesEnabled() || ![TERMS_VERSION,RENEWAL_TERMS_VERSION,LEGACY_RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
   const state=await courseOrderState(String(order.id));
   if(state.status==='paid'||state.status==='review'||state.status==='pending') return {status:state.status};
   const expirationTime=new Date(String(order.expires_at)).toISOString();

@@ -1,9 +1,7 @@
-import { after } from 'next/server';
 import { json, readBody, sameOrigin, validOrderId } from '@/lib/course-pricing/http.server';
 import { courseSalesEnabled } from '@/lib/course-pricing/release';
-import { hasRenewalProof, prepareRenewal, renewalProofCookie, requestRenewal, sendRenewalCode, verifyRenewal } from '@/lib/course-pricing/renewal.server';
+import { hasRenewalProof, lookupRenewal, prepareRenewal, renewalProofCookie } from '@/lib/course-pricing/renewal.server';
 import { parseRenewalLookup, parseRenewalSigner, RENEWAL_TERMS_VERSION, RENEWAL_PRIVACY_VERSION } from '@/lib/course-pricing/renewal';
-import type { Selection } from '@/lib/course-pricing/catalog';
 
 export const runtime = 'nodejs';
 
@@ -21,48 +19,43 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (body.action === 'search') {
+    if (body.action === 'lookup') {
       const lookup = parseRenewalLookup(body);
-      if (!lookup) return json({ message: 'Escribe al menos un dato válido de tu último pago.' }, 400);
-      const { id, code, recipient } = await requestRenewal(lookup, request);
-      if (recipient) after(async () => {
-        try { await sendRenewalCode(recipient, code, id); }
-        catch { console.error('[course-renewals] verification email failed'); }
-      });
-      return json({ challengeId: id }, 202);
+      if (!lookup?.name || !lookup.email || !lookup.phone) return json({ message: 'Escribe tu nombre completo, correo y teléfono.' }, 400);
+      const found = await lookupRenewal(lookup, request);
+      if (!found) return json({ message: 'Revisa que los datos sean los que usaste con WeLearn. Si necesitas ayuda para encontrar tu plan, escríbenos por WhatsApp.' }, 404);
+      return json(found, 200, { 'Set-Cookie': renewalProofCookie(found.id) });
     }
 
-    const id = body.challengeId;
-    if (typeof id !== 'string' || !validOrderId(id)) {
-      return json({ message: 'Vuelve a buscar tu pago para solicitar un código.' }, 400);
+    if (body.action !== 'checkout') {
+      return json({ message: 'Actualizamos la renovación. Recarga la página para continuar.' }, 409);
     }
 
-    if (body.action === 'verify') {
-      if (typeof body.code !== 'string' || !/^\d{6}$/.test(body.code)) {
-        return json({ message: 'Escribe los seis dígitos del código.' }, 400);
-      }
-      const result = await verifyRenewal(id, body.code);
-      if (!result) return json({ message: 'El código es incorrecto, venció o agotaste los intentos. Revisa el correo o solicita otro código.' }, 403);
-      return json(result, 200, { 'Set-Cookie': renewalProofCookie(id) });
+    const id = body.lookupId;
+    if (typeof id !== 'string' || !validOrderId(id) || !hasRenewalProof(id, request)) {
+      return json({ message: 'Vuelve a ingresar tus datos para continuar.' }, 403);
     }
 
-    if (body.action === 'confirm') {
-      if (!hasRenewalProof(id, request)) return json({ message: 'Vuelve a verificar el código antes de pagar.' }, 403);
-      const signer = parseRenewalSigner(body.signer);
-      if (!signer || !body.selection || typeof body.selection !== 'object' || !Number.isSafeInteger(body.amountInCents) ||
-          body.acceptedTerms !== RENEWAL_TERMS_VERSION || body.acceptedPrivacy !== RENEWAL_PRIVACY_VERSION || body.acceptedAdult !== true) {
-        return json({ message: 'Confirma el plan, firma con tu nombre completo y acepta las condiciones.' }, 400);
-      }
-      const order = await prepareRenewal({ id, signer, selection: body.selection as Selection, amountInCents: body.amountInCents as number });
-      return json({ orderId: order.orderId }, 201, { 'Set-Cookie': order.cookie });
+    const signer = parseRenewalSigner(body.signer);
+    const method = body.paymentMethod ?? 'wompi';
+    if ((method !== 'wompi' && method !== 'bre_b') || !signer || !Number.isSafeInteger(body.amountInCents) || body.acceptedTerms !== RENEWAL_TERMS_VERSION ||
+        body.acceptedPrivacy !== RENEWAL_PRIVACY_VERSION || body.acceptedAdult !== true ||
+        (body.planId !== undefined && typeof body.planId !== 'string')) {
+      return json({ message: 'Acepta las condiciones para continuar al pago.' }, 400);
     }
-    return json({ message: 'Revisa los datos del formulario.' }, 400);
+
+    const order = await prepareRenewal({
+      id, signer, method, planId: body.planId as string | undefined,
+      amountInCents: body.amountInCents as number, origin: request.headers.get('origin')!,
+    });
+    return json({ orderId: order.orderId, checkoutUrl: order.checkoutUrl }, 201, { 'Set-Cookie': order.cookie });
   } catch (error) {
     const code = error instanceof Error ? error.message : '';
+    if (code === 'bank_transfer_unavailable') return json({ message: 'La transferencia está temporalmente fuera de servicio. Puedes pagar con Wompi.' }, 503);
     if (code === 'renewal_rate_limit') return json({ message: 'Hubo varios intentos. Espera un momento o escríbenos por WhatsApp.' }, 429);
-    if (code === 'renewal_verification_required') return json({ message: 'La verificación venció. Solicita otro código para continuar.' }, 403);
+    if (code === 'renewal_verification_required') return json({ message: 'La consulta venció. Vuelve a ingresar tus datos para continuar.' }, 403);
     if (code === 'renewal_source_changed' || code === 'renewal_quote_changed') {
-      return json({ message: 'El plan o el estado de pago cambió. Vuelve a buscar tu último pago.' }, 409);
+      return json({ message: 'El plan o el precio cambió. Vuelve a ingresar tus datos para consultarlo.' }, 409);
     }
     if (code === 'open_order_exists' || code === 'renewal_payment_review') {
       return json({ message: 'Ya hay una orden abierta o un pago en revisión. Escríbenos por WhatsApp antes de pagar.' }, 409);

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatCOP, objectiveLabel, LANGUAGES, PLANS, type Selection } from '@/lib/course-pricing/catalog';
 import styles from './course-order.module.css';
+import BankTransferPanel from './BankTransferPanel';
 
 type Order = {
   id: string;
@@ -19,8 +20,9 @@ type Order = {
   signedBy: string | null;
   termsVersion: string;
   legalSnapshot: string | null;
+  paymentMethod?: 'wompi' | 'bre_b';
 };
-type Result = { order?: Order; status?: string };
+type Result = { order?: Order; status?: string; transfer?: { key: string; demo: boolean } | null; transferDemo?: boolean };
 type LegalSection = { title: string; text: string };
 
 function acceptedSections(snapshot: string | null): LegalSection[] {
@@ -106,11 +108,13 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
     pending: 'Estamos confirmando tu pago',
     not_completed: 'El pago no se completó',
     review: 'Estamos revisando tu pago',
+    transfer_review: 'Transferencia por confirmar',
     expired: 'La ventana de pago venció',
   };
   const order = result.order;
   const status = result.status ?? 'created';
   const isRenewal = order?.feeReason === 'verified_renewal';
+  const isBankTransfer = order?.paymentMethod === 'bre_b';
   const sections = acceptedSections(order?.legalSnapshot ?? null);
   const coursePrice = order ? (order.amountInCents - order.enrollmentFeeInCents - order.platformFeeInCents) / 100 : 0;
   const examFeeApplies = order?.selection.objective !== 'general' && order?.platformFeeReason !== 'legacy';
@@ -150,7 +154,12 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
         <section className={styles.nextStep} aria-label="Siguiente paso">
           {status === 'paid' && <p>Ahora coordinaremos contigo el horario de las clases. El pago está registrado; no necesitas volver a pagar.</p>}
           {(status === 'pending' || status === 'review') && <p>Conservamos tu orden. No hagas otro pago mientras revisamos el actual.</p>}
-          {['created', 'not_completed'].includes(status) && <button type="button" className={styles.primary} disabled={busy} onClick={pay}>Pagar con Wompi <span aria-hidden="true">→</span></button>}
+          {!isBankTransfer && ['created', 'not_completed'].includes(status) && <button type="button" className={styles.primary} disabled={busy} onClick={pay}>Pagar con Wompi <span aria-hidden="true">→</span></button>}
+          {order && isBankTransfer && ['created', 'transfer_review'].includes(status) && <BankTransferPanel
+            orderId={order.id} reference={order.reference} amountInCents={order.amountInCents} details={result.transfer ?? null}
+            reported={status === 'transfer_review'} demo={!!result.transferDemo}
+            onReport={() => setResult(current => ({ ...current, status: 'transfer_review' }))}
+          />}
           {supportUrl && <a className={styles.support} href={supportUrl} target="_blank" rel="noopener noreferrer">¿Necesitas ayuda? Escríbenos</a>}
         </section>
 
