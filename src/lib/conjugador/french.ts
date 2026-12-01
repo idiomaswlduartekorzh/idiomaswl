@@ -33,12 +33,14 @@ const reflexives: Record<string, string> = {
   'se réjouir': 'alegrarse', 'se renseigner': 'informarse', 'se repentir': 'arrepentirse',
   'se résigner': 'resignarse', 'se servir': 'servirse / utilizar', 'se soigner': 'cuidarse',
   'se soucier': 'preocuparse', 'se taire': 'callarse', 's’agir': 'tratarse',
+  's’inscrire': 'inscribirse', 'se rendre': 'dirigirse / entregarse', 'se sentir': 'sentirse',
+  'se rencontrer': 'encontrarse', 'se marier': 'casarse',
 }
 const glosses: Record<string, string> = {
   être: 'ser / estar', avoir: 'tener / haber', aller: 'ir', venir: 'venir', parler: 'hablar',
   manger: 'comer', aimer: 'amar / gustar', jouer: 'jugar / tocar', faire: 'hacer',
   pouvoir: 'poder', dire: 'decir', voir: 'ver', vouloir: 'querer',
-  savoir: 'saber', falloir: 'hacer falta', pleuvoir: 'llover', prendre: 'tomar',
+  savoir: 'saber', falloir: 'hacer falta', pleuvoir: 'llover', neiger: 'nevar', prendre: 'tomar',
   apprendre: 'aprender', attendre: 'esperar', comprendre: 'entender', asseoir: 'sentar',
   lire: 'leer', mettre: 'poner', boire: 'beber', écrire: 'escribir', travailler: 'trabajar',
   sortir: 'salir / sacar', monter: 'subir', descendre: 'bajar', partir: 'partir / irse',
@@ -129,7 +131,7 @@ export function frenchEntry(lemma: string): VerbEntry {
   const base = baseOf(lemma)
   const { paradigms } = readFrenchLexicon()
   const paradigm = paradigmFor(base)
-  const impersonal = base === 'falloir' || lemma === 's’agir'
+  const impersonal = base === 'falloir' || base === 'neiger' || lemma === 's’agir'
   const elides = (word: string) => !aspiratedH.has(base) || !/^h/iu.test(word)
   const formsAt = (tense: Tense, i: number) => {
     if (impersonal && tense !== 'W' && tense !== 'G' && tense !== 'K' && i !== 2) return []
@@ -144,7 +146,7 @@ export function frenchEntry(lemma: string): VerbEntry {
 
   function finiteRows(forms: (person: number, subject: string) => string[], subjunctive = false): VerbRow[] {
     return subjects.flatMap((_, person) => {
-      const options = impersonal && person === 2 ? ['il'] : subjectOptions[person]
+      const options = (impersonal || base === 'pleuvoir') && person === 2 ? ['il'] : subjectOptions[person]
       const words = new Set<string>()
       const shown = new Set<string>()
       const searchForms = new Set<string>()
@@ -170,8 +172,10 @@ export function frenchEntry(lemma: string): VerbEntry {
 
   const pastParticiple = formsAt('K', 0)[0]
   const auxiliaries = reflexive || etre.has(base) ? ['être'] : dual.has(base) ? ['être', 'avoir'] : ['avoir']
+  const indirectReflexive = lemma === 'se rappeler'
   const agreement = auxiliaries.includes('être') && Boolean(pastParticiple)
-  const agreementNote = 'Con être, ajusta el participio al sujeto. En los pronominales, el contexto puede cambiar la concordancia.'
+  const agreementNote = indirectReflexive ? 'El participio concuerda con el complemento directo si va antes del verbo.'
+    : 'Con être, ajusta el participio al sujeto. En los pronominales, el contexto puede cambiar la concordancia.'
   const dualNote = 'El auxiliar puede cambiar según el sentido o la construcción.'
 
   function agreeingParticiples(person: number, subject: string) {
@@ -188,7 +192,7 @@ export function frenchEntry(lemma: string): VerbEntry {
     return auxiliaries.flatMap((aux) => {
       const form = paradigms[aux][tense]?.[i]
       if (!form || form === 'NA') return []
-      const participles = aux === 'avoir' ? [pastParticiple] : agreeingParticiples(i, subject)
+      const participles = aux === 'avoir' || indirectReflexive ? [pastParticiple] : agreeingParticiples(i, subject)
       return [...new Set(participles)].map((participle) => form + ' ' + participle)
     })
   }

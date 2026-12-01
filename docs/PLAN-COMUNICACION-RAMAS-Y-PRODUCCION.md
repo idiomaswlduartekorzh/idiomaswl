@@ -5,6 +5,13 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Conjugador de cinco idiomas — 1 de diciembre de 2026
+
+- Estado `EN_VALIDACION`. Entrega local de Codex en `codex/conjugador-en-fr`, con base de `origin/main@7bda8a628`.
+- `/conjugador` y `/api/conjugador` cubren 41.060 verbos de inglés, francés, alemán, portugués de Brasil e italiano. La entrada en Herramientas y el sitemap enlazan los cinco idiomas. Los catálogos de UniMorph, German Verbs Database y Wikizionario incluyen sus atribuciones y licencias.
+- Pasaron diez pruebas de regresión, la auditoría estructural del catálogo completo, la comprobación de índices, ESLint y TypeScript de los archivos afectados. Pasaron los controles de catálogo, navegación y SEO. El recorrido en Chromium abrió una ficha por idioma desde una forma conjugada y comprobó los tres idiomas nuevos a 390 px.
+- La validación global de TypeScript quedó pendiente por memoria local. La compilación de producción y la integración quedan pendientes. La entrega está disponible en la vista previa local.
+
 ## Revisión visual de Matecraft — 27 de noviembre de 2026
 
 - Trabajo `chess-ui-320px-fix-20261127`, responsable Codex. Estado

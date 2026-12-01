@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { language, entry, slug, hub } = await readRoute(params)
   const name = LANGUAGES[language].name
   const title = entry ? 'Conjugación de ' + entry.lemma + ' en ' + name + ' | WeLearn'
-    : (hub ? 'Conjugador de inglés y francés' : 'Conjugador de verbos en ' + name) + ' | WeLearn'
+    : (hub ? 'Conjugador de verbos en 5 idiomas' : 'Conjugador de verbos en ' + name) + ' | WeLearn'
   const description = entry
     ? 'Consulta los tiempos y las formas del verbo ' + entry.lemma + ' en ' + name + '.'
     : 'Busca un infinitivo o una forma conjugada y consulta sus tiempos verbales con el conjugador gratuito de WeLearn.'
@@ -78,7 +78,7 @@ function Conjugation({ entry, language }: { entry: VerbEntry; language: Language
             {group.tables.map((table) => (
               <div className={styles.tableCard} key={table.title}>
                 <table>
-                  <caption lang={language === 'frances' ? 'fr' : undefined}>{table.title}</caption>
+                  <caption lang={language === 'ingles' ? undefined : lang.code}>{table.title}</caption>
                   <tbody>
                     {table.rows.map((row) => (
                       <tr key={row.label}>
@@ -113,7 +113,7 @@ export default async function Conjugador({ params }: Props) {
             <div>
               <h1 id="conjugador-titulo">{hub ? 'Conjugador de verbos' : entry ? 'Conjugación de ' : 'Conjugador de '}{entry
                 ? <span lang={lang.code}>{entry.lemma}</span> : !hub && <span>{lang.name}</span>}</h1>
-              <p>Consulta los tiempos y las formas de los verbos en inglés y francés.</p>
+              <p>Consulta tiempos y formas de los verbos en inglés, francés, alemán, portugués e italiano.</p>
             </div>
             <nav className={styles.languages} aria-label="Idioma del verbo">
               {languages.map((choice) => (
@@ -134,7 +134,7 @@ export default async function Conjugador({ params }: Props) {
         {entry ? <Conjugation entry={entry} language={language} /> : (
           <aside className={styles.catalog}>
             <p><strong>{verbCount(language).toLocaleString('es-CO')} verbos en {lang.name}</strong>
-              <span>{language === 'ingles' ? 'Regulares, irregulares, modales y phrasal verbs.' : 'Verbos regulares, irregulares y pronominales.'}</span>
+              <span>{language === 'ingles' ? 'Regulares, irregulares, modales y phrasal verbs.' : 'Verbos regulares e irregulares.'}</span>
             </p>
             <Link href={lang.study} className={styles.study} prefetch={false}>
               <BookOpen size={18} aria-hidden="true" /> {lang.studyLabel} <ArrowRight size={16} aria-hidden="true" />
@@ -147,6 +147,14 @@ export default async function Conjugador({ params }: Props) {
             <a href="/conjugador-datos/agid-fuente.txt">Fuente y licencias</a> ·{' '}
             <a href="/conjugador-datos/ingles.json" download>Descargar datos</a> ·{' '}
             <a href="/conjugador-datos/wordnet-fuente.txt">Usos transitivos y licencia de WordNet</a>
+          </p>
+        )}
+        {(language === 'aleman' || language === 'portugues' || language === 'italiano') && (
+          <p className={styles.attribution}>
+            {language === 'italiano' ? 'Paradigmas de Wikizionario y UniMorph.'
+              : language === 'aleman' ? 'Paradigmas de UniMorph y German Verbs Database.' : 'Paradigmas de UniMorph.'}{' '}
+            <a href={language === 'italiano' ? '/conjugador-datos/italiano-fuente.txt' : '/conjugador-datos/unimorph-fuente.txt'}>Fuentes y licencias</a> ·{' '}
+            <a href={'/conjugador-datos/' + language + '.json'} download>Descargar datos</a>
           </p>
         )}
         {language === 'frances' && (

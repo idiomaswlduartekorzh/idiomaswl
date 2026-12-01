@@ -1,0 +1,17 @@
+UniMorph · Paradigmas de alemán, portugués e italiano
+
+Licencia CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+aleman: https://github.com/unimorph/deu/tree/d226d2112d3490d8f04ece10d4538123d4297a39
+Fuente anterior: English Wiktionary.
+
+portugues: https://github.com/unimorph/por/tree/fc2778e08e2da476d9d2f27f15f218b1cbb25ad5
+Fuente anterior: Wikipedia, según la ficha de UniMorph.
+
+italiano: https://github.com/unimorph/ita/tree/fa2cc6ce173643e748bd8f4162709365bdc98805
+Fuente anterior: Wikipedia, según la ficha de UniMorph.
+
+Paradigmas adicionales y auxiliares alemanes: German Verbs Database, basada en Wiktionary.
+https://github.com/viorelsfetea/german-verbs-database/tree/11771d4a2c50be92fa5000fded8d3287dee259f0
+
+WeLearn agrupó las formas y completó los paradigmas alemanes regulares con patrones flexivos.

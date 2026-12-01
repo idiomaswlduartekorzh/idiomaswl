@@ -3,6 +3,9 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { englishEntry, englishGloss, englishLemmas, preferredEnglish } from './english'
 import { frenchAliases, frenchEntry, frenchGloss, frenchLemmas, preferredFrench } from './french'
+import { germanEntry, germanGloss, germanLemmas, germanPreferred } from './german'
+import { portugueseEntry, portugueseGloss, portugueseLemmas, portuguesePreferred } from './portuguese'
+import { italianEntry, italianGloss, italianLemmas, italianPreferred } from './italian'
 import { LANGUAGES, normalize, normalizeLiteral, normalizeQuery, verbSlug } from './shared'
 import type { Language, VerbEntry, VerbSuggestion } from './shared'
 
@@ -14,6 +17,18 @@ const sources = {
   frances: {
     lemmas: frenchLemmas, entry: frenchEntry, gloss: frenchGloss,
     aliases: frenchAliases, preferred: preferredFrench,
+  },
+  aleman: {
+    lemmas: germanLemmas, entry: germanEntry, gloss: germanGloss,
+    aliases: () => [], preferred: () => germanPreferred,
+  },
+  portugues: {
+    lemmas: portugueseLemmas, entry: portugueseEntry, gloss: portugueseGloss,
+    aliases: () => [], preferred: () => portuguesePreferred,
+  },
+  italiano: {
+    lemmas: italianLemmas, entry: italianEntry, gloss: italianGloss,
+    aliases: () => [], preferred: () => italianPreferred,
   },
 }
 
@@ -75,9 +90,7 @@ function searchIndex(language: Language) {
   )
   const orderedTerms: Term[] = []
   const direct = new Map<string, VerbSuggestion[]>()
-  const indexPath = language === 'ingles'
-    ? join(process.cwd(), 'src/data/conjugador/ingles-formas.tsv.gz')
-    : join(process.cwd(), 'src/data/conjugador/frances-formas.tsv.gz')
+  const indexPath = join(process.cwd(), 'src/data/conjugador', language + '-formas.tsv.gz')
   const forms = gunzipSync(readFileSync(indexPath)).toString('utf8').trimEnd().split('\n')
   const rank = new Map(items.map((item, index) => [item, index]))
   for (const item of items) {

@@ -52,7 +52,7 @@ const TOOLS: Tool[] = [
     flag: 'Aa',
     name: 'Conjugador de verbos',
     tagline: 'Busca un verbo o una forma conjugada y consulta sus tiempos, modos y participios.',
-    detail: 'Inglés y francés',
+    detail: 'Inglés, francés, alemán, portugués e italiano',
     color: SKILL_ACCENT.gramatica.light,
   },
   {

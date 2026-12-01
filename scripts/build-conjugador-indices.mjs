@@ -4,11 +4,17 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { gzipSync, gunzipSync } from 'node:zlib'
 import { englishLemmas, englishSearchForms } from '../src/lib/conjugador/english.ts'
 import { frenchLemmas, frenchSearchForms } from '../src/lib/conjugador/french.ts'
+import { germanLemmas, germanSearchForms } from '../src/lib/conjugador/german.ts'
+import { portugueseLemmas, portugueseSearchForms } from '../src/lib/conjugador/portuguese.ts'
+import { italianLemmas, italianSearchForms } from '../src/lib/conjugador/italian.ts'
 import { normalize } from '../src/lib/conjugador/shared.ts'
 
 for (const [language, lemmas, forms] of [
   ['ingles', englishLemmas(), englishSearchForms],
   ['frances', frenchLemmas(), frenchSearchForms],
+  ['aleman', germanLemmas(), germanSearchForms],
+  ['portugues', portugueseLemmas(), portugueseSearchForms],
+  ['italiano', italianLemmas(), italianSearchForms],
 ]) {
   const index = new Map()
   for (const [id, lemma] of lemmas.entries()) {

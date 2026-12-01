@@ -53,12 +53,14 @@
 
 .languages {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: .2rem;
   padding: .25rem;
   border: 1px solid var(--line-soft);
   border-radius: .75rem;
   background: var(--surface);
-  flex: none;
+  flex: 0 1 auto;
 }
 
 .languages a, .examples a, .jumpLinks a {

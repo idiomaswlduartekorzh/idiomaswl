@@ -81,6 +81,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/conjugador`, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE}/conjugador/ingles`, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE}/conjugador/frances`, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${BASE}/conjugador/aleman`, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${BASE}/conjugador/portugues`, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${BASE}/conjugador/italiano`, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE}/herramientas/vocabulario`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE}/herramientas/vocabulario/ingles`, changeFrequency: 'monthly', priority: 0.82 },
     {

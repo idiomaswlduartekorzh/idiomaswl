@@ -1,0 +1,11 @@
+Paradigmas italianos de UniMorph y Wikizionario.
+
+UniMorph: https://github.com/unimorph/ita/tree/fa2cc6ce173643e748bd8f4162709365bdc98805
+Fuente anterior: Wikipedia, según UniMorph. Licencia original CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+
+Wikizionario, colaboradores de it.wiktionary.org. Volcado de 2026-11-01.
+Datos de Wiktextract publicados por Kaikki: https://kaikki.org/itwiktionary/rawdata.html
+Licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+WeLearn agrupó las formas por tiempo y persona, añadió los lemas ausentes en UniMorph
+y extrajo los auxiliares. La adaptación se distribuye con CC BY-SA 4.0.

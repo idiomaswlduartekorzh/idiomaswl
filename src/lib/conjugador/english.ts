@@ -69,7 +69,7 @@ const special: Record<string, PrincipalParts> = {
   do: ['does', 'did', 'done', 'doing'],
   go: ['goes', 'went', 'gone', 'going'],
   get: ['gets', 'got', 'gotten / got', 'getting'],
-  lie: ['lies', 'lay', 'lain', 'lying'],
+  lie: ['lies', 'lay / lied', 'lain / lied', 'lying'],
   die: ['dies', 'died', 'died', 'dying'],
   tie: ['ties', 'tied', 'tied', 'tying'],
   see: ['sees', 'saw', 'seen', 'seeing'],
@@ -142,7 +142,7 @@ const split = (value: string) => value.split(' / ')
 const transitive = new Set(passiveData.lemmas)
 const noPassive = new Set([
   'appear', 'arrive', 'be', 'belong', 'come', 'cost', 'die', 'exist', 'fall', 'go',
-  'happen', 'have', 'lack', 'remain', 'resemble', 'rise', 'seem', 'sleep', 'suit',
+  'happen', 'have', 'lack', 'lie', 'remain', 'resemble', 'rise', 'seem', 'sleep', 'suit',
 ])
 
 function simultaneousForms(lemma: string, ing: string[], participles: string[]): VerbGroup {
@@ -252,7 +252,7 @@ export function englishEntry(lemma: string): VerbEntry {
 
   const known = irregular.get(base)
   const note = base === 'be' ? 'Las formas continuas de be suelen describir un comportamiento temporal, como You are being kind.'
-    : base === 'lie' ? 'Aquí lie significa «estar acostado». En el sentido de «mentir», el pasado y el participio son lied.'
+    : base === 'lie' ? 'Para «estar acostado», el pasado es lay y el participio es lain. Para «mentir», ambas formas son lied.'
       : suffix ? 'La partícula se conserva al conjugar el verbo.' : known?.note
   return { lemma, gloss: englishGloss(lemma), note, groups: tenses }
 }

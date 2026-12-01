@@ -17,12 +17,39 @@ export const LANGUAGES = {
     study: '/practica/frances/a2/gramatica/passe-compose-vs-imparfait',
     studyLabel: 'Practicar los tiempos del pasado',
   },
+  aleman: {
+    name: 'alemán',
+    label: 'Alemán',
+    code: 'de',
+    examples: ['aufstehen', 'sein', 'fahren', 'machen'],
+    placeholder: 'Ej. aufstehen, aufgestanden o sein',
+    study: '/practica/aleman/a2/gramatica/perfekt-sein-a2',
+    studyLabel: 'Practicar el Perfekt',
+  },
+  portugues: {
+    name: 'portugués',
+    label: 'Portugués',
+    code: 'pt-BR',
+    examples: ['pôr', 'falar', 'ser', 'levantar-se'],
+    placeholder: 'Ej. pôr, pus o levantar-se',
+    study: '/practica/portugues/a1/gramatica/verbos-irregulares',
+    studyLabel: 'Practicar los verbos irregulares',
+  },
+  italiano: {
+    name: 'italiano',
+    label: 'Italiano',
+    code: 'it',
+    examples: ['andare', 'parlare', 'essere', 'andarsene'],
+    placeholder: 'Ej. andare, andato o andarsene',
+    study: '/practica/italiano/a2/gramatica/passato-prossimo-essere-a2',
+    studyLabel: 'Practicar el passato prossimo',
+  },
 } as const
 
 export type Language = keyof typeof LANGUAGES
 
 export function isLanguage(value: string | null | undefined): value is Language {
-  return value === 'ingles' || value === 'frances'
+  return typeof value === 'string' && Object.hasOwn(LANGUAGES, value)
 }
 
 export function normalizeLiteral(value: string) {
