@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import type { GrammarTopic } from '@/data/grammar/types'
+import { getTenseEditorial } from '@/data/grammar/tense-editorial'
+import { tenseSearchTitle } from '@/lib/tense-search-title'
 import { getGermanVerbMatrixGuide } from '@/data/grammar/aleman/verb-matrix-guide'
 import { plusquamperfekt } from '@/data/grammar/aleman/plusquamperfekt'
 import { grammarVisualAlt, grammarVisualUrl, isGrammarVisualLanguage } from '@/lib/grammar-visual'
@@ -65,8 +67,11 @@ export function generateGrammarMetadata(
   const germanVerbGuide = idioma === 'aleman' ? getGermanVerbMatrixGuide(topic.slug) : undefined
   const pastPerfectGuide = idioma === 'aleman' && topic.slug === plusquamperfekt.slug ? plusquamperfekt : undefined
   const germanSummary = pastPerfectGuide?.summary ?? germanVerbGuide?.summary
-  const title = pastPerfectGuide ? fitTitle(pastPerfectGuide.metaTitle) : english || french || german || italian || portuguese || korean || japanese || russian ? fitTitle(topic.metaTitle) : buildGrammarTitle(topic)
-  const description = germanSummary
+  const editorial = getTenseEditorial(idioma, topic.slug)
+  const title = editorial ? tenseSearchTitle(editorial[0], idioma, nivel) : pastPerfectGuide ? fitTitle(pastPerfectGuide.metaTitle) : english || french || german || italian || portuguese || korean || japanese || russian ? fitTitle(topic.metaTitle) : buildGrammarTitle(topic)
+  const description = editorial
+    ? fitDescription(editorial[2] + ' ' + tenseSearchPractice(nivel))
+    : germanSummary
     ? fitDescription(germanSummary)
     : english
     ? fitDescription(`${topic.description} Includes a visual map, progressive practice and three printable PDFs.`)
@@ -92,23 +97,27 @@ export function generateGrammarMetadata(
     alternates: { canonical },
     openGraph: {
       // En redes no hay corte a 60/155: ahí sí compensa el titular largo.
-      title: pastPerfectGuide?.metaTitle ?? topic.metaTitle,
-      description: pastPerfectGuide?.summary ?? topic.lead,
+      title: editorial ? title : pastPerfectGuide?.metaTitle ?? topic.metaTitle,
+      description: editorial?.[2] ?? pastPerfectGuide?.summary ?? topic.lead,
       type: 'website',
-      locale: pastPerfectGuide ? 'es_CO' : english ? 'en_US' : french ? 'fr_FR' : german ? 'de_DE' : italian ? 'it_IT' : portuguese ? 'pt_BR' : korean ? 'ko_KR' : japanese ? 'ja_JP' : russian ? 'ru_RU' : 'es_CO',
+      locale: editorial || pastPerfectGuide ? 'es_CO' : english ? 'en_US' : french ? 'fr_FR' : german ? 'de_DE' : italian ? 'it_IT' : portuguese ? 'pt_BR' : korean ? 'ko_KR' : japanese ? 'ja_JP' : russian ? 'ru_RU' : 'es_CO',
       url: canonical,
       images: [{ url: visual, width: 1200, height: 630, alt: visualAlt }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: pastPerfectGuide?.metaTitle ?? topic.metaTitle,
-      description: pastPerfectGuide?.summary ?? topic.lead,
+      title: editorial ? title : pastPerfectGuide?.metaTitle ?? topic.metaTitle,
+      description: editorial?.[2] ?? pastPerfectGuide?.summary ?? topic.lead,
       images: [{ url: visual, alt: visualAlt }],
     },
     other: {
       'article:section': english ? `English grammar ${nivel.toUpperCase()}` : french ? `Grammaire française ${nivel.toUpperCase()}` : german ? `Deutsche Grammatik ${nivel.toUpperCase()}` : italian ? `Grammatica italiana ${nivel.toUpperCase()}` : portuguese ? `Gramática portuguesa ${nivel.toUpperCase()}` : korean ? `한국어 문법 ${nivel.toUpperCase()}` : japanese ? `日本語文法${nivel.toUpperCase()}` : russian ? `Русская грамматика ${nivel.toUpperCase()}` : `Gramática ${lang} ${nivel.toUpperCase()}`,
     },
   }
+}
+
+function tenseSearchPractice(level: string) {
+  return 'Guía ' + level.toUpperCase() + ' con ejemplos.'
 }
 
 export function generateGrammarIndexMetadata(idioma: string, nivel: string, topicCount?: number, options?: { includeAudio?: boolean }): Metadata {

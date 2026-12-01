@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { getTenseLessonGroup } from '@/data/grammar/tense-lessons'
 import type { GrammarTopic } from '@/data/grammar/types'
@@ -22,10 +22,11 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'ressources', number: '05', label: 'Ressources' },
 ]
 
-export default function FrenchGrammarLesson({ topic, level, verbStudy }: {
+export default function FrenchGrammarLesson({ topic, level, verbStudy, tenseEditorial }: {
   topic: GrammarTopic
   level: FrenchGrammarLevel
   verbStudy?: VerbStudy | null
+  tenseEditorial?: ReactNode
 }) {
   const resource = getFrenchGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('comprendre')
@@ -73,6 +74,8 @@ export default function FrenchGrammarLesson({ topic, level, verbStudy }: {
           <div className={styles.heroShade} /><span className={styles.heroGlyph}>FR</span><p>{topic.guide.goal}</p>
         </div>}
       </header>
+
+      {tenseEditorial}
 
       {!hasVisualStudy && infographic}
 

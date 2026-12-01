@@ -26,7 +26,7 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'materialien', number: '05', label: 'Materialien' },
 ]
 
-export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGuide, pastPerfectGuide }: { topic: GrammarTopic; level: GermanGrammarLevel; verbStudy?: VerbStudy | null; matrixGuide?: ReactNode; pastPerfectGuide?: ReactNode }) {
+export default function GermanGrammarLesson({ topic, level, verbStudy, tenseEditorial, matrixGuide, pastPerfectGuide }: { topic: GrammarTopic; level: GermanGrammarLevel; verbStudy?: VerbStudy | null; tenseEditorial?: ReactNode; matrixGuide?: ReactNode; pastPerfectGuide?: ReactNode }) {
   const resource = getGermanGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('verstehen')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
@@ -78,6 +78,8 @@ export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGui
       <div style={{ position: 'absolute', inset: '12% 9% 24%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(.55rem, 2vw, 1rem)', transform: 'rotate(-2deg)' }}>{heroWords(topic).map((word, index) => <span key={word} style={{ display: 'grid', placeItems: 'center', padding: '.5rem', textAlign: 'center', borderRadius: 18, background: index === 0 ? '#171717' : index === 3 ? '#D7A300' : 'rgba(255,255,255,.95)', color: index === 0 || index === 3 ? '#fff' : '#171717', fontWeight: 950, fontSize: 'clamp(.8rem, 1.8vw, 1.25rem)', boxShadow: '0 14px 28px rgba(23,23,23,.14)', border: '1px solid rgba(255,255,255,.8)' }}>{word}</span>)}</div>
       <div className={styles.heroShade} /><span className={styles.heroGlyph}>DE</span><p>{topic.guide.goal}</p>
     </div>}</header>
+
+    {tenseEditorial}
 
     {!verbStudy && <GrammarTopicVisual topic={topic} idioma="aleman" nivel={level} uiLanguage="de" />}
 

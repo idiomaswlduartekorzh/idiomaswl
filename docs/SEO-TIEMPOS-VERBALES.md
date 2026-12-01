@@ -1,5 +1,36 @@
 # Revisión de búsqueda de tiempos verbales
 
+## Auditoría por tema del 1 de diciembre de 2026
+
+La revisión cubre 212 lecciones de los ocho idiomas, con 157 explicaciones
+originales. Se buscaron 204 consultas y se registró el primer resultado que
+devolvió el servicio de búsqueda consultado. La lista incluye el tema,
+la variante de nivel y la URL observada. [Registro de consultas](busqueda-tiempos-verbales-2026-12-01.tsv).
+
+Se probó Google directo con español de Latinoamérica y región Colombia.
+Google mostró la verificación de tráfico tanto en la solicitud directa
+como en Chromium. Queda pendiente una medición del primer resultado
+orgánico de Google para esas consultas. Las URL observadas corresponden
+al servicio de búsqueda disponible durante la revisión.
+[Ayuda de Google sobre idioma y región](https://support.google.com/websearch/answer/134479?hl=es-CO).
+
+Los resultados sirvieron para identificar la pregunta de cada tema.
+El texto nuevo responde desde el HTML inicial con la regla de formación,
+una diferencia que afecta el uso y un ejemplo original con traducción.
+Cada página enlaza una referencia gramatical y mantiene sus tablas,
+láminas, flujos y material de práctica. Los títulos y descripciones
+recogen los términos que busca un estudiante hispanohablante y cada
+ruta conserva su canónica.
+
+Para las respuestas de buscadores y asistentes, se priorizaron el texto
+visible, los encabezados, las oraciones citables y las fuentes.
+El sitemap ya lista las lecciones y robots.txt permite sus rutas de
+Práctica. Google aplica a AI Overviews y AI Mode las condiciones
+habituales de búsqueda e indexación.
+[Google Search Central](https://developers.google.com/search/docs/appearance/ai-features).
+
+## Revisión inicial
+
 Revisión del 1 de diciembre de 2026 para estudiantes hispanohablantes. Se consultaron resultados de búsqueda accesibles por tema y referencias de lengua. Google directo mostró una verificación de tráfico al intentar fijar español y Colombia. Las fuentes de la tabla son referencias observadas y no constituyen una medición de posiciones orgánicas en Google.
 
 | Idioma | Consultas revisadas | Referencias | Qué compara WeLearn |

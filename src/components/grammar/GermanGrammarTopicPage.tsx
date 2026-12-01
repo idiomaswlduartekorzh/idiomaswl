@@ -1,3 +1,4 @@
+import TenseEditorialGuide from './TenseEditorialGuide'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
 import type { GermanGrammarLevel } from '@/data/german-grammar-resources'
@@ -74,7 +75,7 @@ export default function GermanGrammarTopicPage({ topic, level }: { topic: Gramma
           </nav>
           {clocks?.length
             ? <ClockLesson topic={topic} language="aleman" clocks={clocks} resource={resource} visualUrl={grammarVisualPath('aleman', level, topic.slug)} />
-            : <GermanGrammarLesson topic={topic} level={level} verbStudy={verbStudy} matrixGuide={matrixGuide}
+            : <GermanGrammarLesson topic={topic} tenseEditorial={<TenseEditorialGuide language="aleman" slug={topic.slug} />} level={level} verbStudy={verbStudy} matrixGuide={matrixGuide}
                 pastPerfectGuide={pastPerfectGuide && <GermanPlusquamperfektGuide />} />}
           <TopicNav idioma="aleman" nivel={level} slug={topic.slug}
             indexLabel={`${clocks ? 'Gramática' : 'Grammatik'} ${levelLabel}`} uiLanguage={clocks ? 'es' : 'de'} />

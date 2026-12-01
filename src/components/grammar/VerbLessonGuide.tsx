@@ -7,6 +7,7 @@ import { verbLessonFlows } from '@/data/grammar/verb-lesson-flows'
 import generated from '@/data/grammar/verb-lesson-tables.json'
 import { conjugatorPath, LANGUAGES, type Language } from '@/lib/conjugador/shared'
 import { ConjugationTable, ReferenceTable } from './VerbStudy'
+import TenseEditorialGuide from './TenseEditorialGuide'
 import styles from './VerbLessonGuide.module.css'
 
 type LessonTable = Omit<GrammarConjugationTable, 'kind'> & { rowLanguage?: string }
@@ -50,7 +51,8 @@ export default function VerbLessonGuide({ topic, language }: { topic: GrammarTop
     ))
   }
 
-  return (
+  return (<>
+    <TenseEditorialGuide language={language} slug={slug} />
     <section id="conjugacion-verbal" className={styles.guide} lang="es" aria-labelledby="conjugacion-verbal-titulo"
       data-verb-lesson={language} data-verb-layout={content ? 'paradigms' : 'context'}>
 
@@ -88,5 +90,5 @@ export default function VerbLessonGuide({ topic, language }: { topic: GrammarTop
         <Link href={conjugatorPath(language)} prefetch={false}>Consultar otro verbo en el conjugador <span aria-hidden="true">→</span></Link>
       </p>
     </section>
-  )
+  </>)
 }
