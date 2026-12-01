@@ -1,10 +1,11 @@
-import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import FoundersBand from '@/components/hub/FoundersBand';
+import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import PracticeBand from '@/components/hub/PracticeBand';
 import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
+import { GOOGLE_REVIEWS_URL } from '../home/home-voices';
 import s from './page.module.css';
 
 // ── WhatsApp ─────────────────────────────────────────────────────────────────
@@ -16,6 +17,7 @@ const WA_GENERAL = wa('Hola, vi su página de clases de inglés. Quiero contarle
 const WA_CONVERSACION = wa('Hola, quiero mejorar mi conversación en inglés. ¿Cómo son las clases y cuánto cuesta el diagnóstico con tutor?');
 const WA_TRABAJO = wa('Hola, quiero mejorar mi inglés para trabajo o para comunicarme con fluidez. ¿Cómo funciona y cuánto cuesta la clase de diagnóstico con tutor?');
 const WA_ESTUDIO = wa('Hola, quiero aprender inglés para estudiar o viajar. ¿Qué ruta me recomiendan y cuánto cuesta el diagnóstico con tutor?');
+const ENGLISH_PLANS = '/precios?idioma=ingles';
 
 // ── Metadata ─────────────────────────────────────────────────────────────────
 export const metadata: Metadata = {
@@ -99,6 +101,8 @@ const INTENTS = [
     target: 'Habla y escucha',
     desc: 'Practica conversaciones reales con un tutor, gana soltura al responder y trabaja pronunciación y comprensión oral desde tu nivel.',
     waUrl: WA_CONVERSACION,
+    practiceHref: '/practica/ingles/a1/habla',
+    practiceLabel: 'Probar conversación en inglés A1',
   },
   {
     icon: '💼',
@@ -106,6 +110,8 @@ const INTENTS = [
     target: 'Reuniones y entrevistas',
     desc: 'Enfoca tus clases en las situaciones profesionales que necesitas: entrevistas, reuniones, presentaciones o comunicación diaria.',
     waUrl: WA_TRABAJO,
+    practiceHref: '/practica/ingles/b1/habla/acompanada/the-client-moved-the-demo-forward',
+    practiceLabel: 'Practicar una reunión en inglés B1',
   },
   {
     icon: '🌍',
@@ -113,6 +119,8 @@ const INTENTS = [
     target: 'Estudio y vida diaria',
     desc: 'Aprende a leer, entender y comunicarte en contextos académicos y cotidianos, con una ruta ajustada a tu próximo paso.',
     waUrl: WA_ESTUDIO,
+    practiceHref: '/practica/ingles/historias',
+    practiceLabel: 'Practicar lectura y escucha con historias',
   },
 ];
 
@@ -172,24 +180,31 @@ const PAQUETES_HORAS = [
 
 const WA_PAQUETE = wa('Hola, me interesa un paquete de horas de inglés con WeLearn. ¿Qué opciones tienen?');
 
-const TESTIMONIALS = [
+// Enlaces obtenidos con «Compartir» en la tarjeta original de cada reseña.
+const GOOGLE_REVIEWS = [
   {
-    name: 'Leonardo Pinto',
-    city: 'Bucaramanga',
-    result: 'Inglés · Work & Travel USA',
-    quote: 'Estudié inglés en WeLearn para prepararme e ir a trabajar en USA durante el verano y me fue de maravilla. Volveré para presentar el examen TOEFL.',
+    name: 'Juan Sebastian Herrera',
+    context: 'Inglés y francés',
+    quote: 'Cada clase fue dinámica, enriquecedora y enfocada en que los estudiantes realmente comprendieran y disfrutaran el proceso.',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2twRFZHZHJORWQxUW5ZNVprSlNZa2MyU0dweE5uYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOkpDVGdrNEd1QnY5ZkJSYkc2SGpxNnc%7C%7C',
   },
   {
-    name: 'Carlos Torres',
-    city: 'Bucaramanga',
-    result: 'TOEFL · Inglés — Maestría',
-    quote: 'Realmente les agradezco a ustedes dos por toda la ayuda, el master dura 2 años pero mi profesor quiere que haga otro curso cuando me gradúe.',
+    name: 'Norman Gamboa',
+    context: 'Inglés para trabajo y posgrado',
+    quote: 'Mi experiencia fue espectacular y esencial para aprender inglés.',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tkNVl5MTJiVEY1WVRSaU5rMTRlRk5FV21abGNuYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOkd5Yy12bTF5YTRiNk14eFNEWmZlcnc%7C%7C',
   },
   {
-    name: 'Karen Ayala',
-    city: 'Bucaramanga',
-    result: 'Goethe — Alemán',
-    quote: 'David te he recomendado como con 15 personas sin decir mentiras, espero que les salga todo suuuper biennn.',
+    name: 'Viviana Andrade',
+    context: 'Conversación en inglés',
+    quote: 'Durante las clases se trabaja no solo en gramática sino en potenciar lo conversacional…',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xsMVNXbFdSVXBFZVdScGVqUnBSMmxJYW1WVlRuYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOll1SWlWRUpEeWRpejRpR2lIamVVTnc%7C%7C',
+  },
+  {
+    name: 'Daniel Zuluaga',
+    context: 'Preparación TOEFL',
+    quote: 'Comencé con ellos preparándome para presentar el TOEFL y, gracias a su acompañamiento, logré obtener la nota que necesitaba (90+).',
+    href: 'https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25BdGR6bGphemRrUkZJeFltYzJWMlppUjJ0Zk9HYxAB!2m1!1s0x0:0x86e43c7b713fa484!3m1!1s2@1:CAIQACodChtycF9oOnAtdzljazdkRFIxYmc2V2ZiR2tfOGc%7C%7C',
   },
 ];
 
@@ -215,38 +230,39 @@ export default function ClasesDeInglesPage() {
             <p className="wlh-section-eyebrow" style={{ marginBottom: '1rem' }}>
               Clases de inglés online · Toda Colombia
             </p>
-            <h1 style={{
-              fontSize: 'clamp(2rem, 4.5vw, 3.2rem)',
-              fontWeight: 800,
-              lineHeight: 1.08,
-              letterSpacing: '-0.02em',
-              marginBottom: '1.25rem',
-              color: 'var(--ink)',
-            }}>
+            <h1 className={s.heroTitle}>
               Clases de inglés online<br />{' '}
               <span style={{ color: 'var(--accent)' }}>para hablarlo y usarlo.</span>
             </h1>
-            <p style={{ fontSize: '1.05rem', color: 'var(--muted)', lineHeight: 1.65, marginBottom: '2rem', maxWidth: 440 }}>
+            <p className={s.heroSummary}>
               Aprende desde tu nivel con clases en vivo y tutor asignado. Trabaja conversación,
               comprensión y el inglés que necesitas para estudiar, viajar o avanzar en tu trabajo.
-              La orientación inicial por chat es gratis. La sesión de diagnóstico con tutor es paga;
-              consulta su precio antes de agendar.
             </p>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <ul className={s.heroFacts} aria-label="Modalidad y acompañamiento">
+              <li>Por videollamada</li>
+              <li>Tutor asignado</li>
+              <li>Ruta según tu nivel</li>
+            </ul>
+            <div className={s.heroActions}>
               <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" data-wa-cta="ingles-hero" className={s.waBtn}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
                   <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.528 5.852L.057 23.273c-.083.311.202.596.513.513l5.421-1.471A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.497-5.197-1.367l-.373-.216-3.216.873.873-3.216-.216-.373A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
                 </svg>
-                Consultar ruta y precio
+                Consultar por WhatsApp
               </a>
-              <Link href="/clases-de-ingles-bucaramanga" className="btn btn-ghost" style={{ fontSize: '0.9rem' }}>
-                ¿Buscas clases en Bucaramanga? →
+              <Link href={ENGLISH_PLANS} className={s.secondaryLink}>
+                Ver planes y precios
               </Link>
             </div>
-            <p style={{ fontSize: '0.9rem', color: 'var(--muted)', marginTop: '1rem', lineHeight: 1.5 }}>
+            <p className={s.heroNote}>
+              La orientación inicial por chat es gratis. La sesión de diagnóstico con tutor es paga;
+              consulta su precio antes de agendar.
+            </p>
+            <p className={s.heroRelated}>
+              <Link href="/clases-de-ingles-bucaramanga">¿Buscas clases en Bucaramanga?</Link>{' · '}
               ¿Buscas clases para tu hijo? Conoce las{' '}
-              <Link href="/kids" style={{ color: 'var(--accent-action, var(--accent))', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              <Link href="/kids">
                 clases de inglés para niños de WeLearn Kids
               </Link>.
             </p>
@@ -259,8 +275,8 @@ export default function ClasesDeInglesPage() {
                 src="/images/david-duarte.jpg"
                 alt="José David Duarte Silva — Políglota en 8 idiomas, co-fundador de Idiomas WeLearn"
                 fill
-                sizes="(max-width: 640px) 280px, 320px"
-                style={{ objectFit: 'cover', objectPosition: 'center top' }}
+                sizes="(max-width: 860px) calc(100vw - 64px), 413px"
+                style={{ objectFit: 'cover', objectPosition: '50% 38%' }}
                 priority
               />
             </div>
@@ -282,9 +298,39 @@ export default function ClasesDeInglesPage() {
         </div>
       </div>
 
-      {/* ── FUNDADORES ───────────────────────────────────────────────────── */}
       <LanguageResourceLinks language="ingles" />
 
+      <section className={s.howSection} aria-labelledby="ingles-como-empezar">
+        <div className="wrap">
+          <h2 id="ingles-como-empezar" className="wlh-section-h2">Cómo empezar</h2>
+          <ol className={s.steps}>
+            <li>
+              <span className={s.stepNumber} aria-hidden="true">1</span>
+              <div>
+                <strong>Cuéntanos tu objetivo</strong>
+                <p>Dinos por WhatsApp si quieres conversar, estudiar o usar el inglés en tu trabajo.</p>
+              </div>
+            </li>
+            <li>
+              <span className={s.stepNumber} aria-hidden="true">2</span>
+              <div>
+                <strong>Revisa tu punto de partida</strong>
+                <p>Si eliges un diagnóstico con tutor, te confirmamos su precio antes de agendar.</p>
+                <Link className={s.secondaryLink} href="/nivel-radar">Estimar mi nivel con la prueba automática gratuita</Link>
+              </div>
+            </li>
+            <li>
+              <span className={s.stepNumber} aria-hidden="true">3</span>
+              <div>
+                <strong>Elige tu ritmo</strong>
+                <p>Consulta horarios y elige cuántas clases quieres tomar a la semana.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      {/* ── FUNDADORES ───────────────────────────────────────────────────── */}
       <FoundersBand
         accent="#1a4fcc"
         title="Una ruta de inglés creada por dos políglotas."
@@ -293,6 +339,9 @@ export default function ClasesDeInglesPage() {
         zhannaLine="Estudió en Inglaterra y en Francia. Esa formación dentro del sistema académico británico respalda nuestra preparación de IELTS, TOEFL y Cambridge."
         zhannaTags={['Co-fundadora · Estudió en Inglaterra', 'Preparación IELTS / TOEFL', 'Diseño curricular']}
       />
+      <div className={s.foundersLink}>
+        <Link className={s.secondaryLink} href="/quienes-somos">Conocer a los fundadores y al equipo</Link>
+      </div>
 
       {/* ── INTENT SECTION ───────────────────────────────────────────────── */}
       <section className="wlh-section wlh-section--alt">
@@ -315,8 +364,9 @@ export default function ClasesDeInglesPage() {
                 <p style={{ fontSize: '0.875rem', color: 'var(--muted)', lineHeight: 1.6, flexGrow: 1 }}>
                   {intent.desc}
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <a href={intent.waUrl} target="_blank" rel="noopener noreferrer" className={s.waBtnSm}>Consultar ruta y precio →</a>
+                <div className={s.intentLinks}>
+                  <a href={intent.waUrl} target="_blank" rel="noopener noreferrer" className={s.secondaryLink}>Consultar por WhatsApp</a>
+                  <Link href={intent.practiceHref} className={s.secondaryLink}>{intent.practiceLabel}</Link>
                 </div>
               </div>
             ))}
@@ -326,6 +376,7 @@ export default function ClasesDeInglesPage() {
             <Link href="/preparacion-ielts">IELTS →</Link>
             <Link href="/preparacion-toefl">TOEFL iBT →</Link>
             <Link href="/preparacion-icfes">ICFES Inglés →</Link>
+            <Link href="/examenes/cambridge-b2">Formato y práctica de Cambridge B2 First →</Link>
           </div>
         </div>
       </section>
@@ -367,24 +418,31 @@ export default function ClasesDeInglesPage() {
       </section>
 
       {/* ── PRECIOS ──────────────────────────────────────────────────────── */}
-      <section className="wlh-section wlh-section--dark">
+      <section className={`wlh-section wlh-section--dark ${s.pricingSection}`}>
         <div className="wrap">
           <p className="wlh-section-eyebrow wlh-section-eyebrow--light">03 — Precios</p>
           <h2 className="wlh-section-h2 wlh-section-h2--light">
             ¿Cuánto cuesta aprender inglés con WeLearn?
           </h2>
-          <p className="wlh-section-desc wlh-section-desc--light" style={{ maxWidth: 500 }}>
-            Empieza con una clase de diagnóstico con tutor. Consulta el precio antes de agendar.
+          <p className="wlh-section-desc wlh-section-desc--light" style={{ maxWidth: 660 }}>
+            Consulta los planes por ciclo en el selector. Escríbenos para confirmar la tarifa de la modalidad online y el costo del diagnóstico.
           </p>
-          <div className={s.grid3} style={{ marginTop: '2.5rem' }}>
+          <div className={s.plansLink}>
+            <div>
+              <h3>Planes de inglés general</h3>
+              <p>Compara la frecuencia semanal y los precios de los ciclos de cuatro semanas.</p>
+            </div>
+            <Link href={ENGLISH_PLANS} className={s.secondaryLink}>Abrir el selector de planes <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className={s.pricingGrid}>
             {PRECIOS.map(plan => (
-              <div key={plan.name} className={`${s.pricingCard}${plan.featured ? ` ${s.pricingCardFeatured}` : ''}`}>
+              <div key={plan.name} className={s.pricingCard}>
                 {plan.featured && <span className={s.featuredBadge}>Más popular</span>}
                 <h3 style={{ fontWeight: 700, color: '#fff', fontSize: '1.05rem' }}>
                   {plan.name}
                 </h3>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.3rem' }}>
-                  <span style={{ fontWeight: 800, fontSize: '1.65rem', color: '#fff' }}>{plan.price}</span>
+                  <span className={s.priceNote}>{plan.price}</span>
                   {plan.cadence && (
                     <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.9rem' }}>{plan.cadence}</span>
                   )}
@@ -396,19 +454,7 @@ export default function ClasesDeInglesPage() {
                   href={plan.waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    display: 'block',
-                    textAlign: 'center',
-                    padding: '0.65rem 1.25rem',
-                    borderRadius: 10,
-                    fontWeight: 700,
-                    fontSize: '0.875rem',
-                    textDecoration: 'none',
-                    marginTop: 'auto',
-                    background: plan.featured ? '#fff' : 'rgba(255,255,255,0.12)',
-                    color: plan.featured ? 'var(--accent)' : '#fff',
-                    transition: 'opacity 0.15s',
-                  }}
+                  className={`${s.secondaryLink} ${s.priceContact}`}
                 >
                   {plan.cta}
                 </a>
@@ -425,15 +471,15 @@ export default function ClasesDeInglesPage() {
             </p>
             <div className={s.grid3} style={{ gap: '1rem' }}>
               {PAQUETES_HORAS.map(pkg => (
-                <div key={pkg.label} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, padding: '1.25rem', position: 'relative' }}>
+                <div key={pkg.label} className={s.pricingCard}>
                   {pkg.badge && (
-                    <span className="wl-action-on-light" style={{ position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', background: '#fff', color: 'var(--accent)', fontSize: '0.68rem', fontWeight: 700, padding: '0.18rem 0.75rem', borderRadius: 20, whiteSpace: 'nowrap' }}>
+                    <span className={s.featuredBadge}>
                       {pkg.badge}
                     </span>
                   )}
                   <p style={{ fontWeight: 800, fontSize: '1rem', color: '#fff', marginBottom: '0.4rem' }}>Paquete {pkg.label}</p>
                   <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.58)', lineHeight: 1.55, marginBottom: '1rem' }}>{pkg.desc}</p>
-                  <a href={WA_PAQUETE} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textAlign: 'center', background: 'rgba(255,255,255,0.12)', color: '#fff', fontWeight: 700, fontSize: '0.82rem', padding: '0.5rem', borderRadius: 8, textDecoration: 'none' }}>
+                  <a href={WA_PAQUETE} target="_blank" rel="noopener noreferrer" className={`${s.secondaryLink} ${s.priceContact}`}>
                     Consultar precio →
                   </a>
                 </div>
@@ -452,37 +498,29 @@ export default function ClasesDeInglesPage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIOS ──────────────────────────────────────────────────── */}
-      <section className="wlh-section">
+      {/* ── RESEÑAS DE GOOGLE ───────────────────────────────────────────── */}
+      <section className="wlh-section" aria-labelledby="ingles-experiencias">
         <div className="wrap">
           <p className="wlh-section-eyebrow">04 — Resultados</p>
-          <h2 className="wlh-section-h2">Experiencias de estudiantes WeLearn.</h2>
-          <div className={s.grid3} style={{ marginTop: '2.5rem' }}>
-            {TESTIMONIALS.map(t => (
-              <div key={t.name} className={s.testimonialCard}>
-                <p style={{ fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--ink)', marginBottom: '1.25rem' }}>
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <div style={{
-                    width: 38, height: 38, borderRadius: '50%',
-                    background: 'var(--accent-action)', color: '#fff',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontWeight: 700, fontSize: '0.95rem', flexShrink: 0,
-                  }}>
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--ink)' }}>
-                      {t.name} · {t.city}
-                    </p>
-                    <p style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 700 }}>
-                      {t.result}
-                    </p>
-                  </div>
+          <h2 id="ingles-experiencias" className="wlh-section-h2">Experiencias de estudiantes WeLearn.</h2>
+          <p className="wlh-section-desc">Fragmentos de reseñas públicas. Abre cada tarjeta para leer el comentario completo en Google.</p>
+          <div className={s.reviewsGrid}>
+            {GOOGLE_REVIEWS.map(review => (
+              <a key={review.href} className={s.testimonialCard} href={review.href} target="_blank" rel="noopener noreferrer">
+                <div>
+                  <p className={s.reviewerName}>{review.name}</p>
+                  <p className={s.reviewContext}>{review.context}</p>
                 </div>
-              </div>
+                <blockquote>&ldquo;{review.quote}&rdquo;</blockquote>
+                <span className={s.reviewAction}>Leer reseña en Google <span aria-hidden="true">↗</span></span>
+              </a>
             ))}
+          </div>
+          <div className={s.reviewsLinks}>
+            <Link href="/#resultados" className={s.secondaryLink}>Ver más experiencias y resultados</Link>
+            <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className={s.secondaryLink}>
+              Ver reseñas de WeLearn en Google <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
       </section>
@@ -607,7 +645,7 @@ export default function ClasesDeInglesPage() {
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
               <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.117 1.528 5.852L.057 23.273c-.083.311.202.596.513.513l5.421-1.471A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.89 0-3.663-.497-5.197-1.367l-.373-.216-3.216.873.873-3.216-.216-.373A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
             </svg>
-            Consultar ruta y precio
+            Consultar por WhatsApp
           </a>
           <p style={{ marginTop: '1rem', fontSize: '0.8rem', color: 'var(--muted)' }}>
             Consulta la disponibilidad y los horarios actuales antes de agendar.
