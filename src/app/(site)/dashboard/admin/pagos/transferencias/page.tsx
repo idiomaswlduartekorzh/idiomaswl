@@ -15,7 +15,7 @@ export default async function RenewalTransfersPage() {
 
   const { data, error } = await createAdminClient().from('course_renewal_transfers')
     .select('order_id,reported_at,course_orders!inner(reference,amount_in_cents,selection,contact)')
-    .is('confirmed_at', null).eq('course_orders.environment', 'production').order('reported_at', { ascending: true }).limit(100);
+    .is('confirmed_at', null).is('withdrawn_at', null).eq('course_orders.environment', 'production').order('reported_at', { ascending: true }).limit(100);
   const transfers = (data ?? []).flatMap(row => {
     const order = Array.isArray(row.course_orders) ? row.course_orders[0] : row.course_orders;
     return order ? [{ ...row, order }] : [];

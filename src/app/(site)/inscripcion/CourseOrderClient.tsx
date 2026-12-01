@@ -23,7 +23,7 @@ type Order = {
   legalSnapshot: string | null;
   paymentMethod?: 'wompi' | 'bre_b';
 };
-type Result = { order?: Order; status?: string; transfer?: { key: string; demo: boolean } | null; transferDemo?: boolean };
+type Result = { order?: Order; status?: string; transfer?: { key: string; demo: boolean; originalQr?: boolean } | null; transferDemo?: boolean; canCancelTransfer?: boolean };
 type LegalSection = { title: string; text: string };
 
 function acceptedSections(snapshot: string | null): LegalSection[] {
@@ -111,6 +111,7 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
     review: 'Estamos revisando tu pago',
     transfer_review: 'Transferencia por confirmar',
     expired: 'La ventana de pago venció',
+    cancelled: 'Cancelaste este intento de pago',
   };
   const order = result.order;
   const status = result.status ?? 'created';
@@ -156,11 +157,14 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
           {status === 'paid' && <p>Ahora coordinaremos contigo el horario de las clases. El pago está registrado; no necesitas volver a pagar.</p>}
           {(status === 'pending' || status === 'review') && <p>Conservamos tu orden. No hagas otro pago mientras revisamos el actual.</p>}
           {!isBankTransfer && ['created', 'not_completed'].includes(status) && <button type="button" className={styles.primary} disabled={busy} onClick={pay}>Pagar con Wompi <span aria-hidden="true">→</span></button>}
-          {order && isBankTransfer && ['created', 'transfer_review'].includes(status) && <BankTransferPanel
+          {order && isBankTransfer && ['created', 'transfer_review', 'expired', 'cancelled'].includes(status) && <BankTransferPanel
             orderId={order.id} reference={order.reference} amountInCents={order.amountInCents} expiresAt={order.expiresAt} details={result.transfer ?? null}
-            reported={status === 'transfer_review'} demo={!!result.transferDemo}
+            reported={status === 'transfer_review'} closed={status === 'expired' || status === 'cancelled'} demo={!!result.transferDemo} canCancel={!!result.canCancelTransfer}
             onReport={() => setResult(current => ({ ...current, status: 'transfer_review' }))}
           />}
+          {isRenewal && ['expired', 'cancelled'].includes(status) && <a className={styles.primary} href="/renovacion">
+            Volver a elegir mi plan y pago <span aria-hidden="true">→</span>
+          </a>}
           {supportUrl && <a className={styles.support} href={supportUrl} target="_blank" rel="noopener noreferrer">¿Necesitas ayuda? Escríbenos</a>}
         </section>
 

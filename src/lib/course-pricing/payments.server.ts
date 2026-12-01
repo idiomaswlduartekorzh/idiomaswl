@@ -29,6 +29,33 @@ export function courseOrderCookie(orderId:string,idempotencyKey:string) {
   const secure=process.env.VERCEL_ENV==='production'?'; Secure':'';
   return `wl_course_order=${orderId}.${orderAccessToken(idempotencyKey)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure}`;
 }
+function bankCancellationToken(orderId: string, attemptId: string) {
+  return createHmac('sha256', accessSecret()).update(`bre-b-cancel:${orderId}:${attemptId}`).digest('hex');
+}
+
+export function bankCancellationCookie(orderId: string, attemptId: string) {
+  const secure = process.env.VERCEL_ENV === 'production' ? '; Secure' : '';
+  return `wl_breb_cancel=${orderId}.${bankCancellationToken(orderId, attemptId)}; Path=/api/course-orders; HttpOnly; SameSite=Strict; Max-Age=604800${secure}`;
+}
+
+export async function canCancelBankOrder(order: {
+  id: string; environment?: string; user_id?: string | null; contact?: { acceptance?: { attemptId?: unknown } };
+}, request: Request, reported: boolean) {
+  const attemptId = order.contact?.acceptance?.attemptId;
+  if (process.env.VERCEL_ENV !== 'production' && process.env.COURSE_RENEWAL_BANK_DEMO === 'true' &&
+      order.environment === 'sandbox' && typeof attemptId !== 'string') return true;
+  // Legacy unreported orders can still be cancelled by a browser that can already access the order.
+  if (typeof attemptId !== 'string' && !reported) return true;
+  if (typeof attemptId === 'string') {
+    const provided = request.headers.get('cookie')?.match(/(?:^|;\s*)wl_breb_cancel=([a-f0-9-]{36})\.([a-f0-9]{64})(?:;|$)/);
+    if (provided?.[1] === order.id && timingSafeEqual(
+      Buffer.from(provided[2], 'hex'), Buffer.from(bankCancellationToken(order.id, attemptId), 'hex'),
+    )) return true;
+  }
+  const user = await courseUser();
+  return !!user && user.id === order.user_id;
+}
+
 function requestAccessToken(request:Request,orderId:string) {
   const cookie=request.headers.get('cookie')?.split(';').map(value=>value.trim()).find(value=>value.startsWith('wl_course_order='))?.slice(16)??'';
   const prefix=`${orderId}.`;
