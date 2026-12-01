@@ -391,3 +391,19 @@
   cursor: pointer;
   font-weight: 750;
 }
+
+.verbStudy[data-language='aleman'] .verbCases li:first-child {
+  --case-color: #805415;
+}
+
+:global([data-theme='dark']) .verbStudy[data-language='aleman'] .verbCases li:first-child {
+  --case-color: #f7cf79;
+}
+
+.verbStudy[data-language='aleman'] :is(.conjugationFigure, .studyFigure) {
+  --grid-heading: color-mix(in srgb, #c18718 10%, var(--surface));
+}
+
+.verbStudy[data-language='aleman'] .studyFigure figcaption {
+  background: var(--grid-heading);
+}

@@ -1,19 +1,6 @@
 import type { GrammarConjugationTable, GrammarTopic } from '../types'
 
-export type FrenchVerbExample = readonly [label: string, form: string, explanation: string]
-export type FrenchVerbPlate = {
-  title: string
-  kind?: 'sequence' | 'timeline' | 'choice'
-  connector?: '+'
-  examples: readonly FrenchVerbExample[]
-  note?: string
-}
-type LessonTable = NonNullable<GrammarTopic['seo'][number]['tables']>[number]
-export type FrenchVerbStudy = {
-  plates: FrenchVerbPlate[]
-  tables: LessonTable[]
-  links?: Array<{ level: string; slug: string; title: string }>
-}
+import type { VerbExample as FrenchVerbExample, VerbPlate as FrenchVerbPlate, VerbLessonTable as LessonTable, VerbStudy as FrenchVerbStudy } from '../verb-study-types'
 
 const subjects = ['je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles']
 const forms = {

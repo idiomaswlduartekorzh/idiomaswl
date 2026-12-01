@@ -1,6 +1,6 @@
-import type { FrenchVerbPlate } from '@/data/grammar/frances/verb-study'
+import type { VerbPlate, VerbStudyLanguage } from '@/data/grammar/verb-study-types'
 
-const colors = [
+const frenchColors = [
   { ink: '#253c8d', pale: '#eaf0ff' },
   { ink: '#8d302b', pale: '#fff0ee' },
   { ink: '#176457', pale: '#e7f4ed' },
@@ -12,7 +12,15 @@ const shorten = (text: string, limit: number) => {
   return text.slice(0, end > 0 ? end : limit) + '…'
 }
 
-export default function FrenchVerbPoster({ plate, level }: { plate: FrenchVerbPlate; level: string }) {
+const germanColors = [
+  { ink: '#70480b', pale: '#fff2d3' },
+  { ink: '#8b3341', pale: '#fff0ef' },
+  { ink: '#176457', pale: '#e7f4ed' },
+]
+
+export default function VerbStudyPoster({ plate, level, language = 'frances' }: { plate: VerbPlate; level: string; language?: VerbStudyLanguage }) {
+  const german = language === 'aleman'
+  const colors = german ? germanColors : frenchColors
   const sequence = plate.kind === 'sequence'
   const timeline = plate.kind === 'timeline'
   const titleSize = plate.title.length > 46 ? 42 : 53
@@ -20,9 +28,9 @@ export default function FrenchVerbPoster({ plate, level }: { plate: FrenchVerbPl
   const columnWidth = (1096 - 20 * (examples.length - 1)) / examples.length
 
   return (
-    <div style={{ display: 'flex', position: 'relative', flexDirection: 'column', width: '100%', height: '100%', color: '#16234e', backgroundColor: '#f5f7fc', padding: '42px 52px 30px' }}>
+    <div style={{ display: 'flex', position: 'relative', flexDirection: 'column', width: '100%', height: '100%', color: '#16234e', backgroundColor: german ? '#faf7ef' : '#f5f7fc', padding: '42px 52px 30px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', color: '#445585', fontSize: 21, fontWeight: 700, letterSpacing: 2 }}>
-        <span>WELEARN · FRANCÉS {level.toUpperCase()}</span>
+        <span>WELEARN · {german ? 'ALEMÁN' : 'FRANCÉS'} {level.toUpperCase()}</span>
         <span style={{ color: '#9d3f36' }}>GRAMÁTICA VISUAL</span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', minHeight: 116, fontSize: titleSize, lineHeight: 1.13, fontWeight: 700, letterSpacing: -1.5 }}>

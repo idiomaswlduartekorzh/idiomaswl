@@ -6,7 +6,7 @@ import type { FrenchGrammarLevel } from '@/data/french-grammar-resources'
 import { getFrenchGrammarResource } from '@/data/french-grammar-resources'
 import FrenchGrammarLesson from '@/components/grammar/FrenchGrammarLesson'
 import TopicNav from '@/components/grammar/TopicNav'
-import { frenchVerbPlatePath, grammarVisualImageObject, grammarVisualUrl } from '@/lib/grammar-visual'
+import { verbStudyPlatePath, grammarVisualImageObject, grammarVisualUrl } from '@/lib/grammar-visual'
 import { getFrenchVerbStudy } from '@/data/grammar/frances/verb-study'
 
 export default function FrenchGrammarTopicPage({ topic, level }: { topic: GrammarTopic; level: FrenchGrammarLevel }) {
@@ -21,7 +21,7 @@ export default function FrenchGrammarTopicPage({ topic, level }: { topic: Gramma
       {
         '@type': 'LearningResource', name: topic.title, description: topic.description, url: canonical,
         educationalLevel: topic.level, inLanguage: 'fr', teaches: topic.shortTitle,
-        image: verbStudy ? verbStudy.plates.map((_, index) => `https://www.idiomaswl.com${frenchVerbPlatePath(level, topic.slug, index)}`) : grammarVisualUrl('frances', level, topic.slug),
+        image: verbStudy ? verbStudy.plates.map((_, index) => `https://www.idiomaswl.com${verbStudyPlatePath('frances', level, topic.slug, index)}`) : grammarVisualUrl('frances', level, topic.slug),
         learningResourceType: ['Leçon interactive', 'Cahier d’exercices', 'Infographie pédagogique'],
         timeRequired: `PT${resource.studyMinutes}M`, isAccessibleForFree: true,
         hasPart: [
@@ -34,7 +34,7 @@ export default function FrenchGrammarTopicPage({ topic, level }: { topic: Gramma
       grammarVisualImageObject(topic, 'frances', level, { contentLanguage: 'fr' }),
       ...(verbStudy?.plates.map(({ title }, index) => ({
         '@type': 'ImageObject', name: title,
-        contentUrl: `https://www.idiomaswl.com${frenchVerbPlatePath(level, topic.slug, index)}`,
+        contentUrl: `https://www.idiomaswl.com${verbStudyPlatePath('frances', level, topic.slug, index)}`,
         width: 1200, height: 760, encodingFormat: 'image/png', inLanguage: ['es', 'fr'],
       })) ?? []),
       { '@type': 'HowTo', name: `Comment étudier ${topic.shortTitle}`, description: topic.guide.goal, totalTime: `PT${resource.studyMinutes}M`, step: topic.guide.decisions.map((decision, index) => ({ '@type': 'HowToStep', position: index + 1, name: `Étape ${index + 1}`, text: decision })) },
