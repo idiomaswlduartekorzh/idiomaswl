@@ -793,6 +793,10 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   con tablero táctil y por teclado, pistas y corrección. El contenido explica
   la iniciación para 8 a 12 años, la sede y cómo consultar modalidad y precio.
   Matecraft sigue accesible para practicar mates, táctica y aperturas.
+  Publicado desde `main@555f5a42af7e0f33a9076453d4807c3a74e86002` en
+  [Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/44YAFjnNjbpu3PytDFzAfYa3xVVQ).
+  En producción se verificaron los tres retos a 320, 390 y 1280 px, con
+  reintentos, pistas, reinicio, navegación por teclado y acceso a Matecraft.
 
 ### 13 de octubre de 2026 — biblioteca de transcripciones de exámenes
 
