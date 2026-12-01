@@ -789,6 +789,10 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   lectura, gramática y expresión. La de programación incluye un reto sobre una
   regla del videojuego. Los dos ejemplos muestran consignas en el HTML y
   permiten ver las soluciones sin JavaScript. El intento se corrige en la página.
+- Ajedrez añade tres jugadas guiadas en inglés dentro de la página de clases,
+  con tablero táctil y por teclado, pistas y corrección. El contenido explica
+  la iniciación para 8 a 12 años, la sede y cómo consultar modalidad y precio.
+  Matecraft sigue accesible para practicar mates, táctica y aperturas.
 
 ### 13 de octubre de 2026 — biblioteca de transcripciones de exámenes
 

@@ -10,14 +10,14 @@ import {
   kidsWhatsApp,
   type FaqItem,
 } from '@/components/kids/KidsShared';
-import { localBusinessNode } from '@/components/hub/localBusiness';
+import { BUSINESS_ID, HAS_MAP, SEDE, localBusinessNode } from '@/components/hub/localBusiness';
 import ChessMoveHarness from '@/components/kids/ChessMoveHarness';
 import styles from '../kids.module.css';
 
 const CANONICAL = 'https://www.idiomaswl.com/kids/ingles-ajedrez';
 const TITLE = 'Clases de ajedrez para niños en Bucaramanga | WeLearn';
 const DESCRIPTION =
-  'Clases de ajedrez para niños de 8 a 12 años en Bucaramanga y online: fundamentos, retos y partidas guiadas mientras practican inglés.';
+  'Ajedrez para niños de 8 a 12 años en Bucaramanga. Aprende desde cero y practica inglés. Prueba el tablero y consulta opciones presenciales u online.';
 const SHARE_IMAGE = {
   url: '/images/kids/kids-ajedrez-docente.jpg',
   width: 1536,
@@ -28,17 +28,10 @@ const SHARE_IMAGE = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  keywords: [
-    'ajedrez para niños Bucaramanga',
-    'ajedrez en inglés para niños',
-    'clases de ajedrez para niños',
-    'curso de inglés para niños Bucaramanga',
-    'chess in English for kids',
-  ],
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: 'Clases de ajedrez para niños en Bucaramanga | WeLearn Kids',
-    description: 'Ajedrez para niños de 8 a 12 años: piezas, estrategia inicial, partidas guiadas y práctica de inglés.',
+    description: DESCRIPTION,
     url: CANONICAL,
     type: 'website',
     locale: 'es_CO',
@@ -57,6 +50,11 @@ const faqs: FaqItem[] = [
     question: '¿Mi hijo debe saber jugar ajedrez?',
     answer:
       'No. La experiencia puede comenzar con el tablero, las piezas, los turnos y los movimientos básicos. Si ya juega, los retos y el lenguaje se pueden ampliar para que explique planes y decisiones.',
+  },
+  {
+    question: '¿Cómo puede empezar a practicar ajedrez en casa?',
+    answer:
+      'Puede resolver los tres retos de esta página sin registro. Cada reto pide mover una pieza siguiendo una instrucción en inglés. Puede pedir una pista y volver a intentar si se equivoca.',
   },
   {
     question: '¿Necesita hablar inglés?',
@@ -79,9 +77,9 @@ const faqs: FaqItem[] = [
       'Puede haber mini partidas, posiciones preparadas o una partida guiada, según el nivel y el tiempo. Empezar con retos pequeños evita que el niño se pierda y permite concentrarse en una idea y un grupo de frases.',
   },
   {
-    question: '¿Es presencial o virtual?',
+    question: '¿Dónde son las clases de ajedrez para niños en Bucaramanga?',
     answer:
-      'WeLearn cuenta con atención en Bucaramanga y servicios online. La modalidad disponible, el material necesario y la plataforma se confirman para cada edición antes de la inscripción.',
+      `La sede de Idiomas WeLearn está en ${SEDE.streetAddress}, ${SEDE.addressLocality}. Consulta con el equipo la disponibilidad de clases presenciales u online y qué material se necesita para el grupo.`,
   },
   {
     question: '¿Cómo se evalúa el progreso?',
@@ -102,12 +100,23 @@ const jsonLd = {
       'Clases de idiomas en Bucaramanga y online con una experiencia Kids de inglés mediante ajedrez.',
     ),
     {
+      '@type': 'WebPage',
+      '@id': `${CANONICAL}#webpage`,
+      url: CANONICAL,
+      name: TITLE,
+      description: DESCRIPTION,
+      inLanguage: 'es-CO',
+      mainEntity: { '@id': `${CANONICAL}#service` },
+      breadcrumb: { '@id': `${CANONICAL}#breadcrumb` },
+    },
+    {
       '@type': 'Service',
       '@id': `${CANONICAL}#service`,
-      name: 'Clases de ajedrez para niños con práctica de inglés',
+      url: CANONICAL,
+      name: 'Clases de ajedrez para niños en Bucaramanga con práctica de inglés',
       description:
         'Experiencia para niños de 8 a 12 años que practican inglés mientras conocen las piezas, resuelven retos y explican decisiones en partidas guiadas.',
-      provider: { '@id': 'https://www.idiomaswl.com/#localbusiness' },
+      provider: { '@id': BUSINESS_ID },
       serviceType: 'Clases de ajedrez para niños con práctica de inglés',
       audience: {
         '@type': 'EducationalAudience',
@@ -122,6 +131,7 @@ const jsonLd = {
     },
     {
       '@type': 'BreadcrumbList',
+      '@id': `${CANONICAL}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://www.idiomaswl.com' },
         { '@type': 'ListItem', position: 2, name: 'Kids', item: 'https://www.idiomaswl.com/kids' },
@@ -136,7 +146,7 @@ export default function KidsChessPage() {
     <div className={styles.page} lang="es-CO">
       <JsonLd data={jsonLd} />
 
-      <section className={styles.hero}>
+      <section className={`${styles.hero} ${styles.kidsHomeHero}`}>
         <KidsBreadcrumbs
           items={[
             { label: 'Inicio', href: '/' },
@@ -146,29 +156,29 @@ export default function KidsChessPage() {
         />
         <div className={styles.heroGrid}>
           <div>
-            <p className={styles.eyebrow}>WeLearn Kids · Laboratorio de estrategia</p>
-            <h1>Clases de ajedrez para niños en Bucaramanga con práctica de inglés</h1>
+            <p className={styles.eyebrow}>WeLearn Kids · Ajedrez con inglés</p>
+            <h1>Clases de ajedrez para niños en Bucaramanga</h1>
             <p className={styles.heroLead}>
-              Los niños de 8 a 12 años aprenden los fundamentos del ajedrez y practican inglés
-              al explicar sus jugadas. Consulta disponibilidad en Bucaramanga u online.
+              En Idiomas WeLearn, niños de 8 a 12 años aprenden a jugar ajedrez desde cero,
+              siguen instrucciones en inglés y explican sus jugadas. Consulta opciones
+              presenciales en Bucaramanga u online.
             </p>
             <ul className={styles.heroProof}>
               <li>Desde cero</li>
-              <li>8–12 años</li>
               <li>Partidas guiadas</li>
-              <li>Bucaramanga y online</li>
             </ul>
             <div className={styles.ctaActions}>
               <a
                 className={styles.primaryButton}
                 href={kidsWhatsApp('Hola, soy madre, padre o acudiente. Quiero información sobre Ajedrez en Inglés para un niño de ___ años. Preferimos modalidad ___.')}
+                data-wa-cta="kids_ajedrez_hero"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Consultar horarios y precios
               </a>
-              <a className={styles.secondaryButton} href="/kids/ingles-ajedrez/practica">
-                Practicar ajedrez
+              <a className={styles.secondaryButton} href="#practica">
+                Probar el tablero
               </a>
             </div>
           </div>
@@ -178,7 +188,7 @@ export default function KidsChessPage() {
                 src="/images/kids/kids-ajedrez-docente.jpg"
                 alt="Niños observando una posición de ajedrez durante una actividad de inglés guiada por una docente"
                 fill
-                priority
+                preload
                 sizes="(max-width: 980px) 100vw, 48vw"
               />
             </div>
@@ -187,12 +197,14 @@ export default function KidsChessPage() {
         </div>
       </section>
 
+      <ChessMoveHarness />
+
       <section className={styles.section}>
         <div className={`${styles.wrap} ${styles.split}`}>
           <div>
             <SectionHeading
-              eyebrow="La respuesta corta"
-              title="¿Son clases de ajedrez para niños? Sí, con un diferencial bilingüe"
+              eyebrow="Ajedrez para principiantes"
+              title="¿Qué aprende un niño en sus primeras clases de ajedrez?"
             />
             <div className={styles.note}>
               <strong>Resultado esperado</strong>
@@ -201,9 +213,9 @@ export default function KidsChessPage() {
           </div>
           <div className={styles.prose}>
             <p>
-              El niño sí aprende ajedrez desde la base: conoce el tablero y las piezas, practica movimientos
-              legales, identifica amenazas y resuelve posiciones breves antes de jugar partidas guiadas. No
-              necesita experiencia previa para comenzar.
+              Un niño que empieza de cero puede aprender a ubicar una casilla, nombrar las piezas,
+              moverlas por turnos y reconocer un jaque. Antes de jugar una partida completa, puede
+              resolver posiciones de una sola jugada y decir qué pieza movió.
             </p>
             <p>
               El diferencial es que el tablero también vuelve visible el idioma: hay una pieza, una casilla,
@@ -249,35 +261,6 @@ export default function KidsChessPage() {
         </div>
       </section>
 
-      <ChessMoveHarness />
-
-      <section className={styles.section}>
-        <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="Un reto posible"
-            title="Ejemplo: salva al rey en una posición de tres decisiones"
-            lead="Las posiciones breves permiten practicar una idea a la vez y dan al niño un motivo inmediato para escuchar, mover y explicar."
-          />
-          <div className={styles.cardGrid}>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>1</span>
-              <h3>Observar</h3>
-              <p>“Your king is in check.” El niño identifica al rey, la amenaza y las piezas que participan.</p>
-            </article>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>2</span>
-              <h3>Elegir</h3>
-              <p>Move, block or capture. Compara tres tipos de respuesta y prueba si cada opción es legal.</p>
-            </article>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>3</span>
-              <h3>Explicar</h3>
-              <p>“I move the king because this square is safe.” La razón une vocabulario, posición y decisión.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <section className={`${styles.section} ${styles.sectionSoft}`}>
         <div className={styles.wrap}>
           <SectionHeading
@@ -288,9 +271,7 @@ export default function KidsChessPage() {
           <div className={styles.languageGrid}>
             <article className={styles.languageCard}>
               <h3>Piezas</h3>
-              <p>
-                <code>king</code><code>queen</code><code>rook</code><code>bishop</code><code>knight</code><code>pawn</code>
-              </p>
+              <p><span lang="en">King</span> es rey, <span lang="en">queen</span> es dama, <span lang="en">rook</span> es torre, <span lang="en">bishop</span> es alfil, <span lang="en">knight</span> es caballo y <span lang="en">pawn</span> es peón.</p>
             </article>
             <article className={styles.languageCard}>
               <h3>Acciones</h3>
@@ -315,6 +296,27 @@ export default function KidsChessPage() {
       </section>
 
       <section className={styles.section}>
+        <div className={`${styles.wrap} ${styles.split}`}>
+          <div className={styles.prose}>
+            <SectionHeading
+              eyebrow="Modalidades"
+              title="Clases de ajedrez presenciales u online"
+              lead={`La sede de Idiomas WeLearn está en ${SEDE.streetAddress}, ${SEDE.addressLocality}, ${SEDE.addressRegion}. Pregunta por los cupos de ajedrez en la sede o consulta por una opción online.`}
+            />
+            <a className={styles.textLink} href={HAS_MAP} target="_blank" rel="noopener noreferrer">Ver la sede en Google Maps</a>
+          </div>
+          <div className={styles.prose}>
+            <h3>Qué consultar antes de inscribir</h3>
+            <p>
+              Cuéntanos la edad del niño, si ya juega ajedrez y cuánto inglés ha estudiado.
+              Te confirmamos la modalidad, los horarios, el precio y si hace falta llevar un
+              tablero o tener acceso a una plataforma para la clase.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className={`${styles.section} ${styles.sectionSoft}`}>
         <div className={styles.wrap}>
           <SectionHeading
             eyebrow="Progreso observable"
@@ -382,7 +384,7 @@ export default function KidsChessPage() {
         <div className={styles.wrap}>
           <SectionHeading
             eyebrow="Preguntas frecuentes"
-            title="Lo esencial sobre ajedrez en inglés para niños"
+            title="Preguntas sobre las clases de ajedrez para niños"
           />
           <KidsFaq items={faqs} />
         </div>
