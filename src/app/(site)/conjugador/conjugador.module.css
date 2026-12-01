@@ -1,6 +1,8 @@
 .page {
   --tool-accent: light-dark(#2647a2, #a9bdff);
   --tool-wash: light-dark(#f1f5ff, #192546);
+  --verb-ending: light-dark(#a52d23, #ff9f92);
+  --verb-change: light-dark(#2257a5, #8ab7ff);
   padding-block: clamp(1.1rem, 4vw, 3rem) 4.5rem;
   color: var(--ink);
 }
@@ -176,6 +178,23 @@
 .study svg { flex: none; }
 .note { margin-block: .9rem .4rem; color: var(--ink-2); }
 
+.formLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  margin: .9rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .875rem;
+}
+.ending, .change {
+  font-weight: 750;
+  text-decoration-line: underline;
+  text-underline-offset: .18em;
+}
+.ending { color: var(--verb-ending); }
+.change { color: var(--verb-change); text-decoration-style: dotted; }
+
 .jumpLinks { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1rem 1.6rem; }
 .jumpLinks a { border: 1px solid var(--line-soft); gap: .35rem; font-size: .9rem; min-height: 40px; }
 .jumpLinks a:hover, .examples a:hover { color: var(--tool-accent); }
@@ -195,7 +214,7 @@
 .tableCard :is(th, td) { padding: .45rem .65rem; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
 .tableCard th { font-size: .86rem; width: 33%; font-weight: 500; color: var(--muted); }
 .tableCard td { font-weight: 590; }
-.tableCard td span { display: block; }
+.formValue { display: block; }
 .tableCard tr + tr { border-top: 1px solid var(--line-soft); }
 .tableNote { margin: 0; border-top: 1px solid var(--line-soft); padding: .55rem .7rem; color: var(--muted); font-size: .8rem; }
 .attribution { color: var(--muted); font-size: .82rem; margin-top: 2rem; }
