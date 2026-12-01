@@ -81,3 +81,28 @@ operativo.
   Vercel terminó en verde. En producción se repitieron las doce combinaciones
   de cuatro anchos y tres motores; a 320 px se comprobó además el primer
   movimiento de la Caro-Kann con toque en Android Chrome y WebKit móvil.
+
+## Corrección de mates y animaciones — 1 de diciembre de 2026
+
+- Un movimiento erróneo activa una vibración breve en la pieza elegida y una
+  señal roja en el tablero. Un movimiento correcto produce un impacto suave;
+  el jaque mate añade una sacudida y la caída del rey. Las etiquetas de acierto
+  y error siguen visibles para quienes reducen el movimiento en el navegador.
+- Los tres retos introductorios de `/kids/ingles-ajedrez` también hacen vibrar
+  la pieza elegida cuando falla y dan un impacto suave al tablero al acertar.
+  Un segundo error vuelve a activar la respuesta; la instrucción y el foco de
+  teclado siguen disponibles.
+- En los ejercicios de mate se acepta cualquier jugada legal que dé jaque mate
+  en la posición actual, aunque no sea la jugada guardada en la solución. También
+  cuenta si llega antes del último paso previsto. La validación de otras líneas
+  forzadas de varios movimientos sigue usando la solución del catálogo.
+- La sesión evita las 24 posiciones recientes y los 10 patrones de mate
+  recientes cuando el conjunto lo permite, y da prioridad a ejercicios no
+  resueltos cercanos al ELO elegido. En 20 selecciones de mate en 1 se obtuvieron
+  20 posiciones distintas y 14 patrones distintos con ELO 1200.
+- `tests/chess-puzzle-logic.test.mjs` recorre las soluciones de los 800 mates y
+  comprueba las alternativas que ya dan mate. La prueba E2E cubre error,
+  animación, mate alternativo en 1 y en 2, rotación de posiciones, movimiento
+  reducido y el tablero introductorio. En las páginas locales, Chrome, Firefox
+  y WebKit mostraron los efectos y pasaron la revisión de 320, 390, 768 y 1440
+  px sin errores de página ni desbordamiento una vez estabilizada la interfaz.

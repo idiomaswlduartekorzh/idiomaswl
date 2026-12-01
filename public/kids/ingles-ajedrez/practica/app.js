@@ -1,6 +1,7 @@
 import { Chess } from './vendor/chess.js/chess.js';
 import { Chessboard, COLOR, BORDER_TYPE, INPUT_EVENT_TYPE } from './vendor/cm-chessboard/src/Chessboard.js';
 import { OPENING_FAMILIES, OPENING_LINES } from './openings.js';
+import { acceptsPuzzleMove, choosePuzzle, puzzleMotif, RECENT_MOTIF_LIMIT, RECENT_PUZZLE_LIMIT } from './puzzle-logic.js';
 
 const configs = {
   mateIn1: { label: 'Mate in 1', kind: 'mate', description: 'Find the move that leaves the king no escape.' },
@@ -25,7 +26,7 @@ const fallbackRows = {
 };
 const STORAGE_KEY = 'matecraft-progress-v4';
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const defaults = { elo: 1200, solved: 0, streak: 0, xp: 0, mistakes: 0, perRoute: {}, completedIds: [], openingCompleted: [], openingMistakes: 0, lastDate: '', lastRoute: 'mateIn1', lastMode: 'mate', lastFamily: 'italian', lastOpening: 'italian-quiet' };
+const defaults = { elo: 1200, solved: 0, streak: 0, xp: 0, mistakes: 0, perRoute: {}, completedIds: [], recentPuzzleIds: [], recentMateMotifs: [], openingCompleted: [], openingMistakes: 0, lastDate: '', lastRoute: 'mateIn1', lastMode: 'mate', lastFamily: 'italian', lastOpening: 'italian-quiet' };
 const $ = id => document.getElementById(id);
 const feedback = $('feedback');
 const board = new Chessboard($('board'), {
@@ -41,6 +42,8 @@ function readProgress() {
       ...defaults, ...saved,
       perRoute: { ...defaults.perRoute, ...(saved.perRoute || {}) },
       completedIds: Array.isArray(saved.completedIds) ? saved.completedIds : [],
+      recentPuzzleIds: Array.isArray(saved.recentPuzzleIds) ? saved.recentPuzzleIds.filter(value => typeof value === 'string').slice(-RECENT_PUZZLE_LIMIT) : [],
+      recentMateMotifs: Array.isArray(saved.recentMateMotifs) ? saved.recentMateMotifs.filter(value => typeof value === 'string').slice(-RECENT_MOTIF_LIMIT) : [],
       openingCompleted: Array.isArray(saved.openingCompleted) ? saved.openingCompleted : [],
     };
   } catch { return { ...defaults, perRoute: {}, completedIds: [], openingCompleted: [] }; }
@@ -57,9 +60,11 @@ let openingPly = 0;
 let activeIndex = 0;
 let busy = true;
 let soundOn = false;
-let sessionNonce = 0;
 let pendingTimer = null;
 let pieceFallbackTimer = null;
+let rejectedByValidator = false;
+let visualToken = 0;
+const visualTimers = new Set();
 const pools = {};
 
 function saveProgress() {
@@ -112,8 +117,16 @@ function normalize(row, key) {
     before.move(parseUci(rawMoves[0]));
     const displayFen = before.fen();
     const verify = new Chess(displayFen);
-    for (const code of rawMoves.slice(1)) verify.move(parseUci(code));
-    return { id: row.PuzzleId || row.id, fen: displayFen, solution: rawMoves.slice(1), rating: Number(row.Rating || row.rating || 1200), themes: row.Themes || row.themes || '', category: key, hint: hintFor(key, rawMoves[1]), completed: false };
+    let firstMove;
+    let finalMove;
+    for (const code of rawMoves.slice(1)) {
+      const played = verify.move(parseUci(code));
+      if (!firstMove) firstMove = played;
+      finalMove = played;
+    }
+    const themes = row.Themes || row.themes || '';
+    const matedKing = verify.board().flat().find(piece => piece?.type === 'k' && piece.color === verify.turn());
+    return { id: row.PuzzleId || row.id, fen: displayFen, solution: rawMoves.slice(1), rating: Number(row.Rating || row.rating || 1200), themes, category: key, motif: puzzleMotif(key, themes, firstMove?.piece, finalMove?.piece, matedKing?.square), hint: hintFor(key, rawMoves[1]), completed: false };
   } catch { return null; }
 }
 function hintFor(key, first) {
@@ -143,16 +156,27 @@ function adaptiveTarget(key) {
 }
 function chooseAdaptive(key) {
   const pool = pools[key] || [];
-  if (!pool.length) return null;
-  const target = adaptiveTarget(key);
-  let candidates = pool.filter(item => item.rating >= Math.max(600, target - 500) && item.rating <= target + 280);
-  if (!candidates.length) candidates = pool;
-  candidates = [...candidates].sort((a, b) => Math.abs(a.rating - target) - Math.abs(b.rating - target));
-  return candidates[((progress.perRoute[key] || 0) + sessionNonce) % candidates.length];
+  return choosePuzzle(pool, {
+    target: adaptiveTarget(key),
+    completedIds: progress.completedIds,
+    recentIds: progress.recentPuzzleIds,
+    recentMotifs: key.startsWith('mateIn') ? progress.recentMateMotifs : [],
+    currentId: current?.category === key ? `${key}:${current.id}` : '',
+  });
+}
+function rememberPuzzle(item) {
+  const key = `${item.category}:${item.id}`;
+  if (progress.recentPuzzleIds.at(-1) !== key) {
+    progress.recentPuzzleIds = [...progress.recentPuzzleIds, key].slice(-RECENT_PUZZLE_LIMIT);
+    if (item.category.startsWith('mateIn')) {
+      progress.recentMateMotifs = [...progress.recentMateMotifs, item.motif].slice(-RECENT_MOTIF_LIMIT);
+    }
+  }
 }
 function clearTimer() {
   if (pendingTimer !== null) clearTimeout(pendingTimer);
   pendingTimer = null;
+  clearVisualFeedback();
 }
 function clearMoveGuides() {
   $('boardOverlay').replaceChildren();
@@ -202,6 +226,7 @@ function renderPieceFallback(fen) {
       if (/\d/.test(symbol)) { file += Number(symbol); continue; }
       const piece = document.createElement('span');
       piece.className = 'unicode-piece ' + (symbol === symbol.toUpperCase() ? 'white' : 'black');
+      piece.dataset.square = String.fromCharCode(97 + file) + (8 - rowIndex);
       piece.textContent = fallbackGlyphs[symbol] || '';
       piece.style.left = (orientation === COLOR.white ? file : 7 - file) * 12.5 + '%';
       piece.style.top = (orientation === COLOR.white ? rowIndex : 7 - rowIndex) * 12.5 + '%';
@@ -226,12 +251,44 @@ function reconcilePieceLayer(fen) {
     }
   }, 700);
 }
-function flashBoard(kind) {
+function clearVisualFeedback() {
+  visualToken++;
+  for (const timer of visualTimers) clearTimeout(timer);
+  visualTimers.clear();
   const frame = $('boardFrame');
-  frame.classList.remove('correct', 'wrong');
-  void frame.offsetWidth;
-  frame.classList.add(kind);
-  setTimeout(() => frame.classList.remove(kind), 650);
+  frame.classList.remove('correct', 'wrong', 'mate');
+  document.querySelectorAll('#board .piece-refuse, #board .king-fall').forEach(piece => piece.classList.remove('piece-refuse', 'king-fall'));
+}
+function queueVisual(callback, delay) {
+  const token = visualToken;
+  const timer = setTimeout(() => {
+    visualTimers.delete(timer);
+    if (token === visualToken) callback();
+  }, delay);
+  visualTimers.add(timer);
+}
+function animatePiece(square, effect) {
+  if (!/^[a-h][1-8]$/.test(square || '')) return;
+  const fallback = $('boardPiecesFallback');
+  const piece = (fallback.classList.contains('visible') && fallback.querySelector(`[data-square="${square}"]`))
+    || document.querySelector(`#board svg .pieces g[data-square="${square}"] use.piece`);
+  if (piece) piece.classList.add(effect);
+}
+function flashBoard(kind, square = '') {
+  clearVisualFeedback();
+  const frame = $('boardFrame');
+  // cm-chessboard replaces SVG pieces during its 300 ms move animation.
+  // Apply the impact and king effect after that redraw, when the piece lands.
+  const delay = kind === 'mate' ? 380 : kind === 'correct' ? 340 : 0;
+  queueVisual(() => {
+    frame.classList.add(kind);
+    if (kind === 'mate') animatePiece(square, 'king-fall');
+  }, delay);
+  if (kind === 'wrong') queueVisual(() => animatePiece(square, 'piece-refuse'), 70);
+  queueVisual(() => {
+    frame.classList.remove(kind);
+    if (kind !== 'mate') document.querySelectorAll('#board .piece-refuse').forEach(piece => piece.classList.remove('piece-refuse'));
+  }, delay + (kind === 'mate' ? 900 : 650));
 }
 function setInput() {
   board.disableMoveInput();
@@ -241,7 +298,11 @@ function setInput() {
   select.replaceChildren();
   const placeholder = document.createElement('option');
   placeholder.value = '';
-  placeholder.textContent = canMove ? 'Choose a legal move' : 'Wait for your turn';
+  let inputLabel = 'Wait for your turn';
+  if (canMove) inputLabel = 'Choose a legal move';
+  else if (mode === 'opening' && currentOpening && openingPly >= currentOpening.moves.length) inputLabel = 'Variation complete';
+  else if (mode !== 'opening' && current?.completed) inputLabel = 'Puzzle complete';
+  placeholder.textContent = inputLabel;
   select.appendChild(placeholder);
   if (canMove) {
     for (const move of game.moves({ verbose: true })) {
@@ -257,6 +318,13 @@ function setInput() {
 function renderPuzzleLine() {
   const line = $('moveLine');
   line.replaceChildren();
+  if (current.alternateMate && current.completed) {
+    const chip = document.createElement('span');
+    chip.className = 'move-chip current';
+    chip.textContent = '✓ Another checkmate';
+    line.appendChild(chip);
+    return;
+  }
   const length = Math.min(current.solution.length, 12);
   for (let index = 0; index < length; index++) {
     const chip = document.createElement('span');
@@ -293,9 +361,9 @@ function loadPuzzle(key, index = 0, adaptive = false) {
   activePool = key;
   progress.lastRoute = key;
   progress.lastMode = mode;
-  saveProgress();
   const pool = pools[key] || [];
   if (!pool.length) {
+    saveProgress();
     current = null;
     busy = true;
     setInput();
@@ -304,8 +372,10 @@ function loadPuzzle(key, index = 0, adaptive = false) {
     return;
   }
   const selected = adaptive ? chooseAdaptive(key) : pool[index % pool.length];
+  rememberPuzzle(selected);
+  saveProgress();
   activeIndex = pool.indexOf(selected);
-  current = { ...selected, completed: false };
+  current = { ...selected, completed: false, alternateMate: false };
   game = new Chess(current.fen);
   step = 0;
   busy = false;
@@ -326,13 +396,18 @@ function recordPuzzleCompletion() {
   }
   saveProgress();
 }
-function finishPuzzle() {
+function finishPuzzle(alternateMate = false) {
   if (current.completed) return;
   current.completed = true;
+  current.alternateMate = alternateMate;
   busy = true;
   recordPuzzleCompletion();
-  flashBoard('correct');
-  setFeedback(game.isCheckmate() ? 'Checkmate! You closed every escape square.' : 'Correct! You found the main line.', 'ok');
+  const checkmate = game.isCheckmate();
+  const matedKing = checkmate ? game.board().flat().find(piece => piece?.type === 'k' && piece.color === game.turn()) : null;
+  flashBoard(checkmate ? 'mate' : 'correct', matedKing?.square);
+  $('turnText').textContent = 'Puzzle complete';
+  $('turnHint').textContent = 'Choose Next puzzle to keep practicing.';
+  setFeedback(alternateMate ? 'Checkmate! Your different mating move counts too.' : checkmate ? 'Checkmate! You closed every escape square.' : 'Correct! You found the main line.', 'ok');
   renderPuzzleLine();
   setInput();
   toast(configs[current.category].label + ' solved');
@@ -368,23 +443,26 @@ function playPuzzleMove(from, to, promotion = 'q') {
   if (!move) {
     progress.mistakes++;
     saveProgress();
-    flashBoard('wrong');
+    flashBoard('wrong', from);
     setFeedback('That move is not legal in this position.', 'bad');
     return false;
   }
-  if (uci(move) !== current.solution[step]) {
+  const played = uci(move);
+  const checkmate = game.isCheckmate();
+  if (!acceptsPuzzleMove(current.category, current.solution[step], played, checkmate)) {
     game.undo();
     progress.mistakes++;
     saveProgress();
-    flashBoard('wrong');
+    flashBoard('wrong', from);
     setFeedback('That move is legal, but it misses this puzzle’s main idea. Try another move.', 'bad');
     return false;
   }
+  const alternateMate = checkmate && played !== current.solution[step];
   step++;
   board.setPosition(game.fen(), true);
   reconcilePieceLayer(game.fen());
   playTone();
-  if (game.isCheckmate() || step >= current.solution.length) finishPuzzle();
+  if (checkmate || step >= current.solution.length) finishPuzzle(alternateMate);
   else {
     flashBoard('correct');
     setFeedback('Good. Now anticipate the opponent’s reply…', 'ok');
@@ -546,7 +624,7 @@ function playOpeningMove(from, to, promotion = 'q') {
   let move;
   try { move = game.move({ from, to, promotion }); } catch { move = null; }
   if (!move) {
-    flashBoard('wrong');
+    flashBoard('wrong', from);
     setFeedback('That move is not legal. Choose a marked square or use the move menu.', 'bad');
     return false;
   }
@@ -554,7 +632,7 @@ function playOpeningMove(from, to, promotion = 'q') {
     game.undo();
     progress.openingMistakes++;
     saveProgress();
-    flashBoard('wrong');
+    flashBoard('wrong', from);
     const idea = currentOpening.ideas[openingPly] || currentOpening.plan;
     setFeedback('In this variation, play ' + expected + '. ' + idea, 'bad');
     return false;
@@ -572,23 +650,27 @@ function playOpeningMove(from, to, promotion = 'q') {
 }
 function onMove(event) {
   if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
+    rejectedByValidator = false;
     const selectable = !busy && game && game.get(event.squareFrom)?.color === game.turn();
     if (selectable) showMoveGuides(event.squareFrom);
     return !!selectable;
   }
   if (event.type === INPUT_EVENT_TYPE.moveInputCanceled || event.type === INPUT_EVENT_TYPE.moveInputFinished) {
     clearMoveGuides();
-    if (event.type === INPUT_EVENT_TYPE.moveInputFinished && !event.legalMove) {
-      flashBoard('wrong');
+    if (event.type === INPUT_EVENT_TYPE.moveInputFinished && !event.legalMove && !rejectedByValidator) {
+      flashBoard('wrong', event.squareFrom);
       setFeedback('That piece cannot move there. Look at the marked squares and try again.', 'bad');
     }
+    rejectedByValidator = false;
     return true;
   }
   if (event.type !== INPUT_EVENT_TYPE.validateMoveInput || busy) return false;
   clearMoveGuides();
-  return mode === 'opening'
+  const accepted = mode === 'opening'
     ? playOpeningMove(event.squareFrom, event.squareTo, event.promotion || 'q')
     : playPuzzleMove(event.squareFrom, event.squareTo, event.promotion || 'q');
+  rejectedByValidator = !accepted;
+  return accepted;
 }
 function renderRouteList() {
   const titles = { mate: ['Choose your checkmate level', 'Start with mate in 1 and move up at your own pace.'], tactic: ['Choose a tactic', 'Each pattern teaches a different idea.'], endgame: ['Practice endgames', 'Convert your advantage with precision.'] };
@@ -654,8 +736,7 @@ function next() {
     const index = lines.findIndex(line => line.id === currentOpening?.id);
     startOpening(lines[(index + 1) % lines.length].id);
   } else if (pools[activePool]?.length) {
-    sessionNonce++;
-    loadPuzzle(activePool, (activeIndex + 1) % pools[activePool].length);
+    loadPuzzle(activePool, 0, true);
   }
 }
 function reset() {
@@ -700,7 +781,7 @@ $('nextBtn').addEventListener('click', next);
 $('resetBtn').addEventListener('click', reset);
 $('sessionBtn').addEventListener('click', () => {
   if (mode === 'opening') next();
-  else if (pools[activePool]?.length) { sessionNonce++; loadPuzzle(activePool, 0, true); }
+  else if (pools[activePool]?.length) loadPuzzle(activePool, 0, true);
 });
 $('playMoveBtn').addEventListener('click', () => {
   if (busy || !$('moveSelect').value) return;
@@ -730,7 +811,7 @@ $('openingPicker').addEventListener('change', event => startOpening(event.curren
 document.querySelectorAll('.elo-choice').forEach(button => button.addEventListener('click', () => {
   progress.elo = Number(button.dataset.elo);
   saveProgress();
-  if (mode !== 'opening') { sessionNonce++; loadPuzzle(activePool, 0, true); }
+  if (mode !== 'opening') loadPuzzle(activePool, 0, true);
 }));
 window.addEventListener('unhandledrejection', () => setFeedback('This session could not finish. Reload the page to try again.', 'bad'));
 boot();

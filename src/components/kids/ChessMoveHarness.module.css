@@ -189,6 +189,17 @@
   border-radius: 0.4rem;
 }
 
+.boardCorrect {
+  animation: boardCelebrate 0.42s ease-out;
+}
+
+@keyframes boardCelebrate {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  28% { transform: translate(-2px, 0) scale(1.01); }
+  52% { transform: translate(2px, -1px) scale(1.006); }
+  72% { transform: translate(-1px, 0) scale(1); }
+}
+
 .square {
   position: relative;
   display: grid;
@@ -244,6 +255,16 @@
   text-shadow: 0 1px 0 #fff7e6;
 }
 
+.pieceRefuse {
+  animation: pieceRefuse 0.42s ease-in-out;
+}
+
+@keyframes pieceRefuse {
+  0%, 100% { translate: 0 0; }
+  22%, 66% { translate: -4px 0; }
+  44%, 88% { translate: 4px 0; }
+}
+
 .targetIcon {
   position: absolute;
   inset: 2px 2px auto auto;
@@ -290,4 +311,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boardCorrect, .pieceRefuse { animation: none; }
 }

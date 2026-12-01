@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123d30">
   <meta name="description" content="Practice checkmates, tactics, and Italian and Caro-Kann opening variations on an interactive chessboard.">
   <title>Matecraft · Checkmates, tactics and openings</title>
-  <link rel="manifest" href="manifest.webmanifest?v=20261127-ui">
+  <link rel="manifest" href="manifest.webmanifest?v=20261201-mates">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/cm-chessboard/assets/chessboard.css">
   <style>
@@ -67,8 +67,16 @@
     .tag { background:var(--mint); color:var(--forest); border-radius:99px; padding:7px 10px; font-size:.83rem; font-weight:800; white-space:nowrap; }
     .board-zone { display:grid; grid-template-columns:minmax(270px,510px) minmax(230px,1fr); gap:20px; align-items:start; }
     .board-frame { position:relative; min-width:0; border-radius:14px; background:#273b30; padding:9px; }
-    .board-frame.correct { box-shadow:0 0 0 5px #a6d995; }
-    .board-frame.wrong { box-shadow:0 0 0 5px #e7a093; }
+    .board-frame.correct { box-shadow:0 0 0 5px #a6d995; animation:board-yes .38s ease-out; }
+    .board-frame.wrong { box-shadow:0 0 0 5px #e7a093; animation:board-no .36s ease-in-out; }
+    .board-frame.mate { box-shadow:0 0 0 6px #d5ec8a,0 0 28px #a6d995; animation:board-mate .68s ease-out; }
+    #board use.piece-refuse, #board .unicode-piece.piece-refuse { animation:piece-refuse .42s ease-in-out; }
+    #board use.king-fall, #board .unicode-piece.king-fall { transform-box:fill-box; transform-origin:center; animation:king-fall .75s ease-in forwards; }
+    @keyframes board-yes { 0%,100% { transform:translate(0,0) scale(1); } 28% { transform:translate(-2px,0) scale(1.018); } 52% { transform:translate(2px,-1px) scale(1.012); } 72% { transform:translate(-1px,0) scale(1); } }
+    @keyframes board-no { 0%,100% { translate:0 0; } 20%,60% { translate:-3px 0; } 40%,80% { translate:3px 0; } }
+    @keyframes board-mate { 0%,100% { transform:translate(0,0) scale(1); } 18% { transform:translate(-3px,1px) scale(1.025); } 35% { transform:translate(3px,-1px) scale(1.015); } 52% { transform:translate(-2px,1px) scale(1.01); } 70% { transform:translate(2px,0) scale(1); } }
+    @keyframes piece-refuse { 0%,100% { translate:0 0; } 22%,66% { translate:-4px 0; } 44%,88% { translate:4px 0; } }
+    @keyframes king-fall { 0% { rotate:0deg; translate:0 0; opacity:1; } 38% { rotate:-18deg; translate:0 2px; opacity:1; } 100% { rotate:-72deg; translate:3px 7px; opacity:.35; } }
     #board { position:relative; min-width:0; width:100%; aspect-ratio:1; touch-action:none; }
     .board-pieces-fallback { position:absolute; inset:4%; z-index:3; display:none; pointer-events:none; }
     .board-pieces-fallback.visible { display:block; }
@@ -132,7 +140,7 @@
       .move-input { display:grid; grid-template-columns:minmax(0,1fr); }
       .move-input select, .play-move { width:100%; }
     }
-    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .toast { transition:none; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .toast { transition:none; } .board-frame.correct, .board-frame.wrong, .board-frame.mate, #board use.piece-refuse, #board .unicode-piece.piece-refuse, #board use.king-fall, #board .unicode-piece.king-fall { animation:none; } }
   </style>
 </head>
 <body>
@@ -225,6 +233,6 @@
     }());
   </script>
   <script type="module" src="app.js"></script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20261127-ui').catch(function(){})})}</script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20261201-mates').catch(function(){})})}</script>
 </body>
 </html>

@@ -10,7 +10,7 @@ const ranks = [8, 7, 6, 5, 4, 3, 2, 1] as const;
 type Square = `${(typeof files)[number]}${(typeof ranks)[number]}`;
 type Piece = { glyph: string; label: string; color: 'white' | 'black' };
 type Challenge = { from: Square; to: Square; instruction: string; hint: string; explanation: string };
-type Attempt = { square: Square; result: 'retry' | 'correct' };
+type Attempt = { square: Square; result: 'retry' | 'correct'; sequence: number };
 
 const startingPosition: Partial<Record<Square, Piece>> = {
   a1: { glyph: '♖', label: 'torre blanca', color: 'white' },
@@ -58,6 +58,7 @@ export default function ChessMoveHarness() {
   const [selected, setSelected] = useState<Square | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [activeSquare, setActiveSquare] = useState<Square>('a8');
+  const attemptSequence = useRef(0);
   const squareRefs = useRef<Partial<Record<Square, HTMLButtonElement>>>({});
   const instructionRef = useRef<HTMLHeadingElement>(null);
 
@@ -75,6 +76,7 @@ export default function ChessMoveHarness() {
       setAttempt(null);
       setActiveSquare('a8');
     });
+    attemptSequence.current = 0;
     instructionRef.current?.focus();
   }
 
@@ -86,7 +88,7 @@ export default function ChessMoveHarness() {
       return;
     }
     if (selected) {
-      setAttempt({ square, result: selected === challenge.from && square === challenge.to ? 'correct' : 'retry' });
+      setAttempt({ square, result: selected === challenge.from && square === challenge.to ? 'correct' : 'retry', sequence: ++attemptSequence.current });
     }
   }
 
@@ -126,7 +128,7 @@ export default function ChessMoveHarness() {
           <div className={styles.rankLabels} aria-hidden="true">
             {ranks.map((rank) => <span key={rank}>{rank}</span>)}
           </div>
-          <div className={styles.board} role="group" aria-label="Tablero de ajedrez" aria-describedby="chess-board-help">
+          <div className={[styles.board, solved && styles.boardCorrect].filter(Boolean).join(' ')} role="group" aria-label="Tablero de ajedrez" aria-describedby="chess-board-help">
             {ranks.flatMap((rank, row) => files.map((file, column) => {
               const square = `${file}${rank}` as const;
               const piece = position[square];
@@ -155,7 +157,11 @@ export default function ChessMoveHarness() {
                   onKeyDown={(event) => navigateBoard(event, row, column)}
                   onClick={() => chooseSquare(square)}
                 >
-                  {piece && <span aria-hidden="true" className={piece.color === 'black' ? `${styles.piece} ${styles.pieceDark}` : styles.piece}>{piece.glyph}</span>}
+                  {piece && <span
+                    key={attempt?.result === 'retry' && isSelected ? attempt.sequence : 'piece'}
+                    aria-hidden="true"
+                    className={[styles.piece, piece.color === 'black' && styles.pieceDark, attempt?.result === 'retry' && isSelected && styles.pieceRefuse].filter(Boolean).join(' ')}
+                  >{piece.glyph}</span>}
                   {squareResult && <span className={styles.targetIcon} aria-hidden="true">{squareResult === 'correct' ? '✓' : '×'}</span>}
                 </button>
               );
