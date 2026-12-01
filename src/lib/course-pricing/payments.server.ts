@@ -5,7 +5,7 @@ import { getWompiServerConfig } from '@/lib/wompi/server';
 import { createWompiIntegritySignature } from '@/lib/wompi/security';
 import { wompiPrivateAuthorization } from '@/lib/wompi/validation';
 import { parseProviderPayment, type parseOrderInput } from './payment';
-import { TERMS_VERSION, COURSE_LEGAL_SNAPSHOT } from './terms';
+import { TERMS_VERSION, LEGACY_COURSE_TERMS_VERSION, COURSE_LEGAL_SNAPSHOT } from './terms';
 import { courseSalesEnabled } from './release';
 import { LEGACY_RENEWAL_TERMS_VERSION, RENEWAL_TERMS_VERSION } from './renewal';
 import { fulfillPaidCourseOrder } from './fulfillment.server';
@@ -65,18 +65,28 @@ function hashesMatch(value:string,expected:string) {
   const actual=orderAccessHash(value);
   return actual.length===expected.length && timingSafeEqual(Buffer.from(actual),Buffer.from(expected));
 }
+export function hasCourseOrderProof(order: { id: string; access_token_hash: string }, request: Request) {
+  const token = requestAccessToken(request, order.id);
+  return !!token && hashesMatch(token, order.access_token_hash);
+}
 export async function prepareCourseOrder(input:NonNullable<ReturnType<typeof parseOrderInput>>) {
   const config=getWompiServerConfig();
   if (process.env.VERCEL_ENV!=='production' && config.environment==='production') throw new Error('production_disabled_outside_production');
+  const acceptance = {
+    ...input.acceptance,
+    snapshot: COURSE_LEGAL_SNAPSHOT,
+    sha256: createHash('sha256').update(COURSE_LEGAL_SNAPSHOT).digest('hex'),
+    ...(input.paymentMethod === 'bre_b' ? { paymentMethod: input.paymentMethod, attemptId: input.idempotencyKey } : {}),
+  };
   const {data,error}=await createAdminClient().rpc('prepare_course_order_with_fee',{
     p_user:null,p_email:input.contact.studentEmail,p_access_hash:courseOrderAccessHash(input.idempotencyKey),p_key:input.idempotencyKey,p_environment:config.environment,p_offer:input.offerVersion,
-    p_selection:input.selection,p_contact:{...input.contact,acceptance:{...input.acceptance,snapshot:COURSE_LEGAL_SNAPSHOT,sha256:createHash('sha256').update(COURSE_LEGAL_SNAPSHOT).digest('hex')}},p_amount:input.amountInCents,p_classes:input.classes,p_terms:input.termsVersion,
+    p_selection:input.selection,p_contact:{...input.contact,acceptance},p_amount:input.amountInCents,p_classes:input.classes,p_terms:input.termsVersion,
   }).abortSignal(AbortSignal.timeout(10000));
   if(error){
-    const known=['open_order_exists','idempotency_conflict','order_rate_limit'].find(code=>error.message.includes(code));
+    const known=['open_order_exists','order_attempt_closed','idempotency_conflict','order_rate_limit'].find(code=>error.message.includes(code));
     throw new Error(known??'order_storage_unavailable');
   }
-  if(!data)throw new Error('order_storage_unavailable');
+  if(!data || data.renewal_payment_method !== input.paymentMethod)throw new Error('order_storage_unavailable');
   const fee=Number(data.enrollment_fee_in_cents);
   const platformFee=Number(data.platform_fee_in_cents);
   if(data.enrollment_fee_version!==ENROLLMENT_FEE_VERSION || ![0,ENROLLMENT_FEE_COP*100].includes(fee)
@@ -94,8 +104,7 @@ export async function accessibleCourseOrder(id:string,request:Request) {
   const {data,error}=await createAdminClient().from('course_orders').select('*').eq('id',id).abortSignal(AbortSignal.timeout(8000)).maybeSingle();
   if(error)throw new Error('order_storage_unavailable');
   if(!data)return null;
-  const token=requestAccessToken(request,id);
-  if(token && hashesMatch(token,String(data.access_token_hash)))return data;
+  if(hasCourseOrderProof(data,request))return data;
   const user=await courseUser();
   return user && data.user_id===user.id?data:null;
 }
@@ -114,7 +123,7 @@ export async function checkoutForOrder(order:Record<string,unknown>,origin:strin
   if(order.renewal_payment_method==='bre_b')return {status:'bank_transfer'};
   const config=getWompiServerConfig();
   if(config.environment!==order.environment || (process.env.VERCEL_ENV!=='production'&&config.environment==='production')) throw new Error('environment_mismatch');
-  if (!courseSalesEnabled() || ![TERMS_VERSION,RENEWAL_TERMS_VERSION,LEGACY_RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
+  if (!courseSalesEnabled() || ![TERMS_VERSION,LEGACY_COURSE_TERMS_VERSION,RENEWAL_TERMS_VERSION,LEGACY_RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
   const state=await courseOrderState(String(order.id));
   if(state.status==='paid'||state.status==='review'||state.status==='pending') return {status:state.status};
   const expirationTime=new Date(String(order.expires_at)).toISOString();
@@ -126,14 +135,15 @@ export async function checkoutForOrder(order:Record<string,unknown>,origin:strin
   return {status:'ready',checkoutUrl:url.href};
 }
 
-export async function queueCoursePaymentReconciliation(reference:string,transactionId:string) {
-  if(!/^WC-[0-9a-f-]{36}$/.test(reference)||!/^[A-Za-z0-9_-]{6,120}$/.test(transactionId))return null;
-  const config=getWompiServerConfig();
-  const {data,error}=await createAdminClient().rpc('queue_course_payment_reconciliation',{
-    p_reference:reference,p_environment:config.environment,p_provider_id:transactionId,
+async function queueVerifiedCoursePayment(payment: NonNullable<ReturnType<typeof parseProviderPayment>>, environment: string) {
+  const { data, error } = await createAdminClient().rpc('queue_verified_course_payment', {
+    p_reference: payment.reference,
+    p_environment: environment,
+    p_provider_id: payment.id,
+    p_amount: payment.amount_in_cents,
   }).abortSignal(AbortSignal.timeout(10000));
-  if(error)throw new Error('payment_queue_unavailable');
-  return typeof data==='string'?data:null;
+  if (error) throw new Error('payment_queue_unavailable');
+  if (typeof data !== 'string') throw new Error('payment_order_mismatch');
 }
 
 async function finishPaymentReconciliation(transactionId:string,success:boolean,error?:unknown) {
@@ -146,10 +156,12 @@ async function finishPaymentReconciliation(transactionId:string,success:boolean,
 }
 
 /** Always obtain amount, reference and status from Wompi; webhook unsigned fields are not authority. */
-export async function reconcileCoursePayment(transactionId:string,expectedOrderId?:string) {
+export async function reconcileCoursePayment(transactionId:string,options:{ expectedOrderId?: string; recoverQueued?: boolean } = {}) {
   if(!/^[A-Za-z0-9_-]{6,120}$/.test(transactionId)) throw new Error('invalid_transaction');
   const config=getWompiServerConfig();
-  if(expectedOrderId)await queueCoursePaymentReconciliation('WC-'+expectedOrderId,transactionId);
+  const { expectedOrderId, recoverQueued = false } = options;
+  if (process.env.VERCEL_ENV !== 'production' && config.environment === 'production') throw new Error('environment_mismatch');
+  let queued = recoverQueued;
   let orderId:string;
   try {
     const response=await fetch(`${config.apiBaseUrl}/transactions/${encodeURIComponent(transactionId)}`,{headers:{Authorization:wompiPrivateAuthorization(config),Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -158,6 +170,8 @@ export async function reconcileCoursePayment(transactionId:string,expectedOrderI
     const payment=parseProviderPayment(raw.data);
     if(!payment || payment.id!==transactionId) throw new Error('invalid_provider_payment');
     if(expectedOrderId && payment.reference!=='WC-'+expectedOrderId) throw new Error('payment_order_mismatch');
+    await queueVerifiedCoursePayment(payment, config.environment);
+    queued = true;
     const {data,error}=await createAdminClient().rpc('record_course_payment',{
       p_reference:payment.reference,p_environment:config.environment,p_provider_id:payment.id,p_amount:payment.amount_in_cents,p_currency:payment.currency,p_status:payment.status,p_observed:new Date().toISOString(),
       p_fingerprint:createHash('sha256').update(JSON.stringify([config.environment,payment])).digest('hex'),
@@ -166,7 +180,7 @@ export async function reconcileCoursePayment(transactionId:string,expectedOrderI
     orderId=data as string;
     await finishPaymentReconciliation(transactionId,true);
   } catch(error) {
-    try{await finishPaymentReconciliation(transactionId,false,error);}catch{}
+    if (queued) { try{await finishPaymentReconciliation(transactionId,false,error);}catch{} }
     throw error;
   }
   await fulfillPaidCourseOrder(orderId);
@@ -176,12 +190,13 @@ export async function reconcileCoursePayment(transactionId:string,expectedOrderI
 export async function recoverCoursePayments(limit=10) {
   const db=createAdminClient(),now=new Date().toISOString();
   const {data:queued,error}=await db.from('course_payment_reconciliation_queue')
-    .select('provider_id,order_id').in('status',['pending','failed']).lte('next_attempt_at',now)
+    .select('provider_id').eq('environment', getWompiServerConfig().environment)
+    .in('status',['pending','failed']).lte('next_attempt_at',now)
     .order('next_attempt_at',{ascending:true}).limit(limit).abortSignal(AbortSignal.timeout(10000));
   if(error)throw new Error('payment_queue_unavailable');
   let paymentsRecovered=0,paymentsPending=0;
   for(const item of queued??[]){
-    try{await reconcileCoursePayment(String(item.provider_id),String(item.order_id));paymentsRecovered+=1;}
+    try{await reconcileCoursePayment(String(item.provider_id), { recoverQueued: true });paymentsRecovered+=1;}
     catch{paymentsPending+=1;}
   }
 

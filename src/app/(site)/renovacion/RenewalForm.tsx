@@ -28,9 +28,15 @@ export default function RenewalForm() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const restoreFocus = useRef(false);
+  const lookupHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (offer) heading.current?.focus();
+    else if (restoreFocus.current) {
+      lookupHeading.current?.focus();
+      restoreFocus.current = false;
+    }
   }, [offer]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -81,7 +87,7 @@ export default function RenewalForm() {
       </header>
 
       {!offer ? <form className={`${receipt.receipt} ${styles.form}`} onSubmit={submit} aria-busy={busy}>
-        <h2>Identifícate</h2>
+        <h2 ref={lookupHeading} tabIndex={-1}>Identifícate</h2>
         <p className={styles.hint}>Ingresa tu nombre, correo y teléfono para encontrar tu plan.</p>
         <label className={styles.field}>Nombre completo
           <input name="name" autoComplete="name" minLength={2} maxLength={100} defaultValue={lookup.name} required />
@@ -97,6 +103,13 @@ export default function RenewalForm() {
           {busy ? 'Un momento…' : 'Continuar'} <span aria-hidden="true">→</span>
         </button>
       </form> : <form className={styles.form} onSubmit={submit} aria-busy={busy} key={offer.id}>
+        <button className={styles.back} type="button" disabled={busy} onClick={() => {
+          restoreFocus.current = true;
+          setOffer(null);
+          setChangingPlan(false);
+          setPlanId('');
+          setMessage('');
+        }}>← Volver a mis datos</button>
         <h2 ref={heading} tabIndex={-1}>¿Cómo quieres continuar?</h2>
         <div className={styles.cards}>
           <section className={styles.card} aria-labelledby="keep-plan-title">
@@ -117,7 +130,7 @@ export default function RenewalForm() {
             <p className={styles.hint}>Elige cuántas clases quieres tomar por semana.</p>
             <button className={styles.outline} type="button" disabled={busy}
               aria-expanded={changingPlan} aria-controls="other-plans" onClick={() => setChangingPlan(current => !current)}>
-              {changingPlan ? 'Ocultar planes' : 'Ver planes disponibles'}
+              {changingPlan ? '← Volver a las dos opciones' : 'Ver planes disponibles'}
             </button>
           </section>
         </div>
@@ -161,9 +174,6 @@ export default function RenewalForm() {
         {message && <p className={styles.error} role="alert">{message}</p>}
       </form>}
       <nav className={receipt.footerActions} aria-label="Opciones de renovación">
-        {offer && <button type="button" disabled={busy} onClick={() => {
-          setOffer(null); setChangingPlan(false); setPlanId(''); setMessage('');
-        }}>Cambiar mis datos</button>}
         <a href={supportUrl} target="_blank" rel="noreferrer">Ayuda por WhatsApp</a>
       </nav>
     </div>

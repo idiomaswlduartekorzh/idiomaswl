@@ -493,7 +493,7 @@ export default function AuthForm({
               {error && <InlineMessage kind="error">{error}</InlineMessage>}
               {(studentPath === 'welearn' || (studentPath === 'exam' && examPreparationMode === 'teacher')) && <>
                 <button type="button" onClick={continueGuidedCourse} disabled={!coursePlan || (studentPath === 'exam' && !exam)} style={primaryButtonStyle(!coursePlan || (studentPath === 'exam' && !exam))}>Continuar al reglamento</button>
-                <p style={{ margin: 0, textAlign: 'center', color: MUTED, fontSize: 12 }}>Leerás y aceptarás el reglamento antes de ingresar tus datos y pagar. La cuenta se crea cuando Wompi confirme el pago.</p>
+                <p style={{ margin: 0, textAlign: 'center', color: MUTED, fontSize: 12 }}>Leerás y aceptarás el reglamento antes de ingresar tus datos y pagar. La cuenta se crea cuando se confirme el pago.</p>
               </>}
               {studentPath === 'exam' && examPreparationMode === 'self' && <>
                 <button type="button" onClick={continueRegistration} disabled={!registrationReady} style={primaryButtonStyle(!registrationReady)}>Continuar al registro</button>

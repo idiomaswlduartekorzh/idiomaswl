@@ -46,7 +46,7 @@ export async function POST(request: Request) {
 
     const order = await prepareRenewal({
       id, signer, method, planId: body.planId as string | undefined,
-      amountInCents: body.amountInCents as number, origin: request.headers.get('origin')!,
+      amountInCents: body.amountInCents as number, request,
     });
     const response = json({ orderId: order.orderId, checkoutUrl: order.checkoutUrl }, 201, { 'Set-Cookie': order.cookie });
     if (order.cancellationCookie) response.headers.append('Set-Cookie', order.cancellationCookie);

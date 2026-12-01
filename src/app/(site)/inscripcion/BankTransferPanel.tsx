@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { formatCOP } from '@/lib/course-pricing/catalog';
 import styles from './course-order.module.css';
 
-export default function BankTransferPanel({ orderId, reference, amountInCents, expiresAt, details, reported, closed, demo, canCancel, onReport }: {
+export default function BankTransferPanel({ orderId, reference, amountInCents, expiresAt, details, reported, closed, demo, canCancel, retryPath, isRenewal, onReport }: {
   orderId: string;
   reference: string;
   amountInCents: number;
@@ -15,6 +15,8 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
   closed: boolean;
   demo: boolean;
   canCancel: boolean;
+  retryPath: string;
+  isRenewal: boolean;
   onReport: () => void;
 }) {
   const [message, setMessage] = useState('');
@@ -26,8 +28,9 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
   const expiry = new Intl.DateTimeFormat('es-CO', {
     dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota',
   }).format(new Date(expiresAt));
+  const purchase = isRenewal ? 'renovación' : 'inscripción';
   const whatsapp = 'https://wa.me/573005004253?text=' + encodeURIComponent(
-    `Hola, hice una transferencia por Bre-B para mi renovación de WeLearn por ${amount}. Referencia de la orden: ${reference}. Adjunto el comprobante.`,
+    `Hola, hice una transferencia por Bre-B para mi ${purchase} de WeLearn por ${amount}. Referencia de la orden: ${reference}. Adjunto el comprobante.`,
   );
 
   async function report() {
@@ -51,7 +54,7 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
     try {
       const response = await fetch(transferUrl, { method: 'DELETE' });
       if (!response.ok) throw new Error((await response.json()).message);
-      window.location.assign('/renovacion');
+      window.location.assign(retryPath);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No pudimos cancelar el intento.');
       setBusy(false);
@@ -67,9 +70,9 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
   }
 
   const cancelOption = canCancel && <details className={styles.bankCancel}>
-    <summary>¿Elegiste por error?</summary>
+    <summary>← Volver y cambiar el pago</summary>
     <button type="button" className={styles.bankCopy} disabled={busy} onClick={cancel}>
-      Cancelar orden, aún no transferí
+      Aún no transferí · Cancelar y volver
     </button>
   </details>;
 
@@ -81,7 +84,7 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
   const feedback = message && <p className={styles.message} role="status">{message}</p>;
 
   if (reported) return <div className={styles.transferPanel}>
-    <p>{demo ? 'Aviso de prueba registrado.' : 'Envía el comprobante por WhatsApp. WeLearn revisará el abono para confirmar tu renovación.'}</p>
+    <p>{demo ? 'Aviso de prueba registrado.' : `Envía el comprobante por WhatsApp. WeLearn revisará el abono para confirmar tu ${purchase}.`}</p>
     {!demo && <a href={whatsapp} className={styles.support}>Enviar comprobante</a>}
     {cancelOption}
     {feedback}
@@ -101,7 +104,7 @@ export default function BankTransferPanel({ orderId, reference, amountInCents, e
       ? 'QR bancario original de WeLearn. Esta orden y su importe son de prueba.'
       : <>Escanea el QR o ingresa la llave desde la sección Bre-B de tu banco. Transfiere <strong>{amount}</strong>.</>}</p>
     <a href={qr} target="_blank" rel="noopener noreferrer">
-      <Image className={styles.bankQr} src={qr} alt={fakeQr ? 'QR ficticio de renovación' : 'QR Bre-B de Bancolombia'}
+      <Image className={styles.bankQr} src={qr} alt={fakeQr ? 'QR de prueba de WeLearn' : 'QR Bre-B de Bancolombia'}
         width={fakeQr ? 387 : 880} height={fakeQr ? 387 : 1569} unoptimized />
     </a>
     <p><small>Puedes iniciar el pago hasta el {expiry}, hora de Colombia.</small></p>

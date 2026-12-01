@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatCOP, objectiveLabel, LANGUAGES, PLANS, type Selection } from '@/lib/course-pricing/catalog';
+import { formatCOP, objectiveLabel, LANGUAGES, PLANS, selectionPath, type Selection } from '@/lib/course-pricing/catalog';
 import styles from './course-order.module.css';
 import BankTransferPanel from './BankTransferPanel';
 
@@ -18,6 +18,7 @@ type Order = {
   sessions: number;
   acceptedAt: string;
   expiresAt: string;
+  expiresInMs: number;
   signedBy: string | null;
   termsVersion: string;
   legalSnapshot: string | null;
@@ -94,7 +95,7 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
       }
       setResult(current => ({ ...current, status: data.status }));
       setMessage(data.status === 'expired'
-        ? 'La ventana de pago venció. Contacta a WeLearn para revisar la inscripción antes de crear otra.'
+        ? 'La reserva de esta orden venció. Puedes iniciar otro intento si todavía no pagaste.'
         : 'Consulta el estado de tu inscripción antes de continuar.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No pudimos preparar Wompi.');
@@ -117,6 +118,24 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
   const status = result.status ?? 'created';
   const isRenewal = order?.feeReason === 'verified_renewal';
   const isBankTransfer = order?.paymentMethod === 'bre_b';
+  let retryPath = isRenewal ? '/renovacion' : '/precios';
+  if (order && !isRenewal) {
+    try { retryPath = selectionPath(order.selection) + '&paso=reglamento'; } catch {}
+  }
+
+  // Keep the QR and the payment action in sync with the order deadline while the page is open.
+  useEffect(() => {
+    if (!order || !['created', 'not_completed'].includes(status)) return;
+    const remaining = order.expiresInMs;
+    if (!Number.isFinite(remaining)) return;
+    const timer = window.setTimeout(() => {
+      setResult(current => ['created', 'not_completed'].includes(current.status ?? '')
+        ? { ...current, status: 'expired' } : current);
+      void load();
+    }, remaining + 1000);
+    return () => window.clearTimeout(timer);
+  }, [order, status, load]);
+
   const sections = acceptedSections(order?.legalSnapshot ?? null);
   const coursePrice = order ? (order.amountInCents - order.enrollmentFeeInCents - order.platformFeeInCents) / 100 : 0;
   const examFeeApplies = order?.selection.objective !== 'general' && order?.platformFeeReason !== 'legacy';
@@ -159,12 +178,16 @@ export default function CourseOrderClient({ orderId, transactionId }: { orderId:
           {!isBankTransfer && ['created', 'not_completed'].includes(status) && <button type="button" className={styles.primary} disabled={busy} onClick={pay}>Pagar con Wompi <span aria-hidden="true">→</span></button>}
           {order && isBankTransfer && ['created', 'transfer_review', 'expired', 'cancelled'].includes(status) && <BankTransferPanel
             orderId={order.id} reference={order.reference} amountInCents={order.amountInCents} expiresAt={order.expiresAt} details={result.transfer ?? null}
-            reported={status === 'transfer_review'} closed={status === 'expired' || status === 'cancelled'} demo={!!result.transferDemo} canCancel={!!result.canCancelTransfer}
+            reported={status === 'transfer_review'} closed={status === 'expired' || status === 'cancelled'} demo={!!result.transferDemo} canCancel={!!result.canCancelTransfer} retryPath={retryPath} isRenewal={isRenewal}
             onReport={() => setResult(current => ({ ...current, status: 'transfer_review' }))}
           />}
-          {isRenewal && ['expired', 'cancelled'].includes(status) && <a className={styles.primary} href="/renovacion">
-            Volver a elegir mi plan y pago <span aria-hidden="true">→</span>
+          {['expired', 'cancelled'].includes(status) && <a className={styles.primary} href={retryPath}>
+            {isRenewal ? 'Volver a elegir mi plan y pago' : 'Volver a elegir cómo pagar'} <span aria-hidden="true">→</span>
           </a>}
+          {!isBankTransfer && ['created', 'not_completed'].includes(status) && <>
+            <a className={styles.support} href={retryPath}>← Volver {isRenewal ? 'a renovación' : 'al plan'}</a>
+            <small>La orden sigue activa hasta que termine su reserva. Guarda esta página si quieres retomar el pago.</small>
+          </>}
           {supportUrl && <a className={styles.support} href={supportUrl} target="_blank" rel="noopener noreferrer">¿Necesitas ayuda? Escríbenos</a>}
         </section>
 

@@ -20,12 +20,17 @@ function emphasizedText(text: string, highlights: readonly string[]) {
   return result.map((part, index) => <Fragment key={index}>{part}</Fragment>);
 }
 
-export default function CourseEnrollmentForm({ selection, salesEnabled }: { selection: Selection; salesEnabled: boolean }) {
+export default function CourseEnrollmentForm({ selection, salesEnabled, bankTransferAvailable }: {
+  selection: Selection;
+  salesEnabled: boolean;
+  bankTransferAvailable: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [acceptedRules, setAcceptedRules] = useState(false);
-  const key = useRef<string | null>(null);
-  const unlockedForm = useRef<HTMLDivElement>(null);
+  const keys = useRef<Partial<Record<'bre_b' | 'wompi', string>>>({});
+  const unlockedForm = useRef<HTMLFieldSetElement>(null);
+  const rulesHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (!acceptedRules) return;
@@ -40,6 +45,9 @@ export default function CourseEnrollmentForm({ selection, salesEnabled }: { sele
     if (busy || !acceptedRules || !salesEnabled) return;
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const paymentMethod = bankTransferAvailable && submitter instanceof HTMLButtonElement &&
+      submitter.value === 'bre_b' ? 'bre_b' : 'wompi';
     const phoneField = formElement.elements.namedItem('phone') as HTMLInputElement;
     const phone = normalizeWhatsAppPhone(form.get('phone'));
     if (!phone) {
@@ -51,38 +59,45 @@ export default function CourseEnrollmentForm({ selection, salesEnabled }: { sele
     setBusy(true);
     setMessage('');
     try {
-      const storageKey = `wl-course-order:${selectionPath(selection)}`;
-      if (!key.current) {
-        try { key.current = localStorage.getItem(storageKey); } catch {}
+      const storageKey = `wl-course-order:${selectionPath(selection)}:${paymentMethod}`;
+      const order = {
+        paymentMethod,
+        selection,
+        contact: {
+          studentName: form.get('studentName'),
+          studentEmail: form.get('studentEmail'),
+          payerName: form.get('payerName'),
+          phone,
+          address: form.get('address'),
+          city: form.get('city'),
+          purpose: form.get('purpose'),
+          signerName: form.get('signerName'),
+        },
+        acceptedTerms: TERMS_VERSION,
+        reviewedTerms: TERMS_VERSION,
+        acceptedPrivacy: form.get('privacy') === 'on' ? PRIVACY_VERSION : null,
+        acceptedAdult: form.get('adult') === 'on',
+      };
+      let savedKey;
+      try { savedKey = localStorage.getItem(storageKey); } catch {}
+      async function createOrder(idempotencyKey: string) {
+        keys.current[paymentMethod] = idempotencyKey;
+        try { localStorage.setItem(storageKey, idempotencyKey); } catch {}
+        const response = await fetch('/api/course-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...order, idempotencyKey }),
+        });
+        return { ok: response.ok, data: await response.json() };
       }
-      key.current ??= crypto.randomUUID();
-      try { localStorage.setItem(storageKey, key.current); } catch {}
-      const response = await fetch('/api/course-orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          idempotencyKey: key.current,
-          selection,
-          contact: {
-            studentName: form.get('studentName'),
-            studentEmail: form.get('studentEmail'),
-            payerName: form.get('payerName'),
-            phone,
-            address: form.get('address'),
-            city: form.get('city'),
-            purpose: form.get('purpose'),
-            signerName: form.get('signerName'),
-          },
-          acceptedTerms: TERMS_VERSION,
-          reviewedTerms: TERMS_VERSION,
-          acceptedPrivacy: form.get('privacy') === 'on' ? PRIVACY_VERSION : null,
-          acceptedAdult: form.get('adult') === 'on',
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.orderId) throw new Error(data.message || 'No pudimos guardar la inscripción.');
+
+      let result = await createOrder(keys.current[paymentMethod] ?? savedKey ?? crypto.randomUUID());
+      if (result.data.code === 'order_attempt_closed') {
+        result = await createOrder(crypto.randomUUID());
+      }
+      if (!result.ok || !result.data.orderId) throw new Error(result.data.message || 'No pudimos guardar la inscripción.');
       try { localStorage.removeItem(storageKey); } catch {}
-      window.location.assign(`/inscripcion?orden=${encodeURIComponent(data.orderId)}`);
+      window.location.assign(`/inscripcion?orden=${encodeURIComponent(result.data.orderId)}`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Revisa tu conexión e inténtalo de nuevo.');
     } finally {
@@ -93,7 +108,7 @@ export default function CourseEnrollmentForm({ selection, salesEnabled }: { sele
   return <form onSubmit={submit} className={styles.enrollment}>
     <div className={styles.rulesIntro}>
       <p className={styles.eyebrow}>02 / REGLAMENTO</p>
-      <h3>Lo importante, antes de inscribirte</h3>
+      <h3 ref={rulesHeading} tabIndex={-1}>Lo importante, antes de inscribirte</h3>
       <p>Lee estas condiciones con calma. Los puntos que más afectan la programación y el pago están resaltados.</p>
     </div>
     <div className={styles.rulesGrid}>
@@ -116,10 +131,11 @@ export default function CourseEnrollmentForm({ selection, salesEnabled }: { sele
       <span><strong>Leí y acepto el reglamento completo.</strong><small>Revisé la vigencia, la programación, las ausencias y las devoluciones. Recibiré una copia en PDF por correo.</small></span>
     </label>
 
-    {!acceptedRules ? <div className={styles.formLocked} aria-live="polite">
+    {!acceptedRules && <div className={styles.formLocked} aria-live="polite">
       <span aria-hidden="true">🔒</span>
       <p><strong>Marca la casilla de arriba para abrir el formulario.</strong><br />Te llevaremos directamente a los datos para que puedas continuar.</p>
-    </div> : <div ref={unlockedForm} className={styles.formUnlocked} style={{ scrollMarginTop: 24 }}>
+    </div>}
+    <fieldset ref={unlockedForm} className={styles.formUnlocked} hidden={!acceptedRules} disabled={!acceptedRules} style={{ scrollMarginTop: 24 }}>
       <p className={styles.eyebrow}>03 / DATOS Y FIRMA</p>
       <h3>Completa la contratación</h3>
       <p className={styles.small}>Después de confirmar el pago crearemos la cuenta del estudiante y enviaremos el acceso a este correo.</p>
@@ -140,9 +156,21 @@ export default function CourseEnrollmentForm({ selection, salesEnabled }: { sele
         <label><input name="adult" type="checkbox" required /> Soy mayor de edad y tengo autorización para inscribirme o representar al estudiante y proporcionar sus datos.</label>
       </div>
       {(!COURSE_LEGAL_READY || !salesEnabled) && <p className={styles.pendingLaunch}>Las inscripciones están temporalmente cerradas mientras terminamos la verificación del pago y los correos. Puedes revisar el plan y el reglamento; habilitaremos este botón cuando la prueba integral esté aprobada.</p>}
-      <button className={styles.primary} disabled={busy || !COURSE_LEGAL_READY || !salesEnabled}>{busy ? 'Preparando pago…' : salesEnabled ? 'Continuar al pago seguro' : 'Inscripciones temporalmente cerradas'}</button>
-      <p className={styles.small}>La cuenta se crea solamente cuando Wompi confirme el pago. No almacenamos los datos de tu tarjeta.</p>
-    </div>}
+      <div className={styles.paymentActions} aria-label="Métodos de pago" role="group">
+        <button type="submit" value="wompi" className={styles.primary} disabled={busy || !COURSE_LEGAL_READY || !salesEnabled}>
+          {busy ? 'Preparando pago…' : salesEnabled ? 'Continuar con Wompi' : 'Inscripciones temporalmente cerradas'}
+        </button>
+        {bankTransferAvailable && <button type="submit" value="bre_b" className={styles.paymentAlternative} disabled={busy || !COURSE_LEGAL_READY || !salesEnabled}>
+          Continuar con transferencia Bre-B
+        </button>}
+        <button className={styles.back} type="button" disabled={busy} onClick={() => {
+          setAcceptedRules(false);
+          setMessage('');
+          rulesHeading.current?.focus();
+        }}>← Volver al reglamento</button>
+      </div>
+      {salesEnabled && <p className={styles.small}>Tu orden queda reservada durante 15 minutos para iniciar el pago.</p>}
+    </fieldset>
     <p role="status" className={styles.small}>{message}</p>
     <a className={styles.small} href="/inscripcion">Consultar una inscripción o pago</a>
   </form>;

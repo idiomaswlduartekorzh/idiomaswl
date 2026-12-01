@@ -1,12 +1,12 @@
 import { objectiveLabel, selectionDetails, type Selection } from './catalog.ts';
 import { normalizeWhatsAppPhone } from './phone.ts';
-import { COURSE_TERMS } from './terms.ts';
+import { LEGACY_COURSE_TERMS } from './terms.ts';
 
 export const RENEWAL_PRIVACY_VERSION = 'course-privacy-20261201-v1';
 export const RENEWAL_PRIVACY_NOTICE = 'Autorizo a WeLearn a usar los datos de mi pago anterior y de esta solicitud para verificar el pago y gestionar mi renovación y mis clases. Esta autorización excluye el uso publicitario.';
 export const LEGACY_RENEWAL_TERMS_VERSION = 'course-20261201-v1';
 export const RENEWAL_TERMS_VERSION = 'course-20261201-v2';
-export const RENEWAL_TERMS = COURSE_TERMS.map(section =>
+export const RENEWAL_TERMS = LEGACY_COURSE_TERMS.map(section =>
   section.title === 'Tu curso y tu pago' ? {
     title: 'Tu curso y tu pago',
     text: 'Puedes conservar el plan y el precio del ciclo de tu último pago confirmado o elegir otro plan al precio vigente. La renovación cobra únicamente el ciclo que aparece en tu orden, sin tarifa de inscripción ni un nuevo cobro de plataforma. Cada clase dura 100 minutos (dos sesiones de 50). El pago corresponde a un ciclo de cuatro semanas y no autoriza cobros automáticos. La preparación para exámenes no incluye la inscripción al examen oficial ni garantiza una calificación.',

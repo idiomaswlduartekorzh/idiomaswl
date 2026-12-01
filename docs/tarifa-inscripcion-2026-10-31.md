@@ -41,3 +41,16 @@ Para habilitar Bre-B en producción, el bucket privado `welearn-renewal-transfer
 La migración `20261201154754_renewal_retry_window.sql` reserva el plan y el importe de las nuevas órdenes de renovación durante 15 minutos. Una orden Bre-B se puede cancelar desde el navegador que la creó o desde la cuenta asociada si el estudiante todavía no transfirió. Si reportó el pago por error, la cancelación retira el aviso y permite volver a elegir inmediatamente. Los pagos pendientes de confirmación por Wompi mantienen el bloqueo. Los enlaces de Wompi emitidos antes del cambio conservan su vencimiento firmado.
 
 Una persona que sí transfirió puede reportar el comprobante después del vencimiento, dentro de la ventana de siete días. El equipo confirma el abono sin reabrir el cobro. El entorno local puede mostrar el QR bancario original si `COURSE_RENEWAL_BANK_DEMO_QR_PATH` apunta al archivo suministrado por WeLearn. Los mensajes y acciones de esa orden siguen siendo de prueba.
+
+## Transferencias en la inscripción de clases
+
+En `/precios` se puede elegir Wompi o Bre-B después de aceptar el reglamento y completar los datos. Ambos medios muestran el mismo total, incluidas las tarifas vigentes que correspondan. La opción Bre-B abre la orden con el QR original de Bancolombia y la llave copiable. Los abonos se verifican en el mismo panel de transferencias que las renovaciones.
+
+Las nuevas órdenes reservan el importe durante 15 minutos. Si el estudiante eligió Bre-B por error y aún no transfirió, puede cancelar y volver al mismo plan para elegir un medio de pago. Una transacción de Wompi pendiente o un abono reportado siguen en revisión después de vencer la reserva.
+
+## Controles de pago de clases
+
+- **Wompi.** El servidor verifica la firma de los eventos y obtiene de la API del proveedor la referencia, importe, moneda y estado. Solo asocia la transacción con una orden Wompi que coincida. Una respuesta temporalmente fallida activa [los reintentos de Wompi](https://docs.wompi.co/docs/colombia/eventos/#manejar-un-evento). Una vez verificada la relación entre la orden y la transacción, la cola interna conserva el trabajo de conciliación pendiente.
+- **Bre-B.** El reporte o la captura de WhatsApp sirven como aviso. Para confirmar el pago, una cuenta propietaria debe cotejar el abono y la referencia en el extracto, registrar el importe exacto y marcar la verificación. Una referencia bancaria confirmada se acredita una sola vez. El QR se guarda en un bucket privado y lo entrega el servidor a la sesión que tiene acceso a la orden.
+- **Pagos duplicados y anulaciones.** La base de datos conserva el movimiento confirmado, deja para revisión un segundo abono al mismo ciclo y retiene los envíos pendientes de órdenes en revisión. El panel de transferencias muestra las órdenes que requieren conciliación. Una anulación posterior puede requerir revisar accesos o clases ya entregadas.
+- **Renovación.** Para mantener la búsqueda sin código de correo, una coincidencia única sigue mostrando el plan, número de clases e importe. Esto no verifica la identidad. Una búsqueda nueva no recupera la orden abierta de otro navegador. La cuenta asociada conserva su acceso a la orden.

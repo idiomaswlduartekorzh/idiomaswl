@@ -1654,7 +1654,7 @@ La recuperación termina cuando:
 
 ## Conjugador de ocho idiomas — 1 de diciembre de 2026
 
-- Estado `EN_VALIDACION`. Responsable Codex. Rama `codex/conjugador-en-fr`, actualizada desde `origin/main@330472d17`. Integración prevista mediante pull request.
+- Estado `EN_VALIDACION`. Responsable Codex. Rama `codex/conjugador-en-fr`, actualizada desde `origin/main@797d1289c`. Integración prevista mediante avance rápido tras validar la compilación.
 - `/conjugador` y `/api/conjugador` cubren 85.171 fichas en inglés, francés, alemán, portugués de Brasil, italiano, ruso, japonés y coreano. Herramientas muestra ocho tarjetas con enlaces HTML directos. Cada idioma tiene título, descripción, URL canónica y migas de navegación propias, y figura en el sitemap. Cada lista incluye las atribuciones y licencias de sus datos.
 - Pasaron 14 pruebas de regresión, la auditoría estructural de las 85.171 fichas, los índices reproducibles, ESLint y TypeScript de los archivos afectados. Pasaron los controles de catálogo, navegación y SEO. En Chromium se abrió una ficha de cada idioma desde una forma conjugada, incluidos los tres idiomas nuevos a 320 px. Se comprobó el manejo de composición IME y de rutas con caracteres nativos.
 - La entrega está disponible en la vista previa local. La compilación de producción y la integración quedan pendientes.

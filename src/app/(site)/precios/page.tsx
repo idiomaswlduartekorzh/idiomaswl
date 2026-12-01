@@ -3,6 +3,7 @@ import PreciosClient from './PreciosClient';
 import CoursePricingClient from './CoursePricingClient';
 import { parseSelection, type Query } from '@/lib/course-pricing/catalog';
 import { courseSalesEnabled } from '@/lib/course-pricing/release';
+import { bankTransferDetails } from '@/lib/course-pricing/bank-transfer.server';
 
 // Preview can show the candidate without changing the production catalog.
 const preview = process.env.COURSE_PRICING_PREVIEW === 'true' && process.env.VERCEL_ENV !== 'production';
@@ -43,7 +44,8 @@ export default async function PreciosPage({ searchParams }: { searchParams: Prom
   if (candidate) {
     const { selection, corrected } = parseSelection(query);
     const salesEnabled = courseSalesEnabled();
-    return <CoursePricingClient key={JSON.stringify(selection)} initialSelection={selection} initialReviewing={query.paso === 'reglamento'} corrected={corrected} salesEnabled={salesEnabled} />;
+    const bankTransferAvailable = salesEnabled && !!await bankTransferDetails().catch(() => null);
+    return <CoursePricingClient key={JSON.stringify(selection)} initialSelection={selection} initialReviewing={query.paso === 'reglamento'} corrected={corrected} salesEnabled={salesEnabled} bankTransferAvailable={bankTransferAvailable} />;
   }
   return (
     <>

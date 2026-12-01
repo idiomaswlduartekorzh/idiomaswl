@@ -244,3 +244,6 @@
   border-radius: 7px;
 }
 .bankAdminForm p { flex-basis: 100%; }
+
+.bankAdminForm .bankStatementCheck { display: flex; align-items: center; gap: 8px; flex-basis: 100%; }
+.bankStatementCheck input[type="checkbox"] { width: 18px; height: 18px; }

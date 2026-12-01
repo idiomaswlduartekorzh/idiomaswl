@@ -13,6 +13,8 @@ export function parseOrderInput(value: unknown) {
   const x = value as Record<string, unknown>;
   if (typeof x.idempotencyKey !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x.idempotencyKey) || x.acceptedTerms !== TERMS_VERSION || x.acceptedPrivacy !== PRIVACY_VERSION || x.acceptedAdult !== true || x.reviewedTerms !== TERMS_VERSION) return null;
   if (!x.selection || typeof x.selection !== 'object' || !x.contact || typeof x.contact !== 'object') return null;
+  const paymentMethod = x.paymentMethod ?? 'wompi';
+  if (paymentMethod !== 'wompi' && paymentMethod !== 'bre_b') return null;
   const s = x.selection as Selection;
   const c = x.contact as Contact;
   try {
@@ -22,7 +24,7 @@ export function parseOrderInput(value: unknown) {
     if (typeof c.studentEmail !== 'string' || c.studentEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.studentEmail.trim())) return null;
     const phone = normalizeWhatsAppPhone(c.phone);
     if (!phone) return null;
-    return { idempotencyKey:x.idempotencyKey, selection:{language:s.language,objective:s.objective,plan:s.plan,level:s.level}, contact:{studentName,studentEmail:c.studentEmail.trim().toLowerCase(),payerName,phone,address,city,purpose,signerName}, offerVersion:CATALOG_VERSION, amountInCents:details.plan.price*100, classes:details.classes, termsVersion:TERMS_VERSION, acceptance:{termsVersion:TERMS_VERSION,privacyVersion:PRIVACY_VERSION,adultConfirmed:true,termsReviewed:true,signedBy:signerName,signatureMethod:'typed-full-name' as const} };
+    return { idempotencyKey:x.idempotencyKey, paymentMethod, selection:{language:s.language,objective:s.objective,plan:s.plan,level:s.level}, contact:{studentName,studentEmail:c.studentEmail.trim().toLowerCase(),payerName,phone,address,city,purpose,signerName}, offerVersion:CATALOG_VERSION, amountInCents:details.plan.price*100, classes:details.classes, termsVersion:TERMS_VERSION, acceptance:{termsVersion:TERMS_VERSION,privacyVersion:PRIVACY_VERSION,adultConfirmed:true,termsReviewed:true,signedBy:signerName,signatureMethod:'typed-full-name' as const} };
   } catch { return null; }
 }
 export function parseManualContact(value: unknown, email: string): Contact | null {

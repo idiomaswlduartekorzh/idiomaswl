@@ -4,7 +4,7 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getWompiServerConfig } from '@/lib/wompi/server';
 import { CATALOG_VERSION, PLANS, type Selection } from './catalog';
-import { bankCancellationCookie, checkoutForOrder, courseOrderAccessHash, courseOrderCookie } from './payments.server';
+import { bankCancellationCookie, checkoutForOrder, courseOrderAccessHash, courseOrderCookie, hasCourseOrderProof } from './payments.server';
 import { bankTransferDetails } from './bank-transfer.server';
 import { type RenewalPaymentMethod, type parseRenewalLookup, type RenewalOffer, renewalQuote, RENEWAL_LEGAL_SNAPSHOT, RENEWAL_TERMS_VERSION, RENEWAL_PRIVACY_VERSION } from './renewal';
 
@@ -56,7 +56,7 @@ export function hasRenewalProof(id: string, request: Request) {
   return !!proof && timingSafeEqual(Buffer.from(proof, 'hex'), Buffer.from(digest('contact-proof', id), 'hex'));
 }
 
-export async function prepareRenewal(input: { id: string; planId?: string; amountInCents: number; signer: string; method: RenewalPaymentMethod; origin: string }) {
+export async function prepareRenewal(input: { id: string; planId?: string; amountInCents: number; signer: string; method: RenewalPaymentMethod; request: Request }) {
   if (input.method === 'bre_b' && !await bankTransferDetails()) throw new Error('bank_transfer_unavailable');
   const db = createAdminClient();
   const environment = renewalEnvironment();
@@ -81,7 +81,7 @@ export async function prepareRenewal(input: { id: string; planId?: string; amoun
     p_terms: RENEWAL_TERMS_VERSION, p_acceptance: {
       termsVersion: RENEWAL_TERMS_VERSION, privacyVersion: RENEWAL_PRIVACY_VERSION,
       adultConfirmed: true, termsReviewed: true, signedBy: input.signer, signatureMethod: 'typed-full-name',
-      paymentMethod: input.method, attemptId,
+      paymentMethod: input.method, attemptId, lookupId: input.id,
       snapshot, sha256: createHash('sha256').update(snapshot).digest('hex'),
     },
   }).abortSignal(AbortSignal.timeout(10000));
@@ -96,12 +96,17 @@ export async function prepareRenewal(input: { id: string; planId?: string; amoun
     throw new Error('renewal_quote_changed');
   }
 
-  const checkout = input.method === 'wompi' ? await checkoutForOrder(data, input.origin) : null;
+  const sameLookup = data.idempotency_key === attemptId || data.contact?.acceptance?.lookupId === input.id;
+  if (!sameLookup && !hasCourseOrderProof(data, input.request)) {
+    throw new Error('open_order_exists');
+  }
+
+  const checkout = input.method === 'wompi' ? await checkoutForOrder(data, input.request.headers.get('origin')!) : null;
   return {
     checkoutUrl: checkout?.checkoutUrl,
     orderId: data.id as string,
     cookie: courseOrderCookie(data.id, data.idempotency_key),
-    cancellationCookie: input.method === 'bre_b' && data.idempotency_key === attemptId
-      ? bankCancellationCookie(data.id, attemptId) : null,
+    cancellationCookie: input.method === 'bre_b' && sameLookup
+      ? bankCancellationCookie(data.id, data.idempotency_key) : null,
   };
 }
