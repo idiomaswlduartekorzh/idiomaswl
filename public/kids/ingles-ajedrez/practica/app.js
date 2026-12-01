@@ -765,7 +765,7 @@ async function boot() {
   setMode(mode);
   const keys = Object.keys(configs);
   const counts = await Promise.all(keys.map(fetchPool));
-  if (mode !== 'opening') loadPuzzle(activePool, 0, true);
+  if (mode !== 'opening' && !current) loadPuzzle(activePool, 0, true);
   renderRouteList();
   if (counts.every(count => count === 0)) {
     $('poolSummary').textContent = 'The puzzles could not load. Check your connection and reload the page.';

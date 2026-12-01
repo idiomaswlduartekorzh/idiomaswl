@@ -100,9 +100,13 @@ operativo.
   recientes cuando el conjunto lo permite, y da prioridad a ejercicios no
   resueltos cercanos al ELO elegido. En 20 selecciones de mate en 1 se obtuvieron
   20 posiciones distintas y 14 patrones distintos con ELO 1200.
+- La carga inicial del catálogo conserva la posición que el estudiante ya
+  empezó a jugar. Una respuesta lenta de otra categoría no reinicia el tablero
+  ni interrumpe la secuencia de mate.
 - `tests/chess-puzzle-logic.test.mjs` recorre las soluciones de los 800 mates y
   comprueba las alternativas que ya dan mate. La prueba E2E cubre error,
-  animación, mate alternativo en 1 y en 2, rotación de posiciones, movimiento
-  reducido y el tablero introductorio. En las páginas locales, Chrome, Firefox
-  y WebKit mostraron los efectos y pasaron la revisión de 320, 390, 768 y 1440
-  px sin errores de página ni desbordamiento una vez estabilizada la interfaz.
+  animación, mate alternativo en 1 y en 2, carga lenta simultánea, rotación de
+  posiciones, movimiento reducido y el tablero introductorio. En las páginas
+  locales, Chrome, Firefox y WebKit mostraron los efectos y pasaron la revisión
+  de 320, 390, 768 y 1440 px sin errores de página ni desbordamiento una vez
+  estabilizada la interfaz.
