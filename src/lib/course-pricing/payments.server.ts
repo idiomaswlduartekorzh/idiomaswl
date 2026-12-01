@@ -7,6 +7,7 @@ import { wompiPrivateAuthorization } from '@/lib/wompi/validation';
 import { parseProviderPayment, type parseOrderInput } from './payment';
 import { TERMS_VERSION, COURSE_LEGAL_SNAPSHOT } from './terms';
 import { courseSalesEnabled } from './release';
+import { RENEWAL_TERMS_VERSION } from './renewal';
 import { fulfillPaidCourseOrder } from './fulfillment.server';
 import { ENROLLMENT_FEE_COP, ENROLLMENT_FEE_VERSION, EXAM_PLATFORM_FEE_COP, EXAM_PLATFORM_FEE_VERSION, hasExamObjective } from './catalog';
 
@@ -23,6 +24,7 @@ function accessSecret() {
 }
 function orderAccessToken(idempotencyKey:string) { return createHmac('sha256',accessSecret()).update(idempotencyKey).digest('base64url'); }
 function orderAccessHash(token:string) { return createHash('sha256').update(token).digest('hex'); }
+export function courseOrderAccessHash(idempotencyKey: string) { return orderAccessHash(orderAccessToken(idempotencyKey)); }
 export function courseOrderCookie(orderId:string,idempotencyKey:string) {
   const secure=process.env.VERCEL_ENV==='production'?'; Secure':'';
   return `wl_course_order=${orderId}.${orderAccessToken(idempotencyKey)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure}`;
@@ -39,9 +41,8 @@ function hashesMatch(value:string,expected:string) {
 export async function prepareCourseOrder(input:NonNullable<ReturnType<typeof parseOrderInput>>) {
   const config=getWompiServerConfig();
   if (process.env.VERCEL_ENV!=='production' && config.environment==='production') throw new Error('production_disabled_outside_production');
-  const token=orderAccessToken(input.idempotencyKey);
   const {data,error}=await createAdminClient().rpc('prepare_course_order_with_fee',{
-    p_user:null,p_email:input.contact.studentEmail,p_access_hash:orderAccessHash(token),p_key:input.idempotencyKey,p_environment:config.environment,p_offer:input.offerVersion,
+    p_user:null,p_email:input.contact.studentEmail,p_access_hash:courseOrderAccessHash(input.idempotencyKey),p_key:input.idempotencyKey,p_environment:config.environment,p_offer:input.offerVersion,
     p_selection:input.selection,p_contact:{...input.contact,acceptance:{...input.acceptance,snapshot:COURSE_LEGAL_SNAPSHOT,sha256:createHash('sha256').update(COURSE_LEGAL_SNAPSHOT).digest('hex')}},p_amount:input.amountInCents,p_classes:input.classes,p_terms:input.termsVersion,
   }).abortSignal(AbortSignal.timeout(10000));
   if(error){
@@ -85,7 +86,7 @@ export async function courseOrderState(orderId:string) {
 export async function checkoutForOrder(order:Record<string,unknown>,origin:string) {
   const config=getWompiServerConfig();
   if(config.environment!==order.environment || (process.env.VERCEL_ENV!=='production'&&config.environment==='production')) throw new Error('environment_mismatch');
-  if (!courseSalesEnabled() || ![TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
+  if (!courseSalesEnabled() || ![TERMS_VERSION,RENEWAL_TERMS_VERSION,'course-20261031-v4','course-20261031-v3','course-20260912-v2','course-20260907-v1'].includes(String(order.terms_version))) throw new Error('terms_unavailable');
   const state=await courseOrderState(String(order.id));
   if(state.status==='paid'||state.status==='review'||state.status==='pending') return {status:state.status};
   const expirationTime=new Date(String(order.expires_at)).toISOString();

@@ -1,5 +1,6 @@
 export type CourseWelcomeEmailInput = {
   studentName: string;
+  renewal?: boolean;
   courseLabel: string;
   orderReference: string;
   paymentItems: { label: string; value: string }[];
@@ -32,24 +33,29 @@ export function buildCourseWelcomeEmail(input: CourseWelcomeEmailInput) {
     ? 'Este es el reglamento de la misma versión que aceptaste antes de pagar.'
     : `Adjuntamos el reglamento vigente, versión ${escapeHtml(input.pdfVersion)}. Tu orden conserva la aceptación de la versión ${escapeHtml(input.acceptanceVersion)}.`;
 
+  const purchaseLabel = input.renewal ? 'renovación' : 'inscripción';
+  const preview = input.renewal
+    ? 'Tu renovación está confirmada. Guarda el reglamento adjunto con la constancia de pago.'
+    : 'Activa tu cuenta y guarda la copia PDF del reglamento asociada a tu inscripción.';
+
   return `<!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu inscripción en WeLearn</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu ${purchaseLabel} en WeLearn</title></head>
 <body style="margin:0;background:#f2f5fa;color:#24314f;font-family:Arial,Helvetica,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Activa tu cuenta y guarda la copia PDF del reglamento asociada a tu inscripción.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preview}</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f2f5fa;padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;background:#ffffff;border:1px solid #e2e7f0;border-radius:14px;overflow:hidden;">
         <tr><td style="padding:22px 28px;background:#10215c;border-bottom:4px solid #e50613;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
             <td style="color:#ffffff;font-size:19px;font-weight:800;letter-spacing:.04em;">WELEARN</td>
-            <td align="right" style="color:#dbe4ff;font-size:11px;letter-spacing:.1em;">INSCRIPCIÓN CONFIRMADA</td>
+            <td align="right" style="color:#dbe4ff;font-size:11px;letter-spacing:.1em;">${purchaseLabel.toUpperCase()} CONFIRMADA</td>
           </tr></table>
         </td></tr>
         <tr><td style="padding:30px 28px 10px;">
-          <p style="margin:0 0 9px;color:#e50613;font-size:11px;font-weight:800;letter-spacing:.12em;">BIENVENIDA</p>
+          <p style="margin:0 0 9px;color:#e50613;font-size:11px;font-weight:800;letter-spacing:.12em;">${input.renewal ? 'NUEVO CICLO' : 'BIENVENIDA'}</p>
           <h1 style="margin:0 0 12px;color:#14215c;font-size:26px;line-height:1.2;">¡Hola, ${escapeHtml(input.studentName)}!</h1>
-          <p style="margin:0;color:#53617e;font-size:15px;line-height:1.65;">Tu pago quedó confirmado y tu inscripción a <strong style="color:#14215c;">${escapeHtml(input.courseLabel)}</strong> está registrada.</p>
+          <p style="margin:0;color:#53617e;font-size:15px;line-height:1.65;">Tu pago quedó confirmado y tu ${purchaseLabel} para <strong style="color:#14215c;">${escapeHtml(input.courseLabel)}</strong> está registrada.</p>
         </td></tr>
         <tr><td style="padding:16px 28px 8px;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fff4f5;border:1px solid #ffc6cc;border-left:5px solid #e50613;border-radius:10px;">
@@ -81,7 +87,7 @@ export function buildCourseWelcomeEmail(input: CourseWelcomeEmailInput) {
             <tr><td style="padding:16px 17px;">
               <p style="margin:0 0 7px;color:#a20f20;font-size:12px;font-weight:900;letter-spacing:.08em;">GUARDA EL REGLAMENTO ADJUNTO</p>
               <p style="margin:0;color:#3b4560;font-size:14px;line-height:1.6;">${pdfCopy} El archivo <strong>${escapeHtml(input.pdfFilename)}</strong> va adjunto a este correo. Descárgalo y consérvalo con tu constancia de pago.</p>
-              <p style="margin:11px 0 0;"><a href="https://www.idiomaswl.com/reglamento/archivo" style="color:#10215c;font-size:13px;font-weight:800;">Abrir o descargar el PDF del reglamento ↗</a></p>
+              ${input.renewal ? '' : `<p style="margin:11px 0 0;"><a href="https://www.idiomaswl.com/reglamento/archivo" style="color:#10215c;font-size:13px;font-weight:800;">Abrir o descargar el PDF del reglamento ↗</a></p>`}
             </td></tr>
           </table>
         </td></tr>

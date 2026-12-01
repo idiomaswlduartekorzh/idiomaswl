@@ -1,0 +1,98 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form h2 {
+  margin: 0;
+  padding-right: 17px;
+  font-size: clamp(21px, 4vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.hint, .terms p {
+  margin: 0;
+  color: #53617e;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 1px solid #8b9ab5;
+  border-radius: 8px;
+  background: #fff;
+  color: #182653;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.field input.code {
+  max-width: 14rem;
+  letter-spacing: .18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 9px;
+  color: #344669;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.check input {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: #0b2e97;
+}
+
+.form input:focus-visible {
+  outline: 3px solid #0b2e97;
+  outline-offset: 2px;
+}
+
+.breakdown, .terms {
+  margin-top: 0;
+}
+
+.breakdown .total {
+  padding-top: 12px;
+  border-top: 1px solid #e3e8f2;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.total dt {
+  color: #182653;
+}
+
+.terms h3 {
+  margin: 14px 0 4px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #a31729;
+  font-size: 14px;
+  line-height: 1.5;
+}
