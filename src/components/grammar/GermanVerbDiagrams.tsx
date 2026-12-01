@@ -110,7 +110,7 @@ function TdmnExamples({ rows, withSupport = false, labelId }: {
           <tr key={ending}>
             <th scope="row">{ending}</th>
             <td lang="de">
-              <span>{infinitive}</span> <span aria-hidden="true">→</span>{' '}
+              <span className={styles.tdmnInfinitive}>{infinitive} <span aria-hidden="true">→</span></span>{' '}
               <b>du {stem}{withSupport && <span className={styles.suffix}>e</span>}st</b>
             </td>
           </tr>

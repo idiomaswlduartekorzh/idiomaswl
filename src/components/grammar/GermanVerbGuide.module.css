@@ -231,7 +231,8 @@
 
 .tdmnExamples thead { color: var(--muted); }
 .tdmnExamples tbody th { font-weight: 700; }
-.tdmnExamples tbody td b { display: inline-block; }
+.tdmnExamples tbody td b { display: inline-block; white-space: nowrap; }
+.tdmnInfinitive { white-space: nowrap; }
 
 .step h3 {
   display: flex;
@@ -348,4 +349,7 @@
 
 @container (max-width: 31.99rem) {
   .path { border-left: 2px solid var(--tree-edge); }
+  .tdmn, .tdmnPath { padding: .55rem; }
+  .tdmnExamples :is(th, td) { padding-inline: .3rem; }
+  .tdmnExamples tbody td b { display: block; }
 }
