@@ -11,14 +11,16 @@ Fecha de corte: 25 de agosto de 2026.
   `EN_VALIDACION`. Rama `codex/matecraft-feedback-mates-20261201`, actualizada
   sobre `origin/main@555f5a42a`. Sin migraciones, variables nuevas ni
   dependencias añadidas.
-- Alcance. Animar el rechazo de una pieza, el impacto de una jugada correcta y
-  la caída del rey en jaque mate; respetar movimiento reducido. Aceptar mates
-  legales alternativos inmediatos y evitar posiciones y patrones recientes.
+- Alcance. Animar el rechazo de una pieza y el impacto de una jugada correcta
+  tanto en Matecraft como en los retos introductorios de Kids; mostrar la caída
+  del rey en jaque mate y respetar movimiento reducido. Aceptar mates legales
+  alternativos inmediatos y evitar posiciones y patrones recientes.
   [Estado técnico](ajedrez-estado.md).
-- Validación local. Pasaron el catálogo protegido, TypeScript, la compilación
-  integral, las pruebas de lógica y siete casos E2E en la ruta de Next.js.
-  Chrome, Firefox y WebKit mostraron los efectos a 320 px y no presentaron
-  errores de página ni desbordamiento estable a 320, 390, 768 y 1440 px.
+- Validación local. Pasaron el catálogo protegido, TypeScript, ESLint del
+  componente de Kids, la compilación integral, las pruebas de lógica y ocho
+  casos E2E en las rutas de Next.js. Chrome, Firefox y WebKit mostraron los
+  efectos en ambas rutas a 320 px y no presentaron errores de página ni
+  desbordamiento estable a 320, 390, 768 y 1440 px.
   Vista previa HTTPS y producción pendientes de comprobar.
 
 ## Revisión de búsqueda de tiempos verbales en los ocho idiomas

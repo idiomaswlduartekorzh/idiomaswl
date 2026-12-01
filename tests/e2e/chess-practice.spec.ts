@@ -2,6 +2,30 @@ import { expect, test, type Page } from '@playwright/test';
 
 const route = '/kids/ingles-ajedrez/practica/index.html';
 
+test('the Kids chess board responds to wrong and correct moves', async ({ page }) => {
+  await page.goto('/kids/ingles-ajedrez');
+  const harness = page.getByTestId('chess-move-harness');
+  await harness.getByRole('button', { name: 'e2, peón blanco' }).click();
+  await harness.getByRole('button', { name: 'e5, vacía' }).click();
+  await expect(harness.getByRole('status')).toContainText('Inténtalo de nuevo');
+  const pawn = harness.locator('button[aria-label="e2, peón blanco"] span').first();
+  await expect.poll(() => pawn.evaluate(element => getComputedStyle(element).animationName)).not.toBe('none');
+
+  await harness.getByRole('button', { name: 'e4, vacía' }).click();
+  await expect(harness.getByRole('status')).toContainText('¡Correcto!');
+  const board = harness.getByRole('group', { name: 'Tablero de ajedrez' });
+  await expect.poll(() => board.evaluate(element => getComputedStyle(element).animationName)).not.toBe('none');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await harness.getByRole('button', { name: 'Reiniciar reto' }).click();
+  await harness.getByRole('button', { name: 'e2, peón blanco' }).click();
+  await harness.getByRole('button', { name: 'e5, vacía' }).click();
+  await expect(harness.getByRole('status')).toContainText('Inténtalo de nuevo');
+  expect(await pawn.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+});
+
 async function playLine(page: Page, moves: string[]) {
   for (const code of moves) {
     await page.waitForFunction(
