@@ -8,7 +8,7 @@ Fecha de corte: 25 de agosto de 2026.
 ## Conjugación visual de los ocho idiomas — 1 de diciembre de 2026
 
 - Trabajo `conjugacion-visual-ocho-idiomas`, responsable Codex. Estado
-  `EN_VALIDACION`. Rama `codex/conjugacion-visual-ocho-idiomas`, base
+  `DESPLEGADO`. Rama `codex/conjugacion-visual-ocho-idiomas`, base
   `origin/main@f55387930`.
 - Alcance. 510 lecciones de A1 a C2 con tablas y diagramas en inglés,
   italiano, portugués de Brasil, ruso, japonés y coreano. Las 195 lecciones
@@ -18,6 +18,15 @@ Fecha de corte: 25 de agosto de 2026.
   Las demás muestran estructuras y ejemplos propios de cada tema. El
   prebuild verifica las tablas y la cobertura de las rutas de tiempos.
   Sin migraciones, variables ni dependencias nuevas.
+- Validación. Pasaron catálogo, generación de tablas, prebuild, TypeScript,
+  ESLint y la compilación de Vercel del mismo commit en vista previa.
+- Producción. `main@6e0ff26237567a6746c8dbe30fa59441a2c7e27d`
+  y el [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/95DEDDjFRaDzPBSxzBpkUmnqtNHo)
+  verificados. Las 705 lecciones respondieron HTTP 200 con sus tablas o
+  material especializado y URL canónica. Chromium y WebKit pasaron las
+  muestras a 320 px y en escritorio con y sin JavaScript. Se comprobó la
+  lámina italiana, la entrada a su práctica y la ausencia de la guía
+  verbal en la lección de artículos de inglés.
 
 ## Plusquamperfekt en la lección de narración B2
 
