@@ -25,7 +25,6 @@ export const metadata: Metadata = {
     'inglés y programación para niños',
     'crear videojuegos para niños',
     'Scratch para niños en inglés',
-    'vacaciones recreativas programación Bucaramanga',
   ],
   alternates: { canonical: CANONICAL },
   openGraph: {
@@ -130,15 +129,8 @@ const jsonLd = {
 
 export default function KidsProgrammingPage() {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} lang="es-CO">
       <JsonLd data={jsonLd} />
-
-      <aside className={styles.seasonBanner} aria-label="Edición de receso escolar">
-        <div className={styles.seasonInner}>
-          <span className={styles.seasonDot} aria-hidden="true" />
-          Receso escolar del 5 al 9 de octubre · consulta la edición de programación disponible
-        </div>
-      </aside>
 
       <section className={styles.hero}>
         <KidsBreadcrumbs
@@ -153,8 +145,8 @@ export default function KidsProgrammingPage() {
             <p className={styles.eyebrow}>WeLearn Kids · Laboratorio creativo</p>
             <h1>Programación para niños: crea videojuegos y practica inglés</h1>
             <p className={styles.heroLead}>
-              Curso para niños de 8 a 12 años en Bucaramanga y online: imaginan un juego, construyen
-              sus reglas con programación visual, lo prueban y explican en inglés cómo funciona.
+              Los niños de 8 a 12 años imaginan un juego, construyen sus reglas con programación
+              visual y explican en inglés cómo funciona. Consulta disponibilidad en Bucaramanga u online.
             </p>
             <ul className={styles.heroProof}>
               <li>Desde cero</li>
@@ -169,7 +161,7 @@ export default function KidsProgrammingPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Consultar la próxima edición
+                Consultar horarios y precios
               </a>
               <a className={styles.secondaryButton} href="#ruta">
                 Ver la ruta del proyecto
@@ -404,7 +396,9 @@ export default function KidsProgrammingPage() {
 
       <KidsCta
         title="¿Tu hijo quiere crear su primer videojuego?"
-        text="Cuéntanos su edad, experiencia con inglés y tecnología, y la modalidad que prefieren. Te enviaremos las condiciones reales de la próxima edición disponible."
+        text="Cuéntanos su edad, experiencia con inglés y tecnología, y la modalidad que prefieren. Te confirmamos horarios, precios y cupos para programación."
+        secondaryHref="/kids#ingles-general"
+        secondaryLabel="Ver inglés general para niños"
         message="Hola, soy madre, padre o acudiente. Quiero información sobre Inglés + Programación para un niño de ___ años. Su experiencia con inglés/programación es ___. Preferimos modalidad ___."
       />
     </div>

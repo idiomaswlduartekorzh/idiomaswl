@@ -44,32 +44,6 @@
   text-underline-offset: 3px;
 }
 
-.seasonBanner {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  background: var(--kids-navy);
-  color: #fff;
-}
-
-.seasonInner {
-  width: min(1120px, calc(100% - 2.5rem));
-  margin-inline: auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 42px;
-  text-align: center;
-  font-size: 0.88rem;
-}
-
-.seasonDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--kids-yellow);
-  box-shadow: 0 0 0 5px rgba(255, 216, 92, 0.14);
-}
-
 .hero {
   position: relative;
   color: #fff;
@@ -86,6 +60,35 @@
   inset: auto 0 0;
   height: 5px;
   background: linear-gradient(90deg, var(--kids-blue) 0 46%, var(--kids-yellow) 46% 70%, var(--kids-coral) 70%);
+}
+
+.hero .breadcrumbs {
+  color: #cbdaef;
+}
+
+.kidsHomeHero {
+  padding-block: 1rem clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.kidsHomeHero h1 {
+  font-size: clamp(2.3rem, 4.7vw, 4.1rem);
+  line-height: 1.03;
+}
+
+.heroFigure {
+  margin: 0;
+  min-width: 0;
+}
+
+.heroFigure .imageFrame {
+  aspect-ratio: 16 / 10;
+  transform: none;
+}
+
+.ctaNote {
+  margin: 0.85rem 0 0;
+  color: #cbdaef;
+  font-size: 0.9rem;
 }
 
 .heroGrid {
@@ -208,6 +211,11 @@
   padding: clamp(4rem, 8vw, 7rem) 0;
 }
 
+.kidsHomeSection {
+  padding-block: clamp(2.9rem, 6vw, 5.2rem);
+  scroll-margin-top: 5.5rem;
+}
+
 .sectionSoft {
   background: color-mix(in srgb, var(--bg-2) 84%, var(--kids-sky) 16%);
 }
@@ -254,6 +262,36 @@
 
 .offerGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kidsOptions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kidsOptions .offerCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.kidsOptions .offerCard:first-child {
+  background: color-mix(in srgb, var(--kids-sky) 18%, var(--surface, var(--bg)));
+}
+
+.kidsOptions .offerCard h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.kidsOptions .offerCard strong {
+  display: block;
+  color: var(--ink);
+}
+
+.kidsOptions .textLink {
+  margin-top: auto;
+  padding-block: 0.55rem;
 }
 
 .stepsGrid {
@@ -328,6 +366,10 @@
   background: var(--kids-coral);
 }
 
+.offerCard:nth-child(3)::before {
+  background: var(--kids-yellow);
+}
+
 .offerTag {
   display: inline-block;
   margin-bottom: 1rem;
@@ -369,11 +411,18 @@
 
 .textLink {
   display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
   margin-top: 1.4rem;
-  color: var(--kids-blue);
+  color: var(--ink);
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.page :is(a, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 .split {
@@ -417,6 +466,35 @@
 
 .note p {
   margin: 0;
+}
+
+.kidsSkills {
+  margin: 0 0 0.85rem;
+}
+
+.kidsSkills li + li,
+.lessonExample li + li {
+  margin-top: 0.6rem;
+}
+
+.lessonExample {
+  padding: clamp(1.3rem, 4vw, 2.1rem);
+}
+
+.lessonExample .eyebrow {
+  margin-bottom: 0.65rem;
+  color: var(--ink);
+}
+
+.lessonExample h3 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.lessonExample ol {
+  margin: 1rem 0 0;
+  padding-left: 1.3rem;
+  line-height: 1.6;
 }
 
 .comparisonWrap {
@@ -560,11 +638,16 @@
   }
 }
 
+@media (min-width: 681px) and (max-width: 830px) {
+  .kidsOptions {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 680px) {
   .wrap,
   .heroGrid,
   .breadcrumbs,
-  .seasonInner,
   .finalCta {
     width: min(100% - 1.4rem, 1120px);
   }
@@ -575,6 +658,14 @@
 
   .hero h1 {
     font-size: clamp(2.25rem, 13vw, 3.45rem);
+  }
+
+  .kidsHomeHero {
+    padding-block: 0.3rem 2.5rem;
+  }
+
+  .kidsHomeHero h1 {
+    font-size: clamp(2.1rem, 9.6vw, 3.4rem);
   }
 
   .heroGrid {
@@ -599,10 +690,6 @@
     width: 100%;
   }
 
-  .seasonInner {
-    min-height: 48px;
-    font-size: 0.8rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

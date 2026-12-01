@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     'ajedrez en inglés para niños',
     'clases de ajedrez para niños',
     'curso de inglés para niños Bucaramanga',
-    'vacaciones recreativas ajedrez Bucaramanga',
     'chess in English for kids',
   ],
   alternates: { canonical: CANONICAL },
@@ -134,15 +133,8 @@ const jsonLd = {
 
 export default function KidsChessPage() {
   return (
-    <div className={styles.page} lang="es">
+    <div className={styles.page} lang="es-CO">
       <JsonLd data={jsonLd} />
-
-      <aside className={styles.seasonBanner} aria-label="Edición de receso escolar">
-        <div className={styles.seasonInner}>
-          <span className={styles.seasonDot} aria-hidden="true" />
-          Receso escolar del 5 al 9 de octubre · consulta la edición de ajedrez disponible
-        </div>
-      </aside>
 
       <section className={styles.hero}>
         <KidsBreadcrumbs
@@ -157,8 +149,8 @@ export default function KidsChessPage() {
             <p className={styles.eyebrow}>WeLearn Kids · Laboratorio de estrategia</p>
             <h1>Clases de ajedrez para niños en Bucaramanga con práctica de inglés</h1>
             <p className={styles.heroLead}>
-              Una propuesta para niños de 8 a 12 años, en Bucaramanga y online según la edición,
-              donde aprenden fundamentos del ajedrez y usan cada jugada para comprender y hablar en inglés.
+              Los niños de 8 a 12 años aprenden los fundamentos del ajedrez y practican inglés
+              al explicar sus jugadas. Consulta disponibilidad en Bucaramanga u online.
             </p>
             <ul className={styles.heroProof}>
               <li>Desde cero</li>
@@ -173,7 +165,7 @@ export default function KidsChessPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Consultar la próxima edición
+                Consultar horarios y precios
               </a>
               <a className={styles.secondaryButton} href="/kids/ingles-ajedrez/practica">
                 Practicar ajedrez
@@ -411,7 +403,9 @@ export default function KidsChessPage() {
 
       <KidsCta
         title="¿Tu hijo quiere aprender el idioma del tablero?"
-        text="Cuéntanos su edad, experiencia con inglés y ajedrez, y la modalidad que prefieren. Te compartiremos las condiciones reales de la edición disponible."
+        text="Cuéntanos su edad, experiencia con inglés y ajedrez, y la modalidad que prefieren. Te confirmamos horarios, precios y cupos para ajedrez."
+        secondaryHref="/kids#ingles-general"
+        secondaryLabel="Ver inglés general para niños"
         message="Hola, soy madre, padre o acudiente. Quiero información sobre Ajedrez en Inglés para un niño de ___ años. Su experiencia con inglés/ajedrez es ___. Preferimos modalidad ___."
       />
     </div>

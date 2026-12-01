@@ -137,18 +137,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/preparacion-toefl`, changeFrequency: 'monthly', priority: 0.84 },
     {
       url: `${BASE}/kids`,
+      lastModified: '2026-12-01',
       changeFrequency: 'weekly',
       priority: 0.93,
       images: [`${BASE}/images/kids/kids-hero-colaboracion.jpg`],
     },
     {
       url: `${BASE}/kids/ingles-programacion-videojuegos`,
+      lastModified: '2026-12-01',
       changeFrequency: 'monthly',
       priority: 0.9,
       images: [`${BASE}/images/kids/kids-programacion-videojuego.jpg`],
     },
     {
       url: `${BASE}/kids/ingles-ajedrez`,
+      lastModified: '2026-12-01',
       changeFrequency: 'monthly',
       priority: 0.86,
       images: [`${BASE}/images/kids/kids-ajedrez-docente.jpg`],

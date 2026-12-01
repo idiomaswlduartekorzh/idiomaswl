@@ -244,6 +244,12 @@ export default function ClasesDeInglesPage() {
                 ¿Buscas clases en Bucaramanga? →
               </Link>
             </div>
+            <p style={{ fontSize: '0.9rem', color: 'var(--muted)', marginTop: '1rem', lineHeight: 1.5 }}>
+              ¿Buscas clases para tu hijo? Conoce las{' '}
+              <Link href="/kids" style={{ color: 'var(--accent-action, var(--accent))', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                clases de inglés para niños de WeLearn Kids
+              </Link>.
+            </p>
           </div>
 
           {/* Foto de David */}

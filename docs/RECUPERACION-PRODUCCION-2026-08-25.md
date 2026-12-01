@@ -771,6 +771,21 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   implementación está en `9e32a028c3bd1db16092b8721c55d52d19dcef7f` y pasó
   los trabajos `baseline-and-types` y `production-build` de GitHub Actions.
 
+### 1 de diciembre de 2026 — WeLearn Kids durante todo el año
+
+- `/kids` presenta inglés general para niños de 8 a 12 años y dos opciones
+  para practicar el idioma con programación de videojuegos y ajedrez.
+  Cada actividad conserva su URL y enlaza con las clases de inglés general.
+- Las tres páginas retiraron el aviso de receso de octubre. La portada
+  explica el contenido de una clase, la sede en Bucaramanga y cómo consultar
+  disponibilidad presencial u online, horarios, cupos y precios por WhatsApp.
+- Las dos páginas comerciales de inglés enlazan a Kids. Se actualizaron el
+  contenido estructurado y las fechas de modificación del sitemap, con las
+  URLs canónicas y el acceso a rastreadores públicos verificados.
+- Validación local: prebuild completo, TypeScript, ESLint dirigido y build.
+  Chromium verificó la navegación, las imágenes y el destino de los enlaces
+  de consulta a 320, 390 y 1280 px.
+
 ### 13 de octubre de 2026 — biblioteca de transcripciones de exámenes
 
 - Rama `codex/exam-transcripts-production`, creada desde

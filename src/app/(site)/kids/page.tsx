@@ -6,101 +6,121 @@ import {
   KidsBreadcrumbs,
   KidsCta,
   KidsFaq,
-  SectionHeading,
   kidsWhatsApp,
   type FaqItem,
 } from '@/components/kids/KidsShared';
-import { localBusinessNode } from '@/components/hub/localBusiness';
+import { BUSINESS_ID, HAS_MAP, SEDE, localBusinessNode } from '@/components/hub/localBusiness';
 import styles from './kids.module.css';
 
-const CANONICAL = 'https://www.idiomaswl.com/kids';
+const BASE = 'https://www.idiomaswl.com';
+const CANONICAL = `${BASE}/kids`;
+const TITLE = 'Clases de inglés para niños en Bucaramanga | WeLearn Kids';
+const DESCRIPTION =
+  'Inglés para niños de 8 a 12 años. Elige clases de inglés general, programación de videojuegos o ajedrez con inglés. Consulta cupos en Bucaramanga y online.';
+const IMAGE = {
+  url: '/images/kids/kids-hero-colaboracion.jpg',
+  width: 1881,
+  height: 836,
+  alt: 'Ilustración de niños colaborando con un computador y un tablero de ajedrez',
+};
+const CONSULTA =
+  'Hola, quiero información sobre las clases de inglés de WeLearn Kids. Edad: ___. Modalidad (Bucaramanga u online): ___. ¿Qué opciones, horarios y precios tienen?';
+const CONSULTA_GENERAL =
+  'Hola, me interesa inglés general para niños en WeLearn Kids. Edad: ___. Modalidad (Bucaramanga u online): ___. ¿Qué horarios y precios tienen?';
 
 export const metadata: Metadata = {
-  title: 'Clases de inglés para niños en Bucaramanga | WeLearn',
-  description:
-    'Clases de inglés para niños de 8 a 12 años en Bucaramanga y online. Practican el idioma creando videojuegos o jugando ajedrez. Consulta grupos.',
-  keywords: [
-    'inglés para niños Bucaramanga',
-    'curso de inglés para niños',
-    'inglés para niños online Colombia',
-    'vacaciones recreativas inglés Bucaramanga',
-    'programación para niños en inglés',
-    'ajedrez en inglés para niños',
-  ],
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: 'Clases de inglés para niños en Bucaramanga | WeLearn Kids',
-    description: 'Inglés para niños de 8 a 12 años mediante proyectos de programación y ajedrez, en Bucaramanga y online.',
+    title: TITLE,
+    description: DESCRIPTION,
     url: CANONICAL,
     type: 'website',
-    images: [
-      {
-        url: '/images/kids/kids-hero-colaboracion.jpg',
-        width: 1881,
-        height: 836,
-        alt: 'Niños colaborando en una actividad de inglés con programación y ajedrez',
-      },
-    ],
+    locale: 'es_CO',
+    siteName: 'Idiomas WeLearn',
+    images: [IMAGE],
   },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [IMAGE] },
 };
+
+const options = [
+  {
+    name: 'Inglés general para niños',
+    description: 'Para niños que quieren empezar desde cero o seguir avanzando con clases de inglés acordes a su nivel.',
+    outcome: 'Escuchar, conversar, leer y escribir sobre situaciones de su día a día.',
+    href: '#ingles-general',
+    link: 'Ver cómo es una clase de inglés general',
+  },
+  {
+    name: 'Programación de videojuegos con inglés',
+    description: 'Para niños a quienes les gusta inventar personajes, juegos y reglas, con o sin experiencia programando.',
+    outcome: 'Construir un videojuego con bloques y usar inglés para probarlo y explicar cómo se juega.',
+    href: '/kids/ingles-programacion-videojuegos',
+    link: 'Ver programación para niños',
+  },
+  {
+    name: 'Ajedrez con inglés',
+    description: 'Para quienes disfrutan los retos de lógica o quieren aprender a jugar ajedrez desde cero.',
+    outcome: 'Jugar partidas guiadas y usar inglés para nombrar piezas, tomar turnos y explicar jugadas.',
+    href: '/kids/ingles-ajedrez',
+    link: 'Ver clases de ajedrez para niños',
+  },
+];
 
 const faqs: FaqItem[] = [
   {
-    question: '¿Para qué edades están pensadas las experiencias WeLearn Kids?',
-    answer:
-      'La propuesta base está diseñada para niños de 8 a 12 años. Antes de inscribir, el equipo confirma la edad, la experiencia previa y la edición disponible para ubicar al niño en una experiencia adecuada.',
+    question: '¿A qué edad puede empezar mi hijo?',
+    answer: 'WeLearn Kids está pensado para niños de 8 a 12 años. Si tu hijo tiene otra edad, consúltanos para saber si hay una opción adecuada para él.',
   },
   {
-    question: '¿Mi hijo necesita saber inglés antes de empezar?',
-    answer:
-      'No necesita hablar inglés con fluidez. Las actividades parten de instrucciones breves, apoyos visuales, demostraciones y frases modelo. El reto se ajusta para que un principiante pueda participar y un niño con más nivel tenga espacio para explicar más.',
+    question: '¿Puede tomar solo clases de inglés general?',
+    answer: 'Sí. Inglés general es una opción independiente que trabaja conversación, comprensión oral, lectura y escritura según el punto de partida. La programación y el ajedrez son opciones por separado.',
   },
   {
-    question: '¿Debe saber programar o jugar ajedrez?',
-    answer:
-      'No. Ambas rutas comienzan desde los conceptos esenciales. En programación se trabaja con lógica visual y proyectos sencillos; en ajedrez se conocen las piezas, los movimientos y las decisiones básicas antes de jugar una partida guiada.',
+    question: '¿Puede empezar si sabe poco inglés?',
+    answer: 'Sí. Un principiante puede empezar con demostraciones, apoyos visuales, palabras y frases breves. A medida que gana confianza, puede sostener intercambios y explicar sus ideas con más detalle.',
   },
   {
-    question: '¿Es una clase de inglés tradicional?',
-    answer:
-      'No. El inglés es la herramienta para completar una misión: crear un videojuego o tomar decisiones en una partida. Sí hay vocabulario, comprensión y conversación, pero aparecen dentro de una tarea con un resultado visible.',
+    question: '¿Puedo consultar durante el año escolar?',
+    answer: 'Sí. Recibimos consultas durante todo el año. Por WhatsApp te confirmamos qué opciones tienen cupo y cuándo puedes empezar.',
   },
   {
-    question: '¿Las actividades son presenciales u online?',
-    answer:
-      'WeLearn atiende en Bucaramanga y también ofrece servicios online. La modalidad, las fechas, la duración y los requisitos dependen de la edición disponible; se confirman por WhatsApp antes de cualquier pago.',
+    question: '¿Hay clases presenciales y clases online?',
+    answer: 'Puedes consultar por clases presenciales en Bucaramanga o por clases online desde otras ciudades de Colombia. Te confirmamos la modalidad disponible para la opción que elijas.',
   },
   {
-    question: '¿Qué evidencia recibe la familia?',
-    answer:
-      'La meta es que el niño pueda mostrar algo concreto: un proyecto jugable o una partida comentada, además del vocabulario y las frases que practicó. La evidencia exacta se define según la duración y modalidad del grupo.',
+    question: '¿Cuánto cuestan las clases y cuál es el horario?',
+    answer: 'El valor, los horarios y la duración se confirman según la opción y modalidad disponibles. El adulto responsable puede solicitar esos datos por WhatsApp antes de inscribir.',
   },
   {
-    question: '¿Cómo se cuida la privacidad de los niños?',
-    answer:
-      'La comunicación de inscripción se realiza con un adulto responsable. No es necesario publicar el nombre completo, la imagen ni el proyecto del niño en redes sociales para participar. Cualquier autorización de imagen debe pedirse por separado.',
-  },
-  {
-    question: '¿Cómo consulto precio, horario y cupo?',
-    answer:
-      'Escríbenos por WhatsApp indicando la edad del niño, la actividad que le interesa y si prefieren Bucaramanga u online. Te responderemos con la edición vigente, su logística y el valor confirmado.',
+    question: '¿Necesita equipo o experiencia para programación o ajedrez?',
+    answer: 'Ambas actividades pueden empezar desde los fundamentos. Para programar suele hacer falta un computador. El equipo, acceso y materiales exactos se confirman antes de inscribir.',
   },
 ];
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    localBusinessNode(
-      'Clases de idiomas en Bucaramanga y online con experiencias de inglés para niños mediante proyectos de programación y ajedrez.',
-    ),
+    localBusinessNode('Clases de idiomas con tutores en Bucaramanga y online. WeLearn Kids ofrece inglés general, programación de videojuegos con inglés y ajedrez con inglés para niños.'),
+    {
+      '@type': 'WebPage',
+      '@id': `${CANONICAL}#webpage`,
+      url: CANONICAL,
+      name: TITLE,
+      description: DESCRIPTION,
+      inLanguage: 'es-CO',
+      mainEntity: { '@id': `${CANONICAL}#service` },
+      breadcrumb: { '@id': `${CANONICAL}#breadcrumb` },
+    },
     {
       '@type': 'Service',
       '@id': `${CANONICAL}#service`,
-      name: 'WeLearn Kids — Inglés en acción',
-      description:
-        'Experiencias de inglés para niños de 8 a 12 años que usan programación de videojuegos y ajedrez como contextos para crear, jugar y explicar.',
-      provider: { '@id': 'https://www.idiomaswl.com/#localbusiness' },
-      serviceType: 'Inglés para niños mediante proyectos',
+      url: CANONICAL,
+      name: 'WeLearn Kids — Clases de inglés para niños',
+      description: DESCRIPTION,
+      provider: { '@id': BUSINESS_ID },
+      serviceType: 'Clases de inglés para niños',
       audience: {
         '@type': 'EducationalAudience',
         educationalRole: 'student',
@@ -110,36 +130,27 @@ const jsonLd = {
         { '@type': 'City', name: 'Bucaramanga' },
         { '@type': 'Country', name: 'Colombia' },
       ],
-      inLanguage: ['es-CO', 'en'],
     },
     {
       '@type': 'ItemList',
-      name: 'Experiencias WeLearn Kids',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          item: {
-            '@type': 'Service',
-            name: 'Programación para niños con videojuegos e inglés',
-            url: 'https://www.idiomaswl.com/kids/ingles-programacion-videojuegos',
-          },
+      name: 'Opciones de WeLearn Kids',
+      itemListElement: options.map(({ name, description, href }, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Service',
+          name,
+          description,
+          url: new URL(href, CANONICAL).href,
+          provider: { '@id': BUSINESS_ID },
         },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          item: {
-            '@type': 'Service',
-            name: 'Clases de ajedrez para niños con inglés',
-            url: 'https://www.idiomaswl.com/kids/ingles-ajedrez',
-          },
-        },
-      ],
+      })),
     },
     {
       '@type': 'BreadcrumbList',
+      '@id': `${CANONICAL}#breadcrumb`,
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://www.idiomaswl.com' },
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: BASE },
         { '@type': 'ListItem', position: 2, name: 'Kids', item: CANONICAL },
       ],
     },
@@ -148,292 +159,150 @@ const jsonLd = {
 
 export default function KidsPage() {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} lang="es-CO">
       <JsonLd data={jsonLd} />
 
-      <aside className={styles.seasonBanner} aria-label="Edición de receso escolar">
-        <div className={styles.seasonInner}>
-          <span className={styles.seasonDot} aria-hidden="true" />
-          Receso escolar del 5 al 9 de octubre · consulta la edición Kids disponible
-        </div>
-      </aside>
-
-      <section className={styles.hero}>
+      <section className={`${styles.hero} ${styles.kidsHomeHero}`}>
         <KidsBreadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Kids' }]} />
         <div className={styles.heroGrid}>
           <div>
-            <p className={styles.eyebrow}>WeLearn Kids · Inglés en acción</p>
-            <h1>Clases de inglés para niños en Bucaramanga que aprenden haciendo</h1>
+            <p className={styles.eyebrow}>WeLearn Kids · De 8 a 12 años</p>
+            <h1>Clases de inglés para niños en Bucaramanga</h1>
             <p className={styles.heroLead}>
-              Tu hijo no solo estudia inglés: lo usa para crear un videojuego, resolver un reto,
-              jugar una partida y explicar lo que hizo. Cursos activos para niños de 8 a 12 años,
-              con opciones en Bucaramanga y online según la edición.
+              En Idiomas WeLearn, tu hijo puede tomar inglés general o practicar el idioma
+              creando videojuegos y jugando ajedrez. Consulta opciones presenciales en Bucaramanga
+              y clases online.
             </p>
-            <ul className={styles.heroProof}>
-              <li>8–12 años</li>
-              <li>Principiantes bienvenidos</li>
-              <li>Bucaramanga y online</li>
-              <li>Proyecto visible</li>
-            </ul>
             <div className={styles.ctaActions}>
               <a
                 className={styles.primaryButton}
-                href={kidsWhatsApp('Hola, soy madre, padre o acudiente. Quiero información sobre WeLearn Kids para un niño de ___ años. Me interesa la modalidad ___.')}
+                href={kidsWhatsApp(CONSULTA)}
+                data-wa-cta="kids_hero"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Consultar próximos grupos
+                Consultar horarios y precios
               </a>
-              <a className={styles.secondaryButton} href="#experiencias">
-                Ver las experiencias
-              </a>
+              <a className={styles.secondaryButton} href="#experiencias">Comparar opciones</a>
             </div>
+            <p className={styles.ctaNote}>Atendemos por WhatsApp durante todo el año.</p>
           </div>
-          <div>
+          <figure className={styles.heroFigure}>
             <div className={styles.imageFrame}>
               <Image
-                src="/images/kids/kids-hero-colaboracion.jpg"
-                alt="Niños colaborando frente a un computador y un tablero de ajedrez durante una actividad guiada"
+                src={IMAGE.url}
+                alt={IMAGE.alt}
                 fill
-                priority
-                sizes="(max-width: 980px) 100vw, 48vw"
+                preload
+                sizes="(max-width: 980px) 100vw, 520px"
               />
             </div>
-            <p className={styles.imageCaption}>Imagen conceptual de la experiencia Kids; no corresponde a alumnos reales.</p>
-          </div>
+            <figcaption className={styles.imageCaption}>Imagen ilustrativa de las actividades.</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.sectionSoft}`}>
-        <div className={`${styles.wrap} ${styles.split}`}>
-          <div>
-            <SectionHeading
-              eyebrow="La respuesta corta"
-              title="¿Buscas un curso de inglés para niños? Esta es nuestra manera de enseñarlo"
-            />
-            <div className={styles.note}>
-              <strong>Inglés primero; una actividad que le da sentido.</strong>
-              <p>La meta es comprender y usar el idioma. La programación y el ajedrez son los contextos que motivan la práctica.</p>
-            </div>
-          </div>
-          <div className={styles.prose}>
-            <h3>Para niños de 8 a 12 años</h3>
-            <p>
-              La propuesta recibe principiantes y adapta las respuestas al nivel del niño. Antes de inscribir,
-              la familia confirma la edad, la experiencia previa y la edición que mejor encaja.
-            </p>
-            <h3>En Bucaramanga y online</h3>
-            <p>
-              WeLearn atiende en Bucaramanga y también ofrece servicios virtuales. La modalidad presencial u
-              online, la sede, el horario, la duración y el valor se confirman para el grupo disponible.
-            </p>
-            <h3>Clases prácticas, no tiempo libre sin propósito</h3>
-            <p>
-              Cada sesión conecta comprensión, vocabulario y conversación con una tarea visible. El niño crea,
-              prueba, juega y explica; el proyecto no reemplaza el inglés, le da una razón para usarlo.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.section} id="experiencias">
+      <section className={`${styles.section} ${styles.kidsHomeSection}`} id="experiencias" aria-labelledby="kids-options">
         <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="Dos maneras de entrar al inglés"
-            title="El idioma deja de ser una materia y se convierte en una herramienta"
-            lead="Cada experiencia tiene una misión clara y un resultado que el niño puede mostrar. La actividad despierta la curiosidad; el inglés le permite avanzar, pedir ayuda y contar lo que construyó."
-          />
-          <div className={styles.offerGrid}>
-            <article className={styles.offerCard}>
-              <span className={styles.offerTag}>Ruta principal · Crear</span>
-              <h3>Programación para niños: crea videojuegos y practica inglés</h3>
-              <p>
-                El niño diseña un juego sencillo, programa sus reglas con lógica visual y usa inglés
-                funcional para seguir instrucciones, nombrar elementos y presentar su resultado.
-              </p>
-              <ul>
-                <li>Personajes, movimiento, puntaje, vidas y condiciones</li>
-                <li>Vocabulario digital y frases para resolver errores</li>
-                <li>Proyecto jugable con una explicación guiada</li>
-              </ul>
-              <Link className={styles.textLink} href="/kids/ingles-programacion-videojuegos">
-                Ver curso de programación para niños →
-              </Link>
-            </article>
-            <article className={styles.offerCard}>
-              <span className={styles.offerTag}>Ruta estratégica · Jugar</span>
-              <h3>Clases de ajedrez para niños que también practican inglés</h3>
-              <p>
-                El niño reconoce las piezas, comprende instrucciones, toma decisiones y explica un
-                movimiento en inglés dentro de retos y partidas guiadas.
-              </p>
-              <ul>
-                <li>Piezas, casillas, turnos, capturas y jaque</li>
-                <li>Frases para observar, decidir y justificar</li>
-                <li>Partida guiada con un pequeño relato de juego</li>
-              </ul>
-              <Link className={styles.textLink} href="/kids/ingles-ajedrez">
-                Ver clases de ajedrez para niños →
-              </Link>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.sectionSoft}`}>
-        <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="Cómo aprende"
-            title="Una secuencia simple: mirar, entender, usar, crear y compartir"
-            lead="No se trata de traducir listas interminables. El niño encuentra el idioma dentro de una acción concreta y vuelve a usarlo varias veces con apoyo visual y acompañamiento."
-          />
-          <div className={styles.stepsGrid}>
-            {[
-              ['01', 'Observar', 'Ve una demostración corta y descubre cuál es la misión del día.'],
-              ['02', 'Escuchar', 'Relaciona instrucciones breves en inglés con acciones y elementos visibles.'],
-              ['03', 'Usar', 'Repite frases útiles para pedir ayuda, elegir, comparar y corregir.'],
-              ['04', 'Crear', 'Aplica lo aprendido en un juego digital o una situación de ajedrez.'],
-              ['05', 'Compartir', 'Muestra el resultado y explica una decisión con una guía adaptada a su nivel.'],
-            ].map(([number, title, text]) => (
-              <article className={styles.stepCard} key={number}>
-                <span className={styles.stepNumber}>{number}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+          <header className={styles.sectionHeading}>
+            <h2 id="kids-options">Elige cómo quiere aprender tu hijo</h2>
+            <p>
+              Las tres opciones admiten principiantes. Elige según el objetivo de tu hijo
+              y la actividad que más le interese.
+            </p>
+          </header>
+          <div className={`${styles.offerGrid} ${styles.kidsOptions}`}>
+            {options.map(({ name, description, outcome, href, link }) => (
+              <article className={styles.offerCard} key={href}>
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <p><strong>Qué practica</strong> {outcome}</p>
+                <Link className={styles.textLink} href={href}>{link} <span aria-hidden="true">→</span></Link>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.sectionDark}`}>
-        <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="Lo que puede ver una familia"
-            title="Aprendizaje con huellas, no con promesas vacías"
-            lead="El progreso infantil no se reduce a memorizar palabras. Buscamos evidencias pequeñas y observables que ayuden a la familia a entender qué hizo el niño y cómo usó el inglés."
-          />
-          <div className={`${styles.cardGrid} ${styles.darkCards}`}>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>A</span>
-              <h3>Comprende una instrucción</h3>
-              <p>Relaciona frases como “move the character” o “your turn” con una acción que puede ejecutar.</p>
-            </article>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>B</span>
-              <h3>Produce una respuesta</h3>
-              <p>Usa palabras y estructuras breves para nombrar, elegir, pedir ayuda o explicar una decisión.</p>
-            </article>
-            <article className={styles.card}>
-              <span className={styles.cardIcon}>C</span>
-              <h3>Presenta un resultado</h3>
-              <p>Muestra un juego o una secuencia de ajedrez y cuenta, con apoyo, qué creó o por qué movió.</p>
-            </article>
+      <section className={`${styles.section} ${styles.sectionSoft} ${styles.kidsHomeSection}`} id="ingles-general" aria-labelledby="kids-general">
+        <div className={`${styles.wrap} ${styles.split}`}>
+          <div className={styles.prose}>
+            <header className={styles.sectionHeading}>
+              <h2 id="kids-general">¿Cómo son las clases de inglés general?</h2>
+              <p>
+                Esta opción con tutor acompaña a niños de 8 a 12 años que quieren construir una base de inglés
+                o ampliar la que ya tienen. Se trabaja con situaciones que conocen, como hablar de
+                su familia, contar lo que hicieron o pedir ayuda.
+              </p>
+            </header>
+            <ul className={styles.kidsSkills}>
+              <li><strong>Escucha y conversación.</strong> Entender preguntas, responder y aprender a hacerlas.</li>
+              <li><strong>Lectura y escritura.</strong> Comprender textos breves y escribir frases o mensajes propios.</li>
+              <li><strong>Vocabulario y gramática en uso.</strong> Aprender palabras y estructuras para expresar ideas concretas.</li>
+            </ul>
+            <a
+              className={styles.textLink}
+              href={kidsWhatsApp(CONSULTA_GENERAL)}
+              data-wa-cta="kids_ingles_general"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Consultar clases de inglés general <span aria-hidden="true">→</span>
+            </a>
           </div>
+          <aside className={`${styles.note} ${styles.lessonExample}`} aria-labelledby="kids-lesson">
+            <p className={styles.eyebrow}>Ejemplo de clase</p>
+            <h3 id="kids-lesson">Mi pasatiempo favorito</h3>
+            <ol>
+              <li>Escucha <q lang="en">What do you like to do?</q> y asocia la pregunta con imágenes de pasatiempos.</li>
+              <li>Responde <q lang="en">I like to draw</q> o usa otro verbo para contar lo que le gusta hacer.</li>
+              <li>Lee dos perfiles breves y escribe uno propio. Si ya tiene una base, añade una razón con <q lang="en">because</q>.</li>
+            </ol>
+          </aside>
         </div>
       </section>
 
-      <section className={styles.section}>
-        <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="¿Cuál elegir?"
-            title="Dos intereses distintos, la misma meta: usar inglés con sentido"
-            lead="La mejor ruta es la que logra que el niño quiera volver a la tarea. Esta comparación ayuda a escoger una primera experiencia."
-          />
-          <div className={styles.comparisonWrap}>
-            <table className={styles.comparison}>
-              <thead>
-                <tr>
-                  <th>Pregunta</th>
-                  <th>Videojuegos y programación</th>
-                  <th>Ajedrez en inglés</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>¿Qué lo engancha?</td>
-                  <td>Inventar personajes, reglas, niveles y efectos.</td>
-                  <td>Resolver retos, anticipar jugadas y competir consigo mismo.</td>
-                </tr>
-                <tr>
-                  <td>¿Qué crea?</td>
-                  <td>Un prototipo de videojuego sencillo.</td>
-                  <td>Una partida guiada y una explicación de sus decisiones.</td>
-                </tr>
-                <tr>
-                  <td>¿Qué inglés aparece?</td>
-                  <td>Acciones, instrucciones, posiciones, condiciones y solución de errores.</td>
-                  <td>Piezas, posiciones, turnos, amenazas, planes y justificaciones.</td>
-                </tr>
-                <tr>
-                  <td>¿Necesita experiencia?</td>
-                  <td>No. La lógica visual permite empezar desde cero.</td>
-                  <td>No. Se explican tablero, piezas y movimientos esenciales.</td>
-                </tr>
-                <tr>
-                  <td>¿Qué necesita?</td>
-                  <td>Acceso a computador; los detalles técnicos se confirman según la edición.</td>
-                  <td>Curiosidad y disposición para jugar; el material depende de la modalidad.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.sectionSoft}`}>
+      <section className={`${styles.section} ${styles.kidsHomeSection}`} id="modalidades" aria-labelledby="kids-location">
         <div className={`${styles.wrap} ${styles.split}`}>
           <div>
-            <SectionHeading
-              eyebrow="Pensado para la infancia"
-              title="Reto suficiente para avanzar, apoyo suficiente para no quedarse atrás"
-            />
-            <div className={styles.note}>
-              <strong>La inscripción siempre la gestiona un adulto.</strong>
-              <p>Antes de empezar se confirma edad, modalidad, necesidades de acceso y expectativas de la familia.</p>
-            </div>
+            <header className={styles.sectionHeading}>
+              <h2 id="kids-location">¿Dónde estudiar inglés para niños en Bucaramanga?</h2>
+              <p>
+                La sede de Idiomas WeLearn está en {SEDE.streetAddress}, {SEDE.addressLocality}, {SEDE.addressRegion}.
+                Consulta qué clases Kids se ofrecen en la sede y cuáles están disponibles online.
+              </p>
+            </header>
+            <a className={styles.textLink} href={HAS_MAP} target="_blank" rel="noopener noreferrer">
+              Ver la sede de Bucaramanga en Google Maps <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div className={styles.prose}>
-            <h3>Inglés comprensible</h3>
-            <p>
-              Las instrucciones se apoyan con ejemplos, imágenes, objetos, gestos y demostraciones. El objetivo
-              no es poner al niño a adivinar, sino darle una razón real para comprender y responder.
-            </p>
-            <h3>Pantalla con propósito</h3>
-            <p>
-              En programación, la pantalla se usa para diseñar, probar, corregir y explicar. El niño no es un
-              espectador pasivo: toma decisiones y produce un resultado propio dentro de una actividad guiada.
-            </p>
-            <h3>Privacidad y convivencia</h3>
-            <p>
-              No se exige publicar proyectos o imágenes personales. Se promueven turnos, lenguaje respetuoso,
-              colaboración y solicitudes de ayuda claras. Los datos de contacto se manejan con el acudiente.
-            </p>
-            <h3>Expectativas honestas</h3>
-            <p>
-              Una experiencia corta no vuelve bilingüe al niño ni lo convierte en programador o ajedrecista
-              avanzado. Sí puede darle una primera victoria: entender instrucciones, crear algo y atreverse a explicarlo.
-            </p>
+            <h3>Cómo empezar</h3>
+            <ol className={styles.kidsSkills}>
+              <li>Cuéntanos la edad del niño, si ya ha estudiado inglés y qué opción le interesa.</li>
+              <li>Dinos si prefieren la sede en Bucaramanga o clases virtuales.</li>
+              <li>Confirma con el equipo el cupo, el horario, la duración y el valor antes de inscribir.</li>
+            </ol>
+            <p>El primer contacto lo hace un adulto responsable. Para preguntar basta con la edad y el nivel aproximado.</p>
           </div>
         </div>
       </section>
 
-      <section className={styles.section}>
-        <div className={styles.wrap}>
-          <SectionHeading
-            eyebrow="Preguntas frecuentes"
-            title="Lo que una familia necesita saber antes de elegir"
-            lead="Las fechas, horarios, modalidad, herramientas y valores se confirman para cada edición. Aquí respondemos las preguntas que no deberían esperar."
-          />
+      <section className={`${styles.section} ${styles.sectionSoft} ${styles.kidsHomeSection}`} aria-labelledby="kids-questions">
+        <div className={`${styles.wrap} ${styles.split}`}>
+          <header className={styles.sectionHeading}>
+            <h2 id="kids-questions">Preguntas frecuentes sobre WeLearn Kids</h2>
+          </header>
           <KidsFaq items={faqs} />
         </div>
       </section>
 
       <KidsCta
-        title="Cuéntanos qué le gusta crear o jugar a tu hijo"
-        text="Indica su edad, si le atraen más los videojuegos o el ajedrez y si buscan una opción en Bucaramanga u online. Te compartiremos la edición disponible y sus condiciones reales."
-        message="Hola, soy madre, padre o acudiente. Quiero información sobre WeLearn Kids para un niño de ___ años. Le interesa ___. Preferimos modalidad ___."
-        secondaryHref="/clases-de-ingles"
-        secondaryLabel="Ver clases de inglés"
+        title="Encuentra una clase para tu hijo"
+        text="Dinos su edad, cuál de las tres opciones le interesa y si prefieren Bucaramanga u online. Te contamos los horarios, precios y cupos disponibles."
+        message={CONSULTA}
+        secondaryHref="#experiencias"
+        secondaryLabel="Comparar las tres opciones"
       />
     </div>
   );

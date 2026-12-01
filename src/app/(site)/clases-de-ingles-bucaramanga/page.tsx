@@ -198,6 +198,12 @@ export default function ClasesInglessBucaramangaPage() {
                 La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos;
                 conoces el precio antes de agendar.
               </p>
+              <p style={{ fontSize: '0.9rem', color: 'var(--muted)', marginTop: '1rem', lineHeight: 1.5 }}>
+                Para familias, consulta las{' '}
+                <Link href="/kids" className={s.pricingLink}>
+                  clases de inglés para niños en Bucaramanga
+                </Link>.
+              </p>
             </div>
 
             {/* Photo */}
