@@ -1685,4 +1685,4 @@ La recuperación termina cuando:
 
 - Estado `EN_VALIDACION`. Rama `codex/conjugador-en-fr`, con base actualizada a `origin/main@6e0ff2623`.
 - Las fichas muestran las terminaciones en rojo con subrayado continuo y los cambios de la forma en azul con subrayado punteado. El resaltado se genera al renderizar las formas existentes y se omite cuando no hay una separación reconocible.
-- Verificación en Chromium de los ocho idiomas, con modo claro en escritorio y modo oscuro a 320 px. Se comprobaron los segmentos de `harnesses`, `harnessed`, `harnessing` y `arbeitet`, entre otros. Pasaron las pruebas del conjugador, ESLint, TypeScript de los archivos afectados y el control del catálogo de práctica.
+- Verificación local en Chromium de las 32 combinaciones de ocho idiomas, anchos de 320 y 1280 px y modos claro y oscuro. Las muestras incluyeron `harnesses`, `harnessed`, `harnessing` y `arbeitet`. Contraste mínimo 7:1, ocho enlaces desde Herramientas y cero errores de JavaScript. Pasaron las 15 pruebas del conjugador, ESLint, TypeScript de los archivos afectados y el control del catálogo de práctica.
