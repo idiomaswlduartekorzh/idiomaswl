@@ -26,12 +26,15 @@ const sections: Array<{ id: SectionId; number: string; label: string }> = [
   { id: 'materialien', number: '05', label: 'Materialien' },
 ]
 
-export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGuide }: { topic: GrammarTopic; level: GermanGrammarLevel; verbStudy?: VerbStudy | null; matrixGuide?: ReactNode }) {
+export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGuide, pastPerfectGuide }: { topic: GrammarTopic; level: GermanGrammarLevel; verbStudy?: VerbStudy | null; matrixGuide?: ReactNode; pastPerfectGuide?: ReactNode }) {
   const resource = getGermanGrammarResource(topic, level)
   const [active, setActive] = useState<SectionId>('verstehen')
   const formulaParts = topic.guide.formula.split(/\s*(?:\||→|\+)\s*/u).map((part) => part.trim()).filter(Boolean)
   const activityCount = countPracticeActivities(topic)
   const matrixStage = getVerbMatrixStage(topic.slug)
+  const guideLink = pastPerfectGuide
+    ? { anchor: 'plusquamperfekt', label: 'Ver la guía del Plusquamperfekt' }
+    : matrixGuide ? { anchor: 'diagrama-verbal', label: 'Ver diagrama de flujo' } : null
   const fullGuide = matrixGuide && (
     <section id="guia-verbal-completa" className={germanStyles.fullVerbGuide} lang="es" aria-labelledby="guia-verbal-completa-titulo">
       <h2 id="guia-verbal-completa-titulo">Guía completa con ejemplos</h2>
@@ -53,16 +56,16 @@ export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGui
     <div className={styles.previewFlag}><span>Vollständige Lektion {level.toUpperCase()}</span> Visuelle Karte, drei PDFs und vertiefende Übungen</div>
     <div className={styles.track} aria-label={`Lernweg deutsche Grammatik ${level.toUpperCase()}`}><span>Erkennen</span><b>→</b><strong>Verstehen</strong><b>→</b><span>Umformen</span><b>→</b><span>Anwenden</span></div>
 
-    <header className={styles.hero}><div className={styles.heroCopy}>
+    <header className={pastPerfectGuide ? `${styles.hero} ${germanStyles.pastPerfectHero}` : styles.hero}><div className={styles.heroCopy}>
       <p className={styles.eyebrow}>Deutsch · {topic.category} · {level.toUpperCase()}</p>
       <h1 id="german-grammar-title">{topic.shortTitle}</h1><p className={styles.lead}>{topic.lead}</p>
       <div className={styles.heroActions}>
-        {matrixGuide ? (
-          <a className={germanStyles.diagramLink} href="#diagrama-verbal" lang="es" onClick={(event) => {
+        {guideLink ? (
+          <a className={germanStyles.diagramLink} href={`#${guideLink.anchor}`} lang="es" onClick={(event) => {
             if (active === 'verstehen' || active === 'karte') return
             event.preventDefault()
-            selectSection('verstehen', 'diagrama-verbal')
-          }}>Ver diagrama de flujo <span aria-hidden="true">↓</span></a>
+            selectSection('verstehen', guideLink.anchor)
+          }}>{guideLink.label} <span aria-hidden="true">↓</span></a>
         ) : verbStudy && <button type="button" onClick={() => selectSection('verstehen')}>Tabellen und Lernkarten ansehen <span>↓</span></button>}
         <button type="button" className={verbStudy ? styles.secondary : undefined} onClick={() => selectSection('uebungen')}>Übungen beginnen <span>→</span></button>
         {!verbStudy && <button type="button" className={styles.secondary} onClick={() => selectSection('karte')}>Visuelle Karte ansehen</button>}
@@ -78,12 +81,13 @@ export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGui
 
     {!verbStudy && <GrammarTopicVisual topic={topic} idioma="aleman" nivel={level} uiLanguage="de" />}
 
-    <nav id="german-grammar-nav" className={matrixGuide ? `${styles.tabs} ${germanStyles.matrixTabs}` : styles.tabs} aria-label="Inhalt der Lektion">{sections.map((section) => <button key={section.id} type="button" data-german-section={section.id} className={active === section.id ? styles.active : ''} onClick={() => selectSection(section.id)}><span>{section.number}</span>{section.label}</button>)}</nav>
+    <nav id="german-grammar-nav" className={guideLink ? `${styles.tabs} ${germanStyles.matrixTabs}` : styles.tabs} aria-label="Inhalt der Lektion">{sections.map((section) => <button key={section.id} type="button" data-german-section={section.id} className={active === section.id ? styles.active : ''} onClick={() => selectSection(section.id)}><span>{section.number}</span>{section.label}</button>)}</nav>
 
     <div className={styles.panel}>
       {active === 'verstehen' ? (
         <article className={styles.article}>
           <SectionIntro kicker="Pädagogische Erklärung" title={topic.title} copy={topic.description} />
+          {pastPerfectGuide}
           {!verbStudy && <div className={styles.outcomeGrid}>
             {topic.outcomes.map((outcome, index) => (
               <div key={outcome}><span>{index + 1}</span><p>{outcome}</p></div>
@@ -103,7 +107,7 @@ export default function GermanGrammarLesson({ topic, level, verbStudy, matrixGui
         </article>
       ) : null}
 
-      {active === 'karte' ? <section className={styles.visualSection} aria-labelledby="german-visual-title"><SectionIntro kicker="Visuelles Labor" title="Die Regel auf einen Blick" copy={topic.visual.teacherLens} titleId="german-visual-title" />{topic.visual.clocks && <ClockGallery lang="de" examples={topic.visual.clocks} />}{verbStudy ? <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman" showAllPosters>{matrix}</VerbStudyBoard> : <><div className={styles.formula} aria-label={`Formel: ${topic.guide.formula}`}>{formulaParts.map((part, index) => <div key={`${part}-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}><span>{String(index + 1).padStart(2, '0')}</span><b>{part}</b></div>)}</div><div className={styles.sceneGrid}>{topic.visual.scene.map(([pattern, meaning], index) => <div key={pattern} style={{ '--delay': `${index * 110}ms` } as React.CSSProperties}><strong lang="de">{pattern}</strong><span>→</span><p>{meaning}</p></div>)}</div><ReferenceTable rows={topic.guide.table} /><div className={styles.modeRow}>{topic.visual.learnerModes.map((mode) => <span key={mode}>{mode}</span>)}</div></>}{fullGuide}</section> : null}
+      {active === 'karte' ? <section className={styles.visualSection} aria-labelledby="german-visual-title"><SectionIntro kicker="Visuelles Labor" title="Die Regel auf einen Blick" copy={topic.visual.teacherLens} titleId="german-visual-title" />{pastPerfectGuide}{topic.visual.clocks && <ClockGallery lang="de" examples={topic.visual.clocks} />}{verbStudy ? <VerbStudyBoard study={verbStudy} level={level} slug={topic.slug} language="aleman" showAllPosters>{matrix}</VerbStudyBoard> : <><div className={styles.formula} aria-label={`Formel: ${topic.guide.formula}`}>{formulaParts.map((part, index) => <div key={`${part}-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties}><span>{String(index + 1).padStart(2, '0')}</span><b>{part}</b></div>)}</div><div className={styles.sceneGrid}>{topic.visual.scene.map(([pattern, meaning], index) => <div key={pattern} style={{ '--delay': `${index * 110}ms` } as React.CSSProperties}><strong lang="de">{pattern}</strong><span>→</span><p>{meaning}</p></div>)}</div><ReferenceTable rows={topic.guide.table} /><div className={styles.modeRow}>{topic.visual.learnerModes.map((mode) => <span key={mode}>{mode}</span>)}</div></>}{fullGuide}</section> : null}
 
       {active === 'schritte' ? <section className={styles.steps} aria-labelledby="german-steps-title"><SectionIntro kicker="Gelenktes Denken" title="Entscheiden statt Wort für Wort übersetzen" titleId="german-steps-title" /><div className={styles.modelHeader}><p>Zentrales Modell der Lektion</p><span>Form · Kontrast · Verwendung</span></div><div className={styles.modelCard}><span>Modell</span><strong lang="de">{topic.guide.model}</strong></div><ol className={styles.stepList}>{topic.guide.decisions.map((decision, index) => <li key={decision}><span>{index + 1}</span><p>{decision}</p></li>)}</ol><div className={styles.warningBox}><h3>Häufige Fehler vermeiden</h3>{topic.guide.mistakes.map((mistake) => <p key={mistake}><span>×</span>{mistake}</p>)}</div></section> : null}
 
