@@ -1,6 +1,7 @@
 import type { GrammarConjugationTable, GrammarTopic } from '../types'
 import type { VerbExample, VerbLessonTable, VerbPlate, VerbStudy } from '../verb-study-types'
 import { presentTdmn, verbCorrelation, verbMatrixPlates } from './verb-matrix'
+import { plusquamperfekt } from './plusquamperfekt'
 
 const persons = ['ich', 'du', 'er / sie / es', 'wir', 'ihr', 'sie / Sie']
 const presentEndings = ['e', 'st', 't', 'en', 't', 'en']
@@ -43,6 +44,14 @@ const wurden = build('wurd', modalPastEndings)
 const haetten = build('hätt', modalPastEndings)
 const waeren = build('wär', modalPastEndings)
 const wuerden = build('würd', modalPastEndings)
+
+export const pastPerfectAuxiliaries = paradigm('Conjugación de hatte y war', [
+  ['haben', hatten], ['sein', waren],
+], {
+  anchor: 'tabla-hatte-war',
+  notes: ['Präteritum · hatte', 'Präteritum · war'],
+  intro: 'Cruza el sujeto con el auxiliar que usa el verbo y añade el Partizip II.',
+})
 
 const presentAux = paradigm('Haben, sein y werden', [
   ['haben', haben], ['sein', sein], ['werden', werden],
@@ -430,7 +439,10 @@ export function getGermanVerbStudy(topic: GrammarTopic): VerbStudy | null {
       links: links.filter((link) => link.slug !== slug),
     }
   }
-  if (/^erzaehlzeiten|^tempusverschiebung/.test(slug)) {
+  if (slug === plusquamperfekt.slug) {
+    return { plates: [pastTimeline, own], tables: [reference(topic)], links: links.filter((link) => link.slug !== slug) }
+  }
+  if (/^tempusverschiebung/.test(slug)) {
     return {
       plates: [pastTimeline, own],
       tables: [auxiliary('Plusquamperfekt · hatte o war + Partizip II', hatten, waren),

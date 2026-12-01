@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { GrammarTopic } from '@/data/grammar/types'
 import { getGermanVerbMatrixGuide } from '@/data/grammar/aleman/verb-matrix-guide'
+import { plusquamperfekt } from '@/data/grammar/aleman/plusquamperfekt'
 import { grammarVisualAlt, grammarVisualUrl, isGrammarVisualLanguage } from '@/lib/grammar-visual'
 import {
   buildGrammarDescription,
@@ -62,9 +63,11 @@ export function generateGrammarMetadata(
   // del artículo, así que está escrita para leerse en la página: en el resultado
   // de Google salía cortada y regalaba la respuesta. Ver `@/lib/seo-snippet`.
   const germanVerbGuide = idioma === 'aleman' ? getGermanVerbMatrixGuide(topic.slug) : undefined
-  const title = english || french || german || italian || portuguese || korean || japanese || russian ? fitTitle(topic.metaTitle) : buildGrammarTitle(topic)
-  const description = germanVerbGuide
-    ? fitDescription(germanVerbGuide.summary)
+  const pastPerfectGuide = idioma === 'aleman' && topic.slug === plusquamperfekt.slug ? plusquamperfekt : undefined
+  const germanSummary = pastPerfectGuide?.summary ?? germanVerbGuide?.summary
+  const title = pastPerfectGuide ? fitTitle(pastPerfectGuide.metaTitle) : english || french || german || italian || portuguese || korean || japanese || russian ? fitTitle(topic.metaTitle) : buildGrammarTitle(topic)
+  const description = germanSummary
+    ? fitDescription(germanSummary)
     : english
     ? fitDescription(`${topic.description} Includes a visual map, progressive practice and three printable PDFs.`)
     : french
@@ -89,17 +92,17 @@ export function generateGrammarMetadata(
     alternates: { canonical },
     openGraph: {
       // En redes no hay corte a 60/155: ahí sí compensa el titular largo.
-      title: topic.metaTitle,
-      description: topic.lead,
+      title: pastPerfectGuide?.metaTitle ?? topic.metaTitle,
+      description: pastPerfectGuide?.summary ?? topic.lead,
       type: 'website',
-      locale: english ? 'en_US' : french ? 'fr_FR' : german ? 'de_DE' : italian ? 'it_IT' : portuguese ? 'pt_BR' : korean ? 'ko_KR' : japanese ? 'ja_JP' : russian ? 'ru_RU' : 'es_CO',
+      locale: pastPerfectGuide ? 'es_CO' : english ? 'en_US' : french ? 'fr_FR' : german ? 'de_DE' : italian ? 'it_IT' : portuguese ? 'pt_BR' : korean ? 'ko_KR' : japanese ? 'ja_JP' : russian ? 'ru_RU' : 'es_CO',
       url: canonical,
       images: [{ url: visual, width: 1200, height: 630, alt: visualAlt }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: topic.metaTitle,
-      description: topic.lead,
+      title: pastPerfectGuide?.metaTitle ?? topic.metaTitle,
+      description: pastPerfectGuide?.summary ?? topic.lead,
       images: [{ url: visual, alt: visualAlt }],
     },
     other: {

@@ -28,6 +28,47 @@ export function FlowDiagram({ id, title, start, stage }: { id: string; title: st
   )
 }
 
+export function AuxiliaryFlowDiagram({ id, plusquamperfekt = false }: { id: string; plusquamperfekt?: boolean }) {
+  const haben = plusquamperfekt ? 'hatte' : 'haben'
+  const sein = plusquamperfekt ? 'war' : 'sein'
+  const start: VerbDecision = {
+    prompt: '¿El verbo lleva un objeto directo o se usa con un pronombre reflexivo?',
+    choices: [
+      { label: 'Sí', next: {
+        code: haben,
+        rule: {
+          title: `Usa ${haben}`,
+          example: plusquamperfekt ? 'Sie hatte das Buch gelesen.' : 'Sie hat das Buch gelesen.',
+          detail: 'Das Buch es el objeto directo.',
+        },
+      } },
+      { label: 'Sin objeto directo ni reflexivo', next: {
+        prompt: '¿El sujeto se desplaza, cambia de estado o el verbo es sein, bleiben o werden?',
+        choices: [
+          { label: 'Sí', next: {
+            code: sein,
+            rule: {
+              title: `Usa ${sein}`,
+              example: plusquamperfekt ? 'Er war nach Hause gegangen.' : 'Er ist nach Hause gegangen.',
+              detail: plusquamperfekt ? 'También se dice Das Kind war eingeschlafen.' : 'También se dice Das Kind ist eingeschlafen.',
+            },
+          } },
+          { label: 'La mayoría de los demás casos', next: {
+            code: haben,
+            rule: {
+              title: `Usa ${haben}`,
+              example: plusquamperfekt ? 'Wir hatten lange gearbeitet.' : 'Wir haben lange gearbeitet.',
+              detail: plusquamperfekt ? 'Algunos verbos se aprenden con su auxiliar, como Es war passiert.' : 'Aprende también casos como Es ist passiert.',
+            },
+          } },
+        ],
+      } },
+    ],
+  }
+  return <FlowDiagram id={id} title={plusquamperfekt ? 'Flujo para elegir hatte o war' : 'Diagrama de flujo de haben o sein'}
+    start={start} stage="auxiliary" />
+}
+
 function Route({ branch, stage }: { branch: Branch; stage: Stage }) {
   if ('choices' in branch.next) {
     return (

@@ -5,20 +5,30 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
-## Conjugador de ocho idiomas — 1 de diciembre de 2026
+## Plusquamperfekt en la lección de narración B2
 
-- Estado `EN_VALIDACION`. Responsable Codex. Rama `codex/conjugador-en-fr`, actualizada desde `origin/main`. Integración prevista mediante pull request.
-- `/conjugador` y `/api/conjugador` cubren 85.171 fichas en inglés, francés, alemán, portugués de Brasil, italiano, ruso, japonés y coreano. Herramientas muestra ocho tarjetas con enlaces HTML directos. Cada idioma tiene título, descripción, URL canónica y migas de navegación propias, y figura en el sitemap. Cada lista incluye las atribuciones y licencias de sus datos.
-- Pasaron 14 pruebas de regresión, la auditoría estructural de las 85.171 fichas, los índices reproducibles, ESLint y TypeScript de los archivos afectados. Pasaron los controles de catálogo, navegación y SEO. En Chromium se abrió una ficha de cada idioma desde una forma conjugada, incluidos los tres idiomas nuevos a 320 px. Se comprobó el manejo de composición IME y de rutas con caracteres nativos.
-- La entrega está disponible en la vista previa local. La compilación de producción y la integración quedan pendientes.
+- Trabajo `plusquamperfekt-b2`, responsable Codex. Estado `EN_CURSO`.
+  Rama `codex/plusquamperfekt-b2`, base `origin/main@327f1c45c`.
+- Alcance. Línea de tiempo, conjugación de los auxiliares, diagrama de
+  elección y texto en español en la lección existente `erzaehlzeiten-b2`.
+  Compartidos. Componentes de gramática alemana y metadatos. Integración
+  prevista por fast-forward. Sin migraciones ni variables nuevas.
 
 ## Orden del Präsens y ejemplos TDMN — 1 de diciembre de 2026
 
-- Trabajo `orden-prasens-tdmn`, responsable Codex. Estado `EN_CURSO`.
+- Trabajo `orden-prasens-tdmn`, responsable Codex. Estado `DESPLEGADO`.
   Rama `codex/orden-prasens-tdmn`, base `origin/main@1beb723e8`.
 - Alcance. Diagramas de conjugación, etiquetas del recorrido interactivo
   y ejemplos compartidos con las tablas del Präsens. Integración prevista
   mediante fast-forward. Sin migraciones, variables ni dependencias externas.
+- Validación. Catálogo, gramática alemana, fragmentos SEO, TypeScript,
+  prebuild y compilación pasaron. Las dos rutas de Präsens se comprobaron
+  sin JavaScript y a 320 px. También pasaron las muestras de Präteritum
+  y Partizip II.
+- Producción. `main@327f1c45c85062c2b9798a588e9b6ce2aade5bbb` y
+  [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/7hZ3jHKiZv1PjtzUbm7aKiwM8tRz) verificados.
+  El dominio público muestra el orden 1, 2, 3 y 7, y un ejemplo por
+  excepción TDMN. La ruta interactiva y las pruebas de móvil pasaron.
 
 ## Diagramas y búsqueda de tiempos verbales — 1 de diciembre de 2026
 
@@ -1641,3 +1651,10 @@ La recuperación termina cuando:
   confirmó HTTP 200 en 90/90 lecciones, tres PDF y un recurso visual por tema,
   además de 30 enlaces únicos en cada índice B2, C1 y C2.
 - Estado: `DESPLEGADO`.
+
+## Conjugador de ocho idiomas — 1 de diciembre de 2026
+
+- Estado `EN_VALIDACION`. Responsable Codex. Rama `codex/conjugador-en-fr`, actualizada desde `origin/main@330472d17`. Integración prevista mediante pull request.
+- `/conjugador` y `/api/conjugador` cubren 85.171 fichas en inglés, francés, alemán, portugués de Brasil, italiano, ruso, japonés y coreano. Herramientas muestra ocho tarjetas con enlaces HTML directos. Cada idioma tiene título, descripción, URL canónica y migas de navegación propias, y figura en el sitemap. Cada lista incluye las atribuciones y licencias de sus datos.
+- Pasaron 14 pruebas de regresión, la auditoría estructural de las 85.171 fichas, los índices reproducibles, ESLint y TypeScript de los archivos afectados. Pasaron los controles de catálogo, navegación y SEO. En Chromium se abrió una ficha de cada idioma desde una forma conjugada, incluidos los tres idiomas nuevos a 320 px. Se comprobó el manejo de composición IME y de rutas con caracteres nativos.
+- La entrega está disponible en la vista previa local. La compilación de producción y la integración quedan pendientes.
