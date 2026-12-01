@@ -77,8 +77,8 @@ export default function RenewalForm() {
       </header>
       <form className={`${receipt.receipt} ${styles.form}`} key={step.kind} onSubmit={submit} aria-busy={busy}>
         {step.kind === 'search' && <>
-          <h2>Busca tu último pago</h2>
-          <p className={styles.hint}>Escribe al menos uno de los datos que usaste al pagar.</p>
+          <h2>Identifícate</h2>
+          <p className={styles.hint}>Ingresa tu nombre, correo o teléfono para encontrar tu plan.</p>
           <label className={styles.field}>Nombre completo
             <input name="name" autoComplete="name" maxLength={100} defaultValue={lookup.name} />
           </label>
@@ -121,7 +121,7 @@ export default function RenewalForm() {
         </>}
         {message && <p className={styles.error} role="alert">{message}</p>}
         <button className={receipt.primary} type="submit" disabled={busy}>
-          {busy ? 'Un momento…' : step.kind === 'search' ? 'Buscar mi pago' : step.kind === 'code' ? 'Ver mi plan' : 'Sí, renovar este plan'}
+          {busy ? 'Un momento…' : step.kind === 'search' ? 'Continuar' : step.kind === 'code' ? 'Ver mi plan' : 'Sí, renovar este plan'}
           <span aria-hidden="true">→</span>
         </button>
         {step.kind === 'plan' && <p className={styles.hint}>Pago único por este ciclo.</p>}
