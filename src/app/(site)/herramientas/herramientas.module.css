@@ -16,6 +16,7 @@
   letter-spacing: -.035em;
 }
 .moreHeading { margin-bottom: 1rem; }
+.moreTools :global(.wl-exams-catalog) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 
 .sectionHeading a {
   display: inline-flex;

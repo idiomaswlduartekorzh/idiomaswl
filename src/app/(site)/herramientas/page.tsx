@@ -140,7 +140,7 @@ export default function HerramientasPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="mas-herramientas-titulo">
+        <section className={styles.moreTools} aria-labelledby="mas-herramientas-titulo">
           <h2 className={styles.moreHeading} id="mas-herramientas-titulo">Más herramientas</h2>
           <div className="wl-exams-catalog">
             {TOOLS.map((tool) => (
