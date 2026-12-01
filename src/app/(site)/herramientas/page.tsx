@@ -1,22 +1,25 @@
 import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 
 import { SKILL_ACCENT } from '@/data/practica/skill-accents'
-import { LANGUAGES } from '@/lib/conjugador/shared'
+import { conjugatorPath, LANGUAGES } from '@/lib/conjugador/shared'
+import type { Language } from '@/lib/conjugador/shared'
+import styles from './herramientas.module.css'
 
 const URL = 'https://www.idiomaswl.com/herramientas'
+const toolDescription = 'Conjuga verbos en ocho idiomas y practica con vocabulario, quizzes, podcasts y transcripción fonética. Herramientas gratuitas de WeLearn.'
 
 export const metadata: Metadata = {
   title: 'Herramientas gratuitas para estudiar idiomas',
-  description:
-    'Practica ajedrez en inglés y explora vocabulario, podcasts de exámenes, quizzes y transcripción fonética con WeLearn. Sin registro.',
+  description: toolDescription,
   alternates: { canonical: URL },
   // Sin esto se hereda el `openGraph` del layout raíz entero, `url` incluida: compartir
   // esta página por WhatsApp enseñaba el título del sitio y un enlace a la portada.
   openGraph: {
     title: 'Herramientas gratuitas para estudiar idiomas',
-    description: 'Utilidades abiertas de Idiomas WeLearn. Sin registro.',
+    description: toolDescription,
     url: URL,
     type: 'website',
     siteName: 'Idiomas WeLearn',
@@ -47,15 +50,6 @@ interface Tool {
 }
 
 const TOOLS: Tool[] = [
-  {
-    slug: 'conjugador',
-    href: '/conjugador',
-    flag: 'Aa',
-    name: 'Conjugador de verbos',
-    tagline: 'Busca un verbo o una forma conjugada y consulta sus tiempos, modos y participios.',
-    detail: `${Object.keys(LANGUAGES).length} idiomas`,
-    color: SKILL_ACCENT.gramatica.light,
-  },
   {
     slug: 'practica-ajedrez',
     href: '/kids/ingles-ajedrez/practica',
@@ -125,39 +119,62 @@ export default function HerramientasPage() {
           ni cuenta.
         </p>
 
-        <div className="wl-exams-catalog">
-          {TOOLS.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={tool.href}
-              prefetch={tool.slug === 'conjugador' ? false : undefined}
-              className="wl-catalog-card"
-              style={{
-                '--exam-color': tool.color,
-                textDecoration: 'none',
-                color: 'inherit',
-                display: 'flex',
-                flexDirection: 'column',
-              } as CSSProperties}
-            >
-              <div className="wl-catalog-card__bar" />
-              <div className="wl-catalog-card__body">
-                <div className="wl-catalog-card__top">
-                  <span className="wl-catalog-card__flag">{tool.flag}</span>
-                  {/* Insignia sin estilos en línea: el puente `--wl-on-panel-*` está
-                      mandado jubilar y una sección nueva no debe estrenarlo. */}
-                  <span className="wl-catalog-card__badge">Disponible</span>
+        <section className={styles.conjugators} aria-labelledby="conjugadores-titulo">
+          <div className={styles.sectionHeading}>
+            <h2 id="conjugadores-titulo">Conjugadores de verbos</h2>
+            <Link href={conjugatorPath()} prefetch={false}>Abrir el conjugador general <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
+          <ul className={styles.languageGrid}>
+            {(Object.keys(LANGUAGES) as Language[]).map((language) => {
+              const { name, description } = LANGUAGES[language]
+              return (
+                <li key={language}>
+                  <Link href={conjugatorPath(language)} prefetch={false} className={styles.languageCard}>
+                    <h3>Conjugador de verbos en {name}</h3>
+                    <p>{description}</p>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <section aria-labelledby="mas-herramientas-titulo">
+          <h2 className={styles.moreHeading} id="mas-herramientas-titulo">Más herramientas</h2>
+          <div className="wl-exams-catalog">
+            {TOOLS.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={tool.href}
+                className="wl-catalog-card"
+                style={{
+                  '--exam-color': tool.color,
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'flex',
+                  flexDirection: 'column',
+                } as CSSProperties}
+              >
+                <div className="wl-catalog-card__bar" />
+                <div className="wl-catalog-card__body">
+                  <div className="wl-catalog-card__top">
+                    <span className="wl-catalog-card__flag">{tool.flag}</span>
+                    {/* Insignia sin estilos en línea: el puente `--wl-on-panel-*` está
+                        mandado jubilar y una sección nueva no debe estrenarlo. */}
+                    <span className="wl-catalog-card__badge">Disponible</span>
+                  </div>
+                  <h3 className="wl-catalog-card__name">{tool.name}</h3>
+                  <p className="wl-catalog-card__tagline">{tool.tagline}</p>
                 </div>
-                <h2 className="wl-catalog-card__name">{tool.name}</h2>
-                <p className="wl-catalog-card__tagline">{tool.tagline}</p>
-              </div>
-              <div className="wl-catalog-card__footer">
-                <span>{tool.detail}</span>
-                <span className="wl-catalog-card__cta">Abrir →</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+                <div className="wl-catalog-card__footer">
+                  <span>{tool.detail}</span>
+                  <span className="wl-catalog-card__cta">Abrir →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </section>
   )

@@ -13,14 +13,20 @@
 .container { max-width: 1100px; }
 
 .breadcrumb {
-  display: flex;
-  gap: .7rem;
-  align-items: center;
   color: var(--muted);
   font-size: .875rem;
   margin-bottom: 1.15rem;
 }
 
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumb li { display: flex; align-items: baseline; gap: .7rem; min-width: 0; overflow-wrap: anywhere; }
 .breadcrumb a, .attribution a { text-decoration: underline; text-underline-offset: .2em; }
 
 .hero {

@@ -10,6 +10,8 @@ import styles from '../conjugador.module.css'
 
 type Props = { params: Promise<{ verb?: string[] }> }
 const languages = Object.keys(LANGUAGES) as Language[]
+const siteUrl = 'https://www.idiomaswl.com'
+const hubDescription = 'Busca un infinitivo o una forma conjugada y consulta sus tiempos y modos en los ocho idiomas de WeLearn.'
 const attributions: Partial<Record<Language, { text: string; notice: string }>> = {
   aleman: { text: 'Paradigmas de UniMorph y German Verbs Database.', notice: 'unimorph' },
   portugues: { text: 'Paradigmas de UniMorph.', notice: 'unimorph' },
@@ -48,16 +50,17 @@ async function readRoute(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { language, entry, slug, hub } = await readRoute(params)
-  const name = LANGUAGES[language].name
+  const { name, description: languageDescription } = LANGUAGES[language]
   const title = entry ? 'Conjugación de ' + entry.lemma + ' en ' + name + ' | WeLearn'
     : (hub ? `Conjugador de verbos en ${languages.length} idiomas` : 'Conjugador de verbos en ' + name) + ' | WeLearn'
   const description = entry
     ? 'Consulta los tiempos y las formas del verbo ' + entry.lemma + ' en ' + name + '.'
-    : 'Busca un infinitivo o una forma conjugada y consulta sus tiempos verbales con el conjugador gratuito de WeLearn.'
+    : hub ? hubDescription : `Conjugador gratuito de ${name}. ${languageDescription}`
   const path = hub ? conjugatorPath() : conjugatorPath(language, slug)
   return {
     title, description, alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: 'website' },
+    openGraph: { title, description, url: path, type: 'website', siteName: 'Idiomas WeLearn', locale: 'es_CO' },
+    twitter: { card: 'summary_large_image', title, description },
   }
 }
 
@@ -114,22 +117,44 @@ function Conjugation({ entry, language }: { entry: VerbEntry; language: Language
 }
 
 export default async function Conjugador({ params }: Props) {
-  const { language, entry, hub } = await readRoute(params)
+  const { language, entry, slug, hub } = await readRoute(params)
   const lang = LANGUAGES[language]
   const attribution = attributions[language]
+  const breadcrumbs = [
+    { name: 'Herramientas', path: '/herramientas' },
+    { name: 'Conjugador de verbos', path: conjugatorPath() },
+    ...(!hub ? [{ name: lang.label, path: conjugatorPath(language) }] : []),
+    ...(entry ? [{ name: entry.lemma, path: conjugatorPath(language, slug) }] : []),
+  ]
+  const breadcrumbList = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map(({ name, path }, index) => ({
+      '@type': 'ListItem', position: index + 1, name, item: new URL(path, siteUrl).href,
+    })),
+  }
   return (
     <div className={styles.page} data-language={language}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify(breadcrumbList).replace(/</g, '\\u003c'),
+      }} />
       <div className={'wrap ' + styles.container}>
         <nav className={styles.breadcrumb} aria-label="Ubicación">
-          <Link href="/herramientas">Herramientas</Link><span aria-hidden="true">/</span>
-          {hub ? <span aria-current="page">Conjugador</span> : <Link href={conjugatorPath()}>Conjugador</Link>}
+          <ol>
+            {breadcrumbs.map(({ name, path }, index) => (
+              <li key={path}>
+                {index > 0 && <span aria-hidden="true">/</span>}
+                {index === breadcrumbs.length - 1 ? <span aria-current="page">{name}</span> : <Link href={path}>{name}</Link>}
+              </li>
+            ))}
+          </ol>
         </nav>
         <section className={styles.hero} aria-labelledby="conjugador-titulo">
           <div className={styles.heroTop}>
             <div>
-              <h1 id="conjugador-titulo">{hub ? 'Conjugador de verbos' : entry ? 'Conjugación de ' : 'Conjugador de '}{entry
+              <h1 id="conjugador-titulo">{hub ? 'Conjugador de verbos' : entry ? 'Conjugación de ' : 'Conjugador de verbos en '}{entry
                 ? <span lang={lang.code}>{entry.lemma}</span> : !hub && <span>{lang.name}</span>}</h1>
-              <p>Busca por infinitivo, forma de diccionario o una conjugación.</p>
+              <p>{hub ? hubDescription : entry ? 'Busca por infinitivo, forma de diccionario o una conjugación.' : lang.description}</p>
             </div>
             <nav className={styles.languages} aria-label="Idioma del verbo">
               {languages.map((choice) => (
