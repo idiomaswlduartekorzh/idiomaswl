@@ -1,5 +1,7 @@
 'use client';
 
+import { ExamEmailVerification, useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+
 import { useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { saveLead } from '@/lib/actions/saveLead';
@@ -68,6 +70,7 @@ export function IELTSSubmission({
   onSuccess,
 }: Props) {
   const [name, setName] = useState('');
+  const openPractice = useOpenExamPractice();
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [accessCode, setAccessCode] = useState('');
@@ -137,13 +140,14 @@ export function IELTSSubmission({
     const endpoint = `/api/ielts/${encodeURIComponent(mockId)}/submissions`;
 
     try {
-      if (!openAiPilot && !leadSavedRef.current) {
+      if ((openPractice || !openAiPilot) && !leadSavedRef.current) {
         setState('capturing');
         const leadResult = await saveLead({
           name: trimmedName,
           email: trimmedEmail,
           whatsapp,
           examSlug: 'ielts',
+          mockId,
           examScore: 'Simulacro enviado para evaluación',
           source: 'ielts-practica',
           contactConsent: consent,
@@ -202,7 +206,7 @@ export function IELTSSubmission({
           audio_count: recordedEntries.length,
         });
       } catch {}
-      let access: ExamAccessOutcome = { unlocked: completed.xpressAccess !== 'public' };
+      let access: ExamAccessOutcome = { unlocked: openPractice || completed.xpressAccess !== 'public' };
       if (access.unlocked && (!completed.reviewMock || completed.reviewMock.id !== mockId)) {
         throw new Error('La revisión del servidor no llegó completa. Inténtalo otra vez.');
       }
@@ -267,8 +271,9 @@ export function IELTSSubmission({
               spellCheck={false} value={email} onChange={event => setEmail(event.target.value)}
               placeholder="Ej.: estudiante@correo.com…" maxLength={254} required />
           </div>
+          <ExamEmailVerification exam="ielts" mockId={mockId} email={email} />
           {!openAiPilot && <div className="ielts-submit__field">
-            <label htmlFor="ielts-student-whatsapp">WhatsApp</label>
+            <label htmlFor="ielts-student-whatsapp">WhatsApp o teléfono</label>
             <input id="ielts-student-whatsapp" name="student_whatsapp" type="tel" inputMode="tel" autoComplete="tel"
               value={whatsapp} onChange={event => setWhatsapp(event.target.value)}
               placeholder="Ej.: +57 300 123 4567" maxLength={24} required />

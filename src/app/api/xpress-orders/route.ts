@@ -1,3 +1,4 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { json, readBody, sameOrigin } from '@/lib/course-pricing/http.server';
 import { parseXpressOrderInput } from '@/lib/xpress-commerce/payment';
 import { prepareXpressOrder, xpressUser } from '@/lib/xpress-commerce/payments.server';
@@ -5,6 +6,9 @@ import { prepareXpressOrder, xpressUser } from '@/lib/xpress-commerce/payments.s
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
+  if (openExamPracticeEnabled()) {
+    return Response.json({ code: 'exam_sales_paused', message: 'La práctica de exámenes está abierta. Las compras están pausadas.' }, { status: 409 });
+  }
   if (!sameOrigin(request)) return json({ message: 'Solicitud no permitida.' }, 403);
   const user = await xpressUser();
   if (!user) return json({ message: 'Inicia sesión para comprar una membresía.' }, 401);

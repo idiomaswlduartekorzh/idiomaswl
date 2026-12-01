@@ -86,6 +86,7 @@ export default async function GuidedMockPage({ params }: Props) {
     };
     const guidedData = buildIeltsGuidedMock(ieltsMock, getIeltsGuidedEvidence(mockId), references);
     return <ExamAccessBoundary
+      mockId={mockId}
       examSlug="ielts"
       examLabel="IELTS Academic"
       language="ingles"
@@ -101,7 +102,7 @@ export default async function GuidedMockPage({ params }: Props) {
   if (!mock || !firstPart || !questions.length || !GUIDED_MOCK_IDS.includes(mockId as typeof GUIDED_MOCK_IDS[number])) notFound();
   const canonical = `https://www.idiomaswl.com/examenes/icfes/practica/${mockId}/guiado`;
 
-  return <ExamAccessBoundary examSlug="icfes" examLabel="ICFES Saber 11" language="ingles">
+  return <ExamAccessBoundary mockId={mockId} examSlug="icfes" examLabel="ICFES Saber 11" language="ingles">
     <main className={styles.learningPage} style={{ '--part-color': firstPart.color, '--part-soft': firstPart.softColor } as React.CSSProperties}>
       <IcfesJsonLd name={`${mock.title}: modo guiado`} description="Práctica propia abreviada de WeLearn con retroalimentación inmediata." url={canonical} type="Quiz" questionCount={questions.length} currentLabel={`${mock.title} guiado`} />
       <div className={styles.pageWrap}>

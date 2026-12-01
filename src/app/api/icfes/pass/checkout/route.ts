@@ -1,3 +1,4 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -8,6 +9,9 @@ export const runtime = 'nodejs';
  * a charge through this endpoint.
  */
 export async function POST(): Promise<Response> {
+  if (openExamPracticeEnabled()) {
+    return Response.json({ code: 'exam_sales_paused', message: 'La práctica de exámenes está abierta. Las compras están pausadas.' }, { status: 409 });
+  }
   const response = NextResponse.json({
     ok: false,
     error: 'Este producto ya no está disponible. Elige un plan para tu examen desde tu cuenta.',

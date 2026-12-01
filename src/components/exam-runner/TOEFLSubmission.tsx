@@ -1,5 +1,7 @@
 'use client';
 
+import { ExamEmailVerification, useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+
 import { useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { saveLead } from '@/lib/actions/saveLead';
@@ -63,6 +65,7 @@ export function TOEFLSubmission({
   onSuccess,
 }: Props) {
   const [name, setName] = useState('');
+  const openPractice = useOpenExamPractice();
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [accessCode, setAccessCode] = useState('');
@@ -191,7 +194,7 @@ export function TOEFLSubmission({
       try {
         window.dataLayer?.push({ event: 'toefl_submission', exam_slug: 'toefl', mock_id: mockId, audio_count: descriptors.length });
       } catch {}
-      let access: ExamAccessOutcome = { unlocked: completed.xpressAccess !== 'public' };
+      let access: ExamAccessOutcome = { unlocked: openPractice || completed.xpressAccess !== 'public' };
       if (!access.unlocked && accessCode.trim()) {
         setState('unlocking');
         access = await redeemExamAccessCodeFromBrowser({ code: accessCode, examSlug: 'toefl', attemptRef: prepared.submissionId });
@@ -241,15 +244,16 @@ export function TOEFLSubmission({
             <label htmlFor="toefl-student-email">Correo electrónico</label>
             <input id="toefl-student-email" name="studentEmail" type="email" inputMode="email" autoComplete="email" spellCheck={false} value={email} onChange={event => setEmail(event.target.value)} maxLength={254} required />
           </div>
+          <ExamEmailVerification exam="toefl" mockId={mockId} email={email} />
           <div className="ielts-submit__field">
-            <label htmlFor="toefl-student-whatsapp">WhatsApp</label>
+            <label htmlFor="toefl-student-whatsapp">WhatsApp o teléfono</label>
             <input id="toefl-student-whatsapp" name="studentWhatsapp" type="tel" inputMode="tel" autoComplete="tel" value={whatsapp} onChange={event => setWhatsapp(event.target.value)} placeholder="Ej.: +57 300 123 4567" maxLength={24} required />
           </div>
-          <div className="ielts-submit__field ielts-submit__field--access">
+          {!openPractice && <div className="ielts-submit__field ielts-submit__field--access">
             <label htmlFor="toefl-access-code">Código de acceso <span>(opcional)</span></label>
             <input id="toefl-access-code" name="accessCode" type="text" autoComplete="one-time-code" value={accessCode} onChange={event => setAccessCode(event.target.value.toUpperCase())} placeholder="WL-ABCD-EFGH-JKLM-NP" maxLength={24} />
             <small>Úsalo si tu profesor o institución te dio acceso al informe completo.</small>
-          </div>
+          </div>}
           <label className="ielts-submit__consent">
             <input name="reviewConsent" type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} required />
             <span>Autorizo el almacenamiento privado de textos y audios para evaluación académica y el contacto de WeLearn relacionado con este simulacro. Entiendo que las notas de tarea son estimaciones pedagógicas, no resultados oficiales de ETS.</span>

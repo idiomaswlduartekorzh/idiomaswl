@@ -25,7 +25,7 @@ export default function GuidedSimulacroPage() {
   const firstPart = getIcfesPart('parte-1');
   if (!firstPart) return null;
 
-  return <ExamAccessBoundary examSlug="icfes" examLabel="ICFES Saber 11" language="ingles">
+  return <ExamAccessBoundary mockId="welearn-2026-2-55" examSlug="icfes" examLabel="ICFES Saber 11" language="ingles">
     <main className={styles.learningPage} style={{ '--part-color': firstPart.color, '--part-soft': firstPart.softColor } as React.CSSProperties}>
       <IcfesJsonLd
         name="Simulacro guiado ICFES Inglés de 55 preguntas"

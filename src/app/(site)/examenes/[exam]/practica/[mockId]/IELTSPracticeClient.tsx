@@ -1,5 +1,7 @@
 'use client';
 
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -1070,7 +1072,8 @@ export default function IELTSPracticeClient({ exam, mock, practiceSkill, openAiP
     return [sk,{done,total}];
   }));
 
-  const handleSubmit = useCallback(async ()=>{
+  const requestResult = usePracticeResult();
+  const handleSubmitConfirmed = useCallback(async ()=>{
     if (recordingIds.size>0) {
       setFinishError('Detén la grabación activa antes de terminar el examen.');
       return;
@@ -1107,6 +1110,11 @@ export default function IELTSPracticeClient({ exam, mock, practiceSkill, openAiP
     trackIeltsEvent('ielts_mock_complete', { mock_id: mock.id });
     setPhase(isReviewableIeltsMock(mock.id)?'submit':'results');
   },[ans,contentVersion,mock.id,practiceSkill,readingScoring,recordingIds]);
+
+  function handleSubmit() {
+    if (practiceSkill && recordingIds.size === 0) requestResult(handleSubmitConfirmed);
+    else void handleSubmitConfirmed();
+  }
 
   const handleRetry = useCallback(()=>{
     try { localStorage.removeItem(draftKey); } catch {}

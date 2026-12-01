@@ -1,3 +1,4 @@
+import { hasOpenExamResult, openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import 'server-only';
 import { hasExamScoreAccess } from '@/lib/exams/score-access.server';
 
@@ -302,7 +303,8 @@ function scoreObjective(mock: MockExam, answers: ToeflObjectiveAnswers, attemptI
 }
 
 async function prepareSubmission(request: Request, mockId: string, rawPayload: unknown): Promise<Response> {
-  if (!await hasExamScoreAccess('toefl', request)) return Response.json({ ok: false, error: 'Registra tus datos antes de enviar el examen.' }, { status: 403 });
+  const openPractice = openExamPracticeEnabled();
+  if (!openPractice && !await hasExamScoreAccess('toefl', request)) return Response.json({ ok: false, error: 'Registra tus datos antes de enviar el examen.' }, { status: 403 });
   const blueprint = getToeflReviewBlueprint(mockId);
   const [mock, speaking, writingEmail, writingDiscussion] = blueprint
     ? await Promise.all([
@@ -318,6 +320,9 @@ async function prepareSubmission(request: Request, mockId: string, rawPayload: u
   const validated = validatePayload(rawPayload, mock, speaking);
   if (!validated.ok) return jsonError(validated.error, 400);
   const payload = validated.payload;
+  if (openPractice && !await hasOpenExamResult('toefl', mockId, payload.email.toLowerCase())) {
+    return jsonError('Confirma tus datos para enviar este simulacro.', 403);
+  }
 
   const ipAllowed = await consumeExamReviewRateLimit({ namespace: 'toefl-submit-ip', identifier: clientIp(request), limit: PREPARE_IP_LIMIT, windowSeconds: PREPARE_WINDOW_SECONDS });
   const emailAllowed = ipAllowed && await consumeExamReviewRateLimit({ namespace: 'toefl-submit-email', identifier: payload.email, limit: PREPARE_EMAIL_LIMIT, windowSeconds: PREPARE_WINDOW_SECONDS });
@@ -403,13 +408,17 @@ async function completeSubmission(mockId: string, submissionId: unknown, complet
   const admin = createAdminClient();
   const { data: submission, error: readError } = await admin
     .from('exam_submissions')
-    .select('id, user_id, skills, speaking_audio_paths, speaking_audio_metadata, submission_status')
+    .select('id, user_id, user_email, skills, speaking_audio_paths, speaking_audio_metadata, submission_status')
     .eq('id', submissionId)
     .eq('exam_slug', 'toefl')
     .eq('mock_id', mockId)
     .eq('mock_title', blueprint.mockTitle)
     .maybeSingle();
   if (readError || !submission) return jsonError('No encontramos la entrega para confirmarla.', 404);
+  const openPractice = openExamPracticeEnabled();
+  if (openPractice && (!submission.user_email || !await hasOpenExamResult('toefl', mockId, String(submission.user_email).toLowerCase()))) {
+    return jsonError('Confirma tus datos para ver el resultado.', 403);
+  }
   if (submission.submission_status === 'submitted') {
     const xpressAccess = submission.user_id
       ? await recordXpressSubmissionAccess({ userId: String(submission.user_id), examSlug: 'toefl', submissionId })

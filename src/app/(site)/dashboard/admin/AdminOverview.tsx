@@ -25,7 +25,13 @@ export default function AdminOverview({ data, viewer, onTabChange }: {
   const [period, setPeriod] = useState<Period>(30)
   const [exam, setExam] = useState('all')
   const router = useRouter()
-  const exams = useMemo(() => Array.from(new Map(data.submissions.map((submission) => [submission.exam_slug, submission.exam_name])).entries()).sort((a, b) => a[1].localeCompare(b[1])), [data.submissions])
+  const exams = useMemo(() => {
+    const names = new Map(data.submissions.map(submission => [submission.exam_slug, submission.exam_name]))
+    for (const lead of data.leads) {
+      if (lead.exam_slug && lead.exam_label && !names.has(lead.exam_slug)) names.set(lead.exam_slug, lead.exam_label)
+    }
+    return [...names.entries()].sort((a, b) => a[1].localeCompare(b[1]))
+  }, [data.submissions, data.leads])
   const cutoff = new Date(data.generatedAt).getTime() - period * 86_400_000
   const filtered = data.submissions.filter((submission) => new Date(submission.created_at).getTime() >= cutoff && (exam === 'all' || submission.exam_slug === exam))
   const periodLeads = data.leads.filter((lead) => new Date(lead.created_at).getTime() >= cutoff && (exam === 'all'

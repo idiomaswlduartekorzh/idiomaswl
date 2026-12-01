@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { normalizeEmail, normalizeWhatsapp } from '@/lib/leads/contact';
 import { createExamLeadReceipt } from '@/lib/exams/lead-receipt.server';
 import { grantExamScoreAccess } from '@/lib/exams/score-access.server';
+import { grantOpenExamResult, hasVerifiedExamEmail, openExamPracticeEnabled, openPracticeSet } from '@/lib/exams/open-practice.server';
 
 export interface LeadInput {
   name: string;
@@ -60,8 +61,12 @@ export async function saveLead(input: LeadInput): Promise<{ ok: boolean; id?: st
   // Honeypots receive a successful-looking response so bots do not learn how to bypass it.
   if (sanitize(input.company, 120)) return { ok: true };
 
-  const whatsapp = normalizeWhatsapp(input.whatsapp);
-  if (!whatsapp) return { ok: false, error: 'Ingresa un WhatsApp válido de 10 a 15 dígitos.' };
+  const formattedPhone = normalizeWhatsapp(input.whatsapp);
+  const digits = formattedPhone?.replace(/\D/g, '');
+  const whatsapp = digits
+    ? `+${digits.length === 10 && !formattedPhone?.startsWith('+') ? '57' : ''}${digits}`
+    : null;
+  if (!whatsapp) return { ok: false, error: 'Ingresa un WhatsApp o teléfono válido, con indicativo de país.' };
 
   const rawEmail = sanitize(input.email, 254);
   const email = rawEmail ? normalizeEmail(rawEmail) : null;
@@ -74,6 +79,18 @@ export async function saveLead(input: LeadInput): Promise<{ ok: boolean; id?: st
   if (isRequiredExamLead && input.contactConsent !== true) {
     return { ok: false, error: 'Debes autorizar el contacto relacionado con tu resultado.' };
   }
+
+  const examSlug = sanitize(input.examSlug, 64);
+  const mockId = sanitize(input.mockId, 64);
+  const openExamLead = openExamPracticeEnabled() && isRequiredExamLead && Boolean(examSlug);
+  if (openExamLead && (!email || !examSlug || !mockId || !openPracticeSet(examSlug, mockId)
+    || !await hasVerifiedExamEmail(examSlug, mockId, email))) {
+    return { ok: false, error: 'Confirma tu correo con el código antes de ver el resultado.' };
+  }
+  const practiceMode = leadSource.endsWith('-guided-practica') ? 'guided' : 'exam';
+  const source = openExamLead
+    ? `${examSlug}${practiceMode === 'guided' ? '-guided' : ''}-practica`
+    : sanitize(input.source, 64) ?? 'unknown';
 
   const requestHeaders = await headers();
   const forwardedFor = requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim();
@@ -91,9 +108,9 @@ export async function saveLead(input: LeadInput): Promise<{ ok: boolean; id?: st
       name: sanitize(input.name, 100),
       whatsapp,
       email,
-      exam_slug: sanitize(input.examSlug, 64),
+      exam_slug: examSlug,
       exam_score: sanitize(input.examScore, 128),
-      source: sanitize(input.source, 64) ?? 'unknown',
+      source,
       utm_source: sanitize(input.utmSource, 128),
       utm_medium: sanitize(input.utmMedium, 128),
       utm_campaign: sanitize(input.utmCampaign, 128),
@@ -104,7 +121,9 @@ export async function saveLead(input: LeadInput): Promise<{ ok: boolean; id?: st
       contact_consent: input.contactConsent === true,
       marketing_consent: input.marketingConsent === true,
       consent_version: sanitize(input.consentVersion, 64),
-      profile_data: sanitizeProfile(input.profileData),
+      profile_data: openExamLead
+        ? { email_verified: true, practice_mode: practiceMode, mock_id: mockId }
+        : sanitizeProfile(input.profileData),
     },
     p_rate_key: rateKey,
   });
@@ -118,12 +137,12 @@ export async function saveLead(input: LeadInput): Promise<{ ok: boolean; id?: st
   }
 
   const id = typeof data === 'string' ? data : undefined;
-  const examSlug = sanitize(input.examSlug, 64);
-  const mockId = sanitize(input.mockId, 64);
   const receipt = id && isRequiredExamLead && examSlug && mockId
     ? createExamLeadReceipt(id, examSlug, mockId)
     : undefined;
-  if (id && isRequiredExamLead && examSlug) {
+  if (id && openExamLead && examSlug && mockId && email) {
+    await grantOpenExamResult(examSlug, mockId, email, id);
+  } else if (id && isRequiredExamLead && examSlug) {
     await grantExamScoreAccess(id, examSlug);
   }
   return { ok: true, id, receipt };

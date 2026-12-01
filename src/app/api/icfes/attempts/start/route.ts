@@ -1,11 +1,13 @@
 import { getIcfesSecureExam } from '@/lib/icfes/exam-registry.server';
 import { createIcfesAttemptToken } from '@/lib/icfes/attempt-token.server';
+import { openExamPracticeEnabled, openPracticeSet } from '@/lib/exams/open-practice.server';
 import { hasExamScoreAccess } from '@/lib/exams/score-access.server';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request): Promise<Response> {
-  if (!await hasExamScoreAccess('icfes', request)) {
+  const open = openExamPracticeEnabled();
+  if (!open && !await hasExamScoreAccess('icfes', request)) {
     return Response.json({ ok: false, error: 'Inicia sesión y activa ICFES para empezar.' }, { status: 403 });
   }
   let body: Record<string, unknown>;

@@ -33,7 +33,7 @@ export default async function GuidedWorkbookPage({ params }: Props) {
   const questions = getGuidedWorkbookQuestions(examId);
   if (!exam || !part || !questions.length) notFound();
 
-  return <ExamAccessBoundary examSlug="icfes" examLabel="ICFES Saber 11" language="ingles">
+  return <ExamAccessBoundary mockId={examId} examSlug="icfes" examLabel="ICFES Saber 11" language="ingles">
     <main className={styles.learningPage} style={{ '--part-color': part.color, '--part-soft': part.softColor } as React.CSSProperties}>
       <IcfesJsonLd name={`${exam.title}: modo guiado`} description={`Muestra histórica de ${questions.length} preguntas con retroalimentación pedagógica de WeLearn.`} url={`https://www.idiomaswl.com/practica/icfes-saber-11/examenes/${exam.id}/guiado`} type="Quiz" questionCount={questions.length} currentLabel={`${exam.title} guiado`} />
       <div className={styles.pageWrap}>

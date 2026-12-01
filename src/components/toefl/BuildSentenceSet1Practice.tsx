@@ -1,5 +1,7 @@
 'use client';
 
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import { useEffect, useState } from 'react';
 import type { ToeflBuildSentenceItem } from '@/data/toefl/build-sentence-set-1';
 import type { ToeflBuildSentenceScoreResult } from '@/lib/toefl/build-sentence-contract';
@@ -74,7 +76,8 @@ export default function BuildSentenceSet1Practice({ practice, setNumber }: { pra
     }
   }, [answers, attemptId, hydrated, lastFocusId, result, storageKey]);
 
-  async function submit() {
+  const requestResult = usePracticeResult();
+  async function submitConfirmed() {
     if (submitting || !attemptId) return;
     setSubmitting(true);
     setTechnicalError(false);
@@ -98,6 +101,8 @@ export default function BuildSentenceSet1Practice({ practice, setNumber }: { pra
       setSubmitting(false);
     }
   }
+
+  function submit() { requestResult(submitConfirmed); }
 
   function retry() {
     try { window.localStorage.removeItem(storageKey); } catch { /* local-only reset */ }

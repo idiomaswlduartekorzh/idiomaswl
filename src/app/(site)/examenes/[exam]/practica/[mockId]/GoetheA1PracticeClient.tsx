@@ -979,7 +979,8 @@ export default function GoetheA1PracticeClient({ exam, mock, practiceSkill, prac
           <LeadCaptureModal
             examSlug="goethe"
             examName={`Goethe A1 · ${practiceLabel}`}
-            examScore="Resultado pendiente de corrección"
+            examScore="Práctica guiada completada"
+            source="goethe-guided-practica"
             mandatory
             mockId={mock.id}
             onSaved={async leadReceipt => setGradedMock(await unlockExamMock({ examSlug: 'goethe', mockId: mock.id, receipt: leadReceipt }))}

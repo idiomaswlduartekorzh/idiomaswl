@@ -1,5 +1,7 @@
 'use client';
 
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Headphones, RotateCcw, ShieldCheck } from 'lucide-react';
@@ -196,7 +198,8 @@ export default function ToeflListeningSectionRunner({
     setPhase('practice');
   }, [hydrated]);
 
-  const scoreAttempt = useCallback(async () => {
+  const requestResult = usePracticeResult();
+  const scoreAttemptConfirmed = useCallback(async () => {
     setPhase('scoring');
     setScoringError(false);
     try {
@@ -223,6 +226,8 @@ export default function ToeflListeningSectionRunner({
       setPhase('practice');
     }
   }, [answers, attemptId, practice.id, practice.objectId, questions, storageKey]);
+
+  function scoreAttempt() { requestResult(scoreAttemptConfirmed); }
 
   const advance = useCallback(() => {
     if (!activeFrame) return;

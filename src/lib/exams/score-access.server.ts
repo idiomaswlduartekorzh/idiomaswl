@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { hasOpenExamResult, openExamPracticeEnabled } from './open-practice.server';
 import { createClient } from '@/lib/supabase/server';
 import { examCan, type ExamAccessDecision } from '@/lib/xpress-commerce/access';
 import { parseXpressExamSlug, resolveExamAccessForUser } from '@/lib/xpress-commerce/access.server';
@@ -46,4 +47,14 @@ export async function currentExamScoreAccess(examSlug: string): Promise<ExamAcce
   } catch {
     return null;
   }
+}
+
+
+export async function canScoreExamPractice(exam: 'ielts' | 'toefl', mockId: string): Promise<boolean> {
+  return openExamPracticeEnabled() ? hasOpenExamResult(exam, mockId) : hasDetailedExamResultsAccess(exam);
+}
+
+export function toeflScoringMockId(objectId: string): string {
+  const match = /^(?:object:t(\d+)-|object:toefl-[a-z-]+-set(\d+)-)/.exec(objectId);
+  return match ? `set-${match[1] ?? match[2]}` : '';
 }

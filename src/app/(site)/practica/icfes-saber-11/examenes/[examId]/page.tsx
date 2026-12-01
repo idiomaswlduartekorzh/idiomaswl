@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { notFound } from 'next/navigation';
 import { getSimulacro } from '@/data/mocks/icfes-simulacros';
 import ExamClient from './ExamClient';
@@ -38,7 +39,7 @@ export async function generateStaticParams() {
 export default async function Page({ params }: Props) {
   const { examId } = await params;
   const sim = getSimulacro(examId);
-  if (!sim) notFound();
+  if (!sim || openExamPracticeEnabled()) notFound();
   const canonical = `https://www.idiomaswl.com/practica/icfes-saber-11/examenes/${sim.id}`;
   const mock = sanitizeIcfesMock(simulacroToMockExam(sim));
   return <ExamAccessBoundary examSlug="icfes" examLabel="ICFES Saber 11" language="ingles"><IcfesJsonLd name={`${sim.title}: modo examen`} description={`${sim.totalQuestions} preguntas de un banco histórico atribuido a material ICFES, pendiente de cotejo primario.`} url={canonical} type="Quiz" questionCount={sim.totalQuestions} currentLabel={sim.title} /><ExamClient mock={mock} /></ExamAccessBoundary>;

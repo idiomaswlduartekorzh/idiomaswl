@@ -1,5 +1,7 @@
 'use client';
 
+import { ExamEmailVerification, useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { saveExamResult } from '@/lib/actions/saveExamResult';
@@ -1103,11 +1105,13 @@ type Phase = 'intro' | 'exam' | 'module-break' | 'lead' | 'results';
 // ── Lead gate (shown after exam, before results) ───────────────────────────────
 function LeadGateView({
   exam,
+  mockId,
   breakdownLabel,
   secureIcfes,
   onSubmit,
 }: {
   exam: Exam;
+  mockId: string;
   // Qué desglose se promete antes de pedir los datos. Tiene que ser el que la pantalla
   // de resultados enseña de verdad: el SAT lo da por dominio, los demás por parte.
   breakdownLabel: string;
@@ -1171,8 +1175,9 @@ function LeadGateView({
               disabled={loading}
             />
           </div>
+          <ExamEmailVerification exam={exam.slug} mockId={mockId} email={email} />
           <div className="prac-lead-gate__field">
-            <label className="prac-lead-gate__label">WhatsApp</label>
+            <label className="prac-lead-gate__label">WhatsApp o teléfono</label>
             <input
               type="tel"
               value={whatsapp}
@@ -1201,6 +1206,7 @@ function LeadGateView({
 
 export default function PracticeClient({ exam, mock, secureIcfes }: { exam: Exam; mock: MockExam; secureIcfes?: { offerEnabled: boolean } }) {
   const hasGuidedMode = exam.slug === 'icfes' && hasGuidedMock(mock.id);
+  const openPractice = useOpenExamPractice();
   const [phase, setPhase] = useState<Phase>('intro');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -1253,7 +1259,7 @@ export default function PracticeClient({ exam, mock, secureIcfes }: { exam: Exam
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (secureIcfes) {
+    if (secureIcfes && !openPractice) {
       setGradingError('');
       try {
         const response = await fetch('/api/icfes/attempts/grade', {
@@ -1277,7 +1283,7 @@ export default function PracticeClient({ exam, mock, secureIcfes }: { exam: Exam
     const qs = allQuestions as MCQQuestion[];
     pendingResultRef.current = { correct: 0, total: qs.length, score: 0 };
     setPhase('lead');
-  }, [allQuestions, answers, attemptToken, exam.slug, mock.id, secureIcfes]);
+  }, [allQuestions, answers, attemptToken, exam.slug, mock.id, secureIcfes, openPractice]);
 
   // Entrega del módulo 1: se puntúa SOLO ese módulo, se decide la rama y ya no se
   // puede volver — igual que en el examen real.
@@ -1365,6 +1371,23 @@ export default function PracticeClient({ exam, mock, secureIcfes }: { exam: Exam
     });
     if (!leadResult.ok || !leadResult.id) throw new Error(leadResult.error ?? 'No pudimos guardar tus datos. Intenta de nuevo.');
     if (!leadResult.receipt) throw new Error('No pudimos validar el registro. Intenta de nuevo.');
+    if (secureIcfes && openPractice) {
+      const response = await fetch('/api/icfes/attempts/grade', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ examId: mock.id, attemptToken, responses: answers }),
+      });
+      const data = await response.json() as { ok?: boolean; result?: IcfesTotalResultDto; error?: string };
+      if (!response.ok || !data.ok || !data.result) throw new Error(data.error ?? 'No pudimos registrar el intento.');
+      trackIcfesEvent('icfes_lead_submit', { mock_id: mock.id, lead_context: 'exam_results' });
+      trackIcfesEvent('icfes_mock_complete', {
+        mock_id: mock.id, mode: 'exam', question_count: data.result.total,
+        correct_count: data.result.correct, accuracy: data.result.percentage,
+      });
+      // Use the normal review screen in open practice, without a sales offer.
+      setGradedMock(await unlockExamMock({ examSlug: exam.slug, mockId: mock.id, receipt: leadResult.receipt }));
+      setPhase('results');
+      return;
+    }
     const fullMock = await unlockExamMock({ examSlug: exam.slug, mockId: mock.id, receipt: leadResult.receipt });
     const servedParts = routing && routedTo ? partesServidas(routedTo, routing) : null;
     const gradedSections = servedParts ? fullMock.sections.filter(section => servedParts.includes(section.part)) : fullMock.sections;
@@ -1405,7 +1428,7 @@ export default function PracticeClient({ exam, mock, secureIcfes }: { exam: Exam
       }),
     ]);
     setPhase('results');
-  }, [answers, exam, mock.id, mock.title, routedTo, routing]);
+  }, [answers, exam, mock.id, mock.title, routedTo, routing, secureIcfes, openPractice, attemptToken]);
 
   const handleRetry = useCallback(() => {
     setAnswers({});
@@ -1461,9 +1484,10 @@ export default function PracticeClient({ exam, mock, secureIcfes }: { exam: Exam
     return (
       <div className="prac-shell">
         <LeadGateView
+          mockId={mock.id}
           exam={exam}
           breakdownLabel={hasDomains ? 'análisis por dominio' : 'análisis por parte'}
-          secureIcfes={Boolean(secureIcfes)}
+          secureIcfes={Boolean(secureIcfes) && !openPractice}
           onSubmit={handleLeadSubmit}
         />
       </div>

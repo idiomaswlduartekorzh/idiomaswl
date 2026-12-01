@@ -1,5 +1,7 @@
 'use client';
 
+import { ExamEmailVerification, useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+
 import { useState, useEffect, useRef } from 'react';
 import { saveLead } from '@/lib/actions/saveLead';
 import { isPlausibleEmail, isPlausibleWhatsapp } from '@/lib/leads/contact';
@@ -29,6 +31,7 @@ interface Props {
 }
 
 export function LeadCaptureModal({ examSlug, examScore, examName, onClose, mandatory = false, attemptRef, onAccessResolved, mockId, onSaved, source, mode }: Props) {
+  const openPractice = useOpenExamPractice();
   const [name, setName]       = useState('');
   const [phone, setPhone]     = useState('');
   const [email, setEmail]     = useState('');
@@ -88,7 +91,7 @@ export function LeadCaptureModal({ examSlug, examScore, examName, onClose, manda
         marketingConsent,
         consentVersion: 'lead-contact-v1-2026-09',
         company,
-      });
+      }).catch(() => ({ ok: false, id: undefined, receipt: undefined, error: 'Se interrumpió la conexión. Intenta nuevamente.' }));
 
       if (!result.ok || !result.id) {
         setStatus('error');
@@ -317,7 +320,9 @@ export function LeadCaptureModal({ examSlug, examScore, examName, onClose, manda
               <p className="wl-lead-success-desc">
                 {mode === 'before-practice'
                   ? `Ya puedes empezar tu práctica de ${examName}.`
-                  : `Te contactaremos por WhatsApp con tu plan de preparación personalizado basado en tu resultado de ${examName}.`}
+                  : openPractice && mandatory
+                    ? 'Tu correo y tus datos quedaron confirmados. Ya puedes consultar el resultado.'
+                    : `Te contactaremos por WhatsApp con tu plan de preparación personalizado basado en tu resultado de ${examName}.`}
               </p>
               {mode !== 'before-practice' && <a href={waHref} target="_blank" rel="noopener noreferrer" className="wl-lead-wa-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -343,7 +348,9 @@ export function LeadCaptureModal({ examSlug, examScore, examName, onClose, manda
                 {mode === 'before-practice'
                   ? `Al terminar la práctica de ${examName}, verás la corrección de tus respuestas.`
                   : mandatory
-                  ? `El resultado de ${examName} se mostrará después de confirmar el registro. Si tu institución te dio un código, podrás abrir aquí el informe completo.`
+                  ? openPractice
+                    ? `Confirma tu correo con el código para ver el resultado de ${examName}.`
+                    : `El resultado de ${examName} se mostrará después de confirmar el registro. Si tu institución te dio un código, podrás abrir aquí el informe completo.`
                   : `Déjanos tus datos y te enviamos un plan de preparación personalizado basado en tu resultado de ${examName}. Sin costo.`}
               </p>
 
@@ -372,7 +379,7 @@ export function LeadCaptureModal({ examSlug, examScore, examName, onClose, manda
               )}
 
               <div className="wl-lead-field">
-                <label htmlFor="lead-phone" className="wl-lead-label">WhatsApp *</label>
+                <label htmlFor="lead-phone" className="wl-lead-label">WhatsApp o teléfono *</label>
                 <input
                   id="lead-phone"
                   className="wl-lead-input"
@@ -403,6 +410,7 @@ export function LeadCaptureModal({ examSlug, examScore, examName, onClose, manda
                 />
               </div>
 
+              {mandatory && mockId && <ExamEmailVerification exam={examSlug} mockId={mockId} email={email} />}
               <div className="wl-lead-honeypot" aria-hidden="true">
                 <label htmlFor="lead-company">Empresa</label>
                 <input id="lead-company" type="text" tabIndex={-1} autoComplete="off" value={company} onChange={e => setCompany(e.target.value)} />

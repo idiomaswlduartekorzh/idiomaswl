@@ -1,5 +1,7 @@
 'use client';
 
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -262,7 +264,8 @@ export default function IELTSListeningSectionRunner({ practice }: { practice: Ie
     await generateIeltsListeningWorksheetPdf(practice);
   }, [practice]);
 
-  const submit = useCallback(async () => {
+  const requestResult = usePracticeResult();
+  const submitConfirmed = useCallback(async () => {
     setPhase('scoring');
     setScoringError(false);
     try {
@@ -279,6 +282,8 @@ export default function IELTSListeningSectionRunner({ practice }: { practice: Ie
       setPhase('practice');
     }
   }, [answers, practice, storageKey]);
+
+  function submit() { requestResult(submitConfirmed); }
 
   const reset = () => {
     try { window.localStorage.removeItem(storageKey); } catch {}

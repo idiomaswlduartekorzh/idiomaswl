@@ -1,5 +1,6 @@
+import { openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { NextResponse } from 'next/server';
-import { hasDetailedExamResultsAccess } from '@/lib/exams/score-access.server';
+import { canScoreExamPractice, toeflScoringMockId, hasDetailedExamResultsAccess } from '@/lib/exams/score-access.server';
 import { scoreCompleteWords } from '@/lib/toefl/complete-words-contract';
 import { TOEFL_CTW_SCORING_BY_OBJECT_ID } from '@/server/toefl/complete-words-registry';
 
@@ -8,7 +9,7 @@ function isShortId(value: unknown, max = 180): value is string {
 }
 
 export async function POST(request: Request) {
-  if (!await hasDetailedExamResultsAccess('toefl')) return NextResponse.json({ code: 'detailed_results_required' }, { status: 403 });
+  if (!openExamPracticeEnabled() && !await hasDetailedExamResultsAccess('toefl')) return NextResponse.json({ code: 'detailed_results_required' }, { status: 403 });
   let payload: Record<string, unknown>;
   try {
     payload = await request.json();
@@ -18,6 +19,9 @@ export async function POST(request: Request) {
 
   if (typeof payload.objectId !== 'string') {
     return NextResponse.json({ code: 'unknown_object' }, { status: 404 });
+  }
+  if (openExamPracticeEnabled() && !await canScoreExamPractice('toefl', toeflScoringMockId(payload.objectId))) {
+    return Response.json({ error: 'verified_contact_required' }, { status: 403 });
   }
   const scoringBlanks = Object.hasOwn(TOEFL_CTW_SCORING_BY_OBJECT_ID, payload.objectId)
     ? TOEFL_CTW_SCORING_BY_OBJECT_ID[payload.objectId]

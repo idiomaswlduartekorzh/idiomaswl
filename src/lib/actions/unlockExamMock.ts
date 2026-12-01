@@ -7,6 +7,7 @@ import { consumeExamReviewRateLimit } from '@/lib/exam-review/rate-limit.server'
 import { parseGoetheA2PracticeTeil, parseGoetheB1PracticeTeil } from '@/lib/goethe/practice';
 import { verifyExamLeadReceipt } from '@/lib/exams/lead-receipt.server';
 import type { MCQQuestion } from '@/data/mocks/types';
+import { hasOpenExamResult, openExamPracticeEnabled } from '@/lib/exams/open-practice.server';
 import { currentExamScoreAccess } from '@/lib/exams/score-access.server';
 import { examCan } from '@/lib/xpress-commerce/access';
 
@@ -19,8 +20,11 @@ export async function unlockExamMock(input: {
   if (!verifyExamLeadReceipt(input.receipt, input.examSlug, input.mockId)) {
     throw new Error('No pudimos validar el registro. Intenta de nuevo.');
   }
-  const access = await currentExamScoreAccess(input.examSlug);
-  if (!access || !examCan(access.level, 'view-detailed-results')) {
+  const open = openExamPracticeEnabled();
+  const access = open ? null : await currentExamScoreAccess(input.examSlug);
+  const mayReview = open ? await hasOpenExamResult(input.examSlug, input.mockId)
+    : access && examCan(access.level, 'view-detailed-results');
+  if (!mayReview) {
     throw new Error('Tu plan actual incluye el puntaje total, pero no la revisión pregunta por pregunta.');
   }
 

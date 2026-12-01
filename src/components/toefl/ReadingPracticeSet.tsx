@@ -1,5 +1,7 @@
 'use client';
 
+import { usePracticeResult } from '@/components/exams/OpenPracticeScoreGate';
+
 import { useEffect, useMemo, useState } from 'react';
 
 import type { ToeflFixedReadingPassage } from '@/data/toefl/reading-module2-types';
@@ -73,7 +75,8 @@ export default function ReadingPracticeSet({
     } catch { /* Practice remains available without browser storage. */ }
   }, [answers, attemptId, hydrated, result, storageKey]);
 
-  async function submit() {
+  const requestResult = usePracticeResult();
+  async function submitConfirmed() {
     if (!attemptId || submitting) return;
     setSubmitting(true);
     setTechnicalError(false);
@@ -94,6 +97,8 @@ export default function ReadingPracticeSet({
     } catch { setTechnicalError(true); }
     finally { setSubmitting(false); }
   }
+
+  function submit() { requestResult(submitConfirmed); }
 
   function retry() {
     try { window.localStorage.removeItem(storageKey); } catch { /* local-only reset */ }

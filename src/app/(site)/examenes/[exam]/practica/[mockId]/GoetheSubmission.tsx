@@ -1,5 +1,7 @@
 'use client'
 
+import { ExamEmailVerification, useOpenExamPractice } from '@/components/exams/OpenExamPractice';
+
 import { useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { saveLead } from '@/lib/actions/saveLead'
@@ -52,6 +54,7 @@ export default function GoetheSubmission({
   onSuccess,
 }: Props) {
   const [name, setName] = useState('')
+  const openPractice = useOpenExamPractice();
   const [email, setEmail] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
   const [accessCode, setAccessCode] = useState('')
@@ -135,7 +138,7 @@ export default function GoetheSubmission({
         localStorage.setItem('wl_lead_captured', '1')
         window.dataLayer?.push({ event: 'goethe_submission', exam_slug: 'goethe', mock_id: mockId, audio_count: audioEntries.length })
       } catch {}
-      let access: ExamAccessOutcome = { unlocked: completed.xpressAccess !== 'public' }
+      let access: ExamAccessOutcome = { unlocked: openPractice || completed.xpressAccess !== 'public' }
       if (!access.unlocked && accessCode.trim()) {
         setState('unlocking')
         access = await redeemExamAccessCodeFromBrowser({ code: accessCode, examSlug: 'goethe', attemptRef: completed.submissionId })
@@ -165,8 +168,9 @@ export default function GoetheSubmission({
       <form className={styles.deliveryForm} onSubmit={submit} noValidate>
         <label>Nombre completo<input value={name} onChange={event => setName(event.target.value)} autoComplete="name" disabled={busy} /></label>
         <label>Correo electrónico<input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" disabled={busy} /></label>
-        <label>WhatsApp<input type="tel" value={whatsapp} onChange={event => setWhatsapp(event.target.value)} autoComplete="tel" placeholder="Ej. 3001234567" disabled={busy} /></label>
-        <label className={styles.deliveryAccess}>Código de acceso <small>(opcional)</small><input type="text" value={accessCode} onChange={event => setAccessCode(event.target.value.toUpperCase())} autoComplete="one-time-code" placeholder="WL-ABCD-EFGH-JKLM-NP" maxLength={24} disabled={busy} /><em>Úsalo si tu profesor o institución te dio acceso al informe completo.</em></label>
+          <ExamEmailVerification exam="goethe" mockId={mockId} email={email} />
+        <label>WhatsApp o teléfono<input type="tel" value={whatsapp} onChange={event => setWhatsapp(event.target.value)} autoComplete="tel" placeholder="Ej. 3001234567" disabled={busy} /></label>
+        {!openPractice && <label className={styles.deliveryAccess}>Código de acceso <small>(opcional)</small><input type="text" value={accessCode} onChange={event => setAccessCode(event.target.value.toUpperCase())} autoComplete="one-time-code" placeholder="WL-ABCD-EFGH-JKLM-NP" maxLength={24} disabled={busy} /><em>Úsalo si tu profesor o institución te dio acceso al informe completo.</em></label>}
         <label className={styles.deliveryConsent}><input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} /><span>Autorizo el almacenamiento privado de mis respuestas y audios para evaluación académica y el contacto relacionado con este simulacro.</span></label>
         {error && <p className={styles.deliveryError} role="alert">{error}</p>}
         {status && <p className={styles.deliveryStatus} role="status" aria-live="polite">{status}</p>}
