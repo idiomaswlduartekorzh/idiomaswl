@@ -785,6 +785,11 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
 - Validación local: prebuild completo, TypeScript, ESLint dirigido y build.
   Chromium verificó la navegación, las imágenes y el destino de los enlaces
   de consulta a 320, 390 y 1280 px.
+- Producción: `main@000751aef8981116e7e73277501cff481f6270d3`, [deployment
+  de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/4k79m9KKmJZWR2Rz7Ms6cn1DzuiD)
+  completado. Se verificaron las tres páginas Kids y las dos entradas de inglés,
+  con las canónicas esperadas y las fechas de modificación en el sitemap.
+  La nueva solicitud de rastreo queda pendiente de una sesión de Search Console.
 
 ### 13 de octubre de 2026 — biblioteca de transcripciones de exámenes
 
