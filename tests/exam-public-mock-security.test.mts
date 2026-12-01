@@ -93,10 +93,10 @@ test('open practice only includes complete published assessments with locally se
       assert.ok(mock, `${slug}/${id}`);
       for (const section of mock.sections) {
         assert.notEqual(section.comingSoon, true, `${slug}/${id} part ${section.part}`);
-        const urls = [section.audioUrl, ...section.questions.flatMap(question => 'audioUrl' in question ? [question.audioUrl] : [])].filter(Boolean);
+        const urls = [section.audioUrl, ...section.questions.flatMap(question => 'audioUrl' in question ? [question.audioUrl] : [])].filter((url): url is string => typeof url === 'string' && url.length > 0);
         if (section.skill === 'listening') assert.ok(urls.length, `${slug}/${id} part ${section.part}: no listening stimulus`);
         for (const url of urls) {
-          assert.ok(url?.startsWith('/'), `${slug}/${id}: unverified remote media`);
+          assert.ok(url.startsWith('/'), `${slug}/${id}: unverified remote media`);
           const file = statSync(`public${url.split('?')[0]}`, { throwIfNoEntry: false });
           assert.ok(file?.size, `${slug}/${id}: missing media ${url}`);
         }
