@@ -52,6 +52,14 @@ test('selection avoids completed, recent, and repeated mate patterns', () => {
   assert.equal(picked.id, 'fresh-0');
 });
 
+test('high Elo keeps a varied pool of the closest available positions', () => {
+  const pool = Array.from({ length: 80 }, (_, index) => ({
+    category: 'mateIn1', id: `rating-${index}`, rating: 100 + index * 20, motif: `pattern-${index}`,
+  }));
+  const picked = choosePuzzle(pool, { target: 2200, random: () => 0.999999 });
+  assert.ok(picked.rating >= 1060, `expected one of the 32 closest positions, got ${picked.rating}`);
+});
+
 test('a long practice session rotates through distinct positions and patterns', () => {
   const rows = JSON.parse(readFileSync(new URL('../public/kids/ingles-ajedrez/practica/data/mateIn1.json', import.meta.url)));
   const pool = rows.map(row => {

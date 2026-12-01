@@ -9,7 +9,7 @@ Fecha de corte: 25 de agosto de 2026.
 
 - Trabajo `matecraft-feedback-mates-20261201`, responsable Codex. Estado
   `EN_VALIDACION`. Rama `codex/matecraft-feedback-mates-20261201`, actualizada
-  sobre `origin/main@f07099898`. Sin migraciones, variables nuevas ni
+  sobre `origin/main@555f5a42a`. Sin migraciones, variables nuevas ni
   dependencias añadidas.
 - Alcance. Animar el rechazo de una pieza, el impacto de una jugada correcta y
   la caída del rey en jaque mate; respetar movimiento reducido. Aceptar mates

@@ -287,7 +287,7 @@ function flashBoard(kind, square = '') {
   if (kind === 'wrong') queueVisual(() => animatePiece(square, 'piece-refuse'), 70);
   queueVisual(() => {
     frame.classList.remove(kind);
-    document.querySelectorAll('#board .piece-refuse, #board .king-fall').forEach(piece => piece.classList.remove('piece-refuse', 'king-fall'));
+    if (kind !== 'mate') document.querySelectorAll('#board .piece-refuse').forEach(piece => piece.classList.remove('piece-refuse'));
   }, delay + (kind === 'mate' ? 900 : 650));
 }
 function setInput() {

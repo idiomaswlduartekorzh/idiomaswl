@@ -33,7 +33,12 @@ export function choosePuzzle(pool, { target, completedIds = [], recentIds = [], 
   if (unseen.length) candidates = unseen;
 
   const near = candidates.filter(item => Math.abs(item.rating - target) <= 450);
-  if (near.length >= 8) candidates = near;
+  if (near.length >= 32) candidates = near;
+  else if (candidates.length > 32) {
+    candidates = [...candidates]
+      .sort((left, right) => Math.abs(left.rating - target) - Math.abs(right.rating - target))
+      .slice(0, 32);
+  }
 
   const recentPatterns = new Set(recentMotifs);
   const varied = candidates.filter(item => !recentPatterns.has(item.motif));

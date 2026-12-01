@@ -121,6 +121,8 @@ test('a different legal mate counts, with piece refusal and king fall feedback',
   await expect(page.locator('#turnText')).toHaveText('Puzzle complete');
   await expect(page.locator('#moveSelect option').first()).toHaveText('Puzzle complete');
   await page.waitForFunction(() => !!document.querySelector('#boardFrame.mate #board .king-fall'));
+  await page.waitForTimeout(1_000);
+  await expect(page.locator('#board .king-fall')).toHaveCount(1, { timeout: 2_000 });
 });
 
 test('a different final checkmate also counts in a longer mate', async ({ page }) => {
