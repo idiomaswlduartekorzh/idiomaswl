@@ -9,7 +9,7 @@ Fecha de corte: 25 de agosto de 2026.
 
 - Trabajo `matecraft-feedback-mates-20261201`, responsable Codex. Estado
   `EN_VALIDACION`. Rama `codex/matecraft-feedback-mates-20261201`, actualizada
-  sobre `origin/main@555f5a42a`. Sin migraciones, variables nuevas ni
+  sobre `origin/main@8a3d827f1`. Sin migraciones, variables nuevas ni
   dependencias añadidas.
 - Alcance. Animar el rechazo de una pieza y el impacto de una jugada correcta
   tanto en Matecraft como en los retos introductorios de Kids; mostrar la caída
