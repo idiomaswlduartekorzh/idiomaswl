@@ -97,8 +97,7 @@
 .explanation h4 { margin-top: .4rem; font-size: 1.02rem; font-weight: 750; }
 .explanation figure { margin-block: 0; }
 
-.auxiliaries :is(th, td),
-.auxiliaries :is(th, td):first-child {
+.explanation.auxiliaries table :is(th, td) {
   width: auto;
   min-width: 0;
   padding: .48rem .35rem;
