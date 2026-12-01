@@ -8,12 +8,21 @@ Fecha de corte: 25 de agosto de 2026.
 ## Revisión de búsqueda de tiempos verbales en los ocho idiomas
 
 - Trabajo `seo-tiempos-ocho-idiomas`, responsable Codex. Estado
-  `EN_VALIDACION`. Rama `codex/seo-tiempos-ocho-idiomas`,
+  `DESPLEGADO`. Rama `codex/seo-tiempos-ocho-idiomas`,
   actualizada sobre `origin/main@67b968c65`.
 - Alcance. 212 lecciones, 157 explicaciones en español, metadatos por
   página y registro de 204 consultas. Se conservan las URL canónicas,
   las tablas, los diagramas y las láminas.
   [Auditoría](SEO-TIEMPOS-VERBALES.md).
+- Validación. Pasaron catálogo, metadatos, cobertura editorial, ESLint,
+  TypeScript, prebuild y compilación en la vista previa del commit integrado.
+- Producción. `main@4e01fc7679c6c04a2665274698a7b430f202ed4d`
+  y el [despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/GRx6UzqtGC6RQXkErG2oLiWk4ZJP)
+  verificados. Las 212 rutas públicas pasaron la comparación de títulos,
+  descripciones, respuestas visibles, canónicas, sitemap, tablas, diagramas
+  y recursos visuales. Se verificó una muestra de los ocho idiomas en
+  escritorio y a 320 px. Las pruebas con agentes de usuario de Googlebot,
+  OAI-SearchBot, PerplexityBot y Bingbot obtuvieron el HTML actualizado.
 
 ## Conjugación visual de los ocho idiomas — 1 de diciembre de 2026
 
