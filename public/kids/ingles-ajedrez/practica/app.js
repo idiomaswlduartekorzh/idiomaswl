@@ -1,6 +1,7 @@
 import { Chess } from './vendor/chess.js/chess.js';
 import { Chessboard, COLOR, BORDER_TYPE, INPUT_EVENT_TYPE } from './vendor/cm-chessboard/src/Chessboard.js';
 import { OPENING_FAMILIES, OPENING_LINES } from './openings.js';
+import { GAMBIT_FAMILIES, GAMBIT_LEVELS, GAMBIT_LINES } from './gambits.js';
 import { acceptsPuzzleMove, choosePuzzle, puzzleMotif, RECENT_MOTIF_LIMIT, RECENT_PUZZLE_LIMIT } from './puzzle-logic.js';
 
 const configs = {
@@ -26,7 +27,7 @@ const fallbackRows = {
 };
 const STORAGE_KEY = 'matecraft-progress-v4';
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const defaults = { elo: 1200, solved: 0, streak: 0, xp: 0, mistakes: 0, perRoute: {}, completedIds: [], recentPuzzleIds: [], recentMateMotifs: [], openingCompleted: [], openingMistakes: 0, lastDate: '', lastRoute: 'mateIn1', lastMode: 'mate', lastFamily: 'italian', lastOpening: 'italian-quiet' };
+const defaults = { elo: 1200, solved: 0, streak: 0, xp: 0, mistakes: 0, perRoute: {}, completedIds: [], recentPuzzleIds: [], recentMateMotifs: [], openingCompleted: [], openingMistakes: 0, gambitCompleted: [], gambitMistakes: 0, lastDate: '', lastRoute: 'mateIn1', lastMode: 'mate', lastFamily: 'italian', lastOpening: 'italian-quiet', lastGambitLevel: 'starter', lastGambitFamily: 'queen', lastGambitLine: 'gambit-queen-accepted' };
 const $ = id => document.getElementById(id);
 const feedback = $('feedback');
 const board = new Chessboard($('board'), {
@@ -45,12 +46,14 @@ function readProgress() {
       recentPuzzleIds: Array.isArray(saved.recentPuzzleIds) ? saved.recentPuzzleIds.filter(value => typeof value === 'string').slice(-RECENT_PUZZLE_LIMIT) : [],
       recentMateMotifs: Array.isArray(saved.recentMateMotifs) ? saved.recentMateMotifs.filter(value => typeof value === 'string').slice(-RECENT_MOTIF_LIMIT) : [],
       openingCompleted: Array.isArray(saved.openingCompleted) ? saved.openingCompleted : [],
+      gambitCompleted: Array.isArray(saved.gambitCompleted) ? saved.gambitCompleted : [],
     };
-  } catch { return { ...defaults, perRoute: {}, completedIds: [], openingCompleted: [] }; }
+  } catch { return { ...defaults, perRoute: {}, completedIds: [], openingCompleted: [], gambitCompleted: [] }; }
 }
 let progress = readProgress();
-let mode = ['mate', 'tactic', 'opening', 'endgame'].includes(progress.lastMode) ? progress.lastMode : 'mate';
+let mode = ['mate', 'tactic', 'opening', 'gambit', 'endgame'].includes(progress.lastMode) ? progress.lastMode : 'mate';
 let family = OPENING_FAMILIES[progress.lastFamily] ? progress.lastFamily : 'italian';
+let gambitLevel = GAMBIT_LEVELS.some(level => level.id === progress.lastGambitLevel) ? progress.lastGambitLevel : 'starter';
 let activePool = configs[progress.lastRoute] ? progress.lastRoute : 'mateIn1';
 let current = null;
 let currentOpening = null;
@@ -66,6 +69,10 @@ let rejectedByValidator = false;
 let visualToken = 0;
 const visualTimers = new Set();
 const pools = {};
+const isRepertoireMode = () => mode === 'opening' || mode === 'gambit';
+const repertoireFamilies = () => mode === 'gambit' ? GAMBIT_FAMILIES : OPENING_FAMILIES;
+const repertoireLines = () => mode === 'gambit' ? gambitLines : openingLines;
+const completedVariations = () => mode === 'gambit' ? progress.gambitCompleted : progress.openingCompleted;
 
 function saveProgress() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* Practice still works if the browser blocks storage. */ }
@@ -292,7 +299,7 @@ function flashBoard(kind, square = '') {
 }
 function setInput() {
   board.disableMoveInput();
-  const canMove = game && !busy && (mode === 'opening' ? currentOpening : current);
+  const canMove = game && !busy && (isRepertoireMode() ? currentOpening : current);
   if (canMove) board.enableMoveInput(onMove, game.turn() === 'w' ? COLOR.white : COLOR.black);
   const select = $('moveSelect');
   select.replaceChildren();
@@ -300,8 +307,8 @@ function setInput() {
   placeholder.value = '';
   let inputLabel = 'Wait for your turn';
   if (canMove) inputLabel = 'Choose a legal move';
-  else if (mode === 'opening' && currentOpening && openingPly >= currentOpening.moves.length) inputLabel = 'Variation complete';
-  else if (mode !== 'opening' && current?.completed) inputLabel = 'Puzzle complete';
+  else if (isRepertoireMode() && currentOpening && openingPly >= currentOpening.moves.length) inputLabel = 'Variation complete';
+  else if (!isRepertoireMode() && current?.completed) inputLabel = 'Puzzle complete';
   placeholder.textContent = inputLabel;
   select.appendChild(placeholder);
   if (canMove) {
@@ -471,23 +478,91 @@ function playPuzzleMove(from, to, promotion = 'q') {
   }
   return true;
 }
-function validateOpeningLines() {
-  return OPENING_LINES.filter(line => {
+function validateRepertoireLines(lines, families) {
+  return lines.filter(line => {
     try {
       const check = new Chess();
-      if (!line.moves.length || !OPENING_FAMILIES[line.family]) return false;
+      if (!line.moves.length || !families[line.family]) return false;
       for (const san of line.moves) check.move(san);
-      return check.turn() !== OPENING_FAMILIES[line.family].side;
+      return check.turn() !== families[line.family].side;
     } catch { return false; }
   });
 }
-const openingLines = validateOpeningLines();
-function linesForFamily() { return openingLines.filter(line => line.family === family); }
+const openingLines = validateRepertoireLines(OPENING_LINES, OPENING_FAMILIES);
+const gambitLines = validateRepertoireLines(GAMBIT_LINES, GAMBIT_FAMILIES);
+function linesForFamily() { return repertoireLines().filter(line => line.family === family); }
 function updateOpeningStatus() {
   const status = $('openingStatus');
   if (!status) return;
-  const count = linesForFamily().filter(line => progress.openingCompleted.includes(line.id)).length;
+  const count = linesForFamily().filter(line => completedVariations().includes(line.id)).length;
   status.textContent = count + ' of ' + linesForFamily().length + ' variations practiced · progress on this device';
+}
+function renderRepertoireIntro() {
+  const families = repertoireFamilies();
+  const details = families[family];
+  $('repertoireEyebrow').textContent = mode === 'gambit' ? 'Gambits by level' : 'Guided repertoire';
+  $('openingFamilyTitle').textContent = details.name;
+  $('openingFamilyDescription').textContent = details.description;
+  const category = $('repertoireCategory');
+  category.hidden = !details.category;
+  category.textContent = details.category || '';
+  $('openingNote').textContent = mode === 'gambit'
+    ? 'Moves use international algebraic notation. Levels are a suggested learning order, not an Elo rating. You play the named side; the opponent replies automatically.'
+    : 'Moves use international algebraic notation. The Italian Game needs 1...e5 and 2...Nc6; if Black chooses the Petroff instead, you will find a separate response.';
+  $('repertoireLibraryTitle').textContent = mode === 'gambit' ? 'Choose a rival response' : 'Choose an opponent response';
+  const levels = $('gambitLevels');
+  levels.hidden = mode !== 'gambit';
+  const levelDescription = $('gambitLevelDescription');
+  levelDescription.hidden = mode !== 'gambit';
+  levelDescription.textContent = mode === 'gambit' ? GAMBIT_LEVELS.find(level => level.id === gambitLevel).description : '';
+  levels.replaceChildren();
+  if (mode === 'gambit') for (const level of GAMBIT_LEVELS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.gambitLevel = level.id;
+    button.className = level.id === gambitLevel ? 'active' : '';
+    button.setAttribute('aria-pressed', String(level.id === gambitLevel));
+    button.textContent = level.name;
+    button.title = level.description;
+    button.addEventListener('click', () => {
+      if (gambitLevel === level.id) return;
+      gambitLevel = level.id;
+      progress.lastGambitLevel = gambitLevel;
+      family = Object.keys(GAMBIT_FAMILIES).find(key => GAMBIT_FAMILIES[key].level === gambitLevel);
+      progress.lastGambitFamily = family;
+      progress.lastGambitLine = linesForFamily()[0]?.id || '';
+      saveProgress();
+      renderRepertoireIntro();
+      startOpening(progress.lastGambitLine);
+    });
+    levels.appendChild(button);
+  }
+  const picker = $('familyPicker');
+  picker.replaceChildren();
+  for (const [key, item] of Object.entries(families)) {
+    if (mode === 'gambit' && item.level !== gambitLevel) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.family = key;
+    button.className = key === family ? 'active' : '';
+    button.setAttribute('aria-pressed', String(key === family));
+    button.textContent = (item.shortName || item.name) + ' · ' + (item.side === 'w' ? 'White' : 'Black');
+    button.addEventListener('click', () => {
+      if (family === key) return;
+      family = key;
+      if (mode === 'gambit') {
+        progress.lastGambitFamily = family;
+        progress.lastGambitLine = linesForFamily()[0]?.id || '';
+      } else {
+        progress.lastFamily = family;
+        progress.lastOpening = linesForFamily()[0]?.id || '';
+      }
+      saveProgress();
+      renderRepertoireIntro();
+      startOpening(mode === 'gambit' ? progress.lastGambitLine : progress.lastOpening);
+    });
+    picker.appendChild(button);
+  }
 }
 function renderOpeningList() {
   const container = $('openingList');
@@ -505,7 +580,7 @@ function renderOpeningList() {
     button.dataset.opening = line.id;
     button.setAttribute('aria-pressed', currentOpening && line.id === currentOpening.id ? 'true' : 'false');
     const strong = document.createElement('strong');
-    strong.textContent = line.name + (progress.openingCompleted.includes(line.id) ? ' ✓' : '');
+    strong.textContent = line.name + (completedVariations().includes(line.id) ? ' ✓' : '');
     const small = document.createElement('small');
     small.textContent = line.trigger + ' · play ' + line.reply;
     button.append(strong, small);
@@ -527,7 +602,7 @@ function renderOpeningLine() {
   }
 }
 function lastOpponentMove() {
-  const side = OPENING_FAMILIES[family].side;
+  const side = repertoireFamilies()[family].side;
   for (let index = openingPly - 1; index >= 0; index--) {
     if ((index % 2 === 0 ? 'w' : 'b') !== side) {
       const prefix = index % 2 === 0 ? Math.floor(index / 2) + 1 + '.' : Math.floor(index / 2) + 1 + '...';
@@ -538,12 +613,12 @@ function lastOpponentMove() {
 }
 function renderOpening() {
   if (!currentOpening) return;
-  const details = OPENING_FAMILIES[family];
+  const details = repertoireFamilies()[family];
   const expected = currentOpening.moves[openingPly];
   $('puzzleEyebrow').textContent = details.name + ' · ' + currentOpening.trigger;
   $('puzzleTitle').textContent = currentOpening.name;
   $('puzzleDescription').textContent = currentOpening.plan;
-  $('difficultyTag').textContent = details.side === 'w' ? 'You play White' : 'You play Black';
+  $('difficultyTag').textContent = (mode === 'gambit' ? GAMBIT_LEVELS.find(level => level.id === gambitLevel).name + ' · ' : '') + (details.side === 'w' ? 'White' : 'Black');
   $('lessonTitle').textContent = expected ? (lastOpponentMove() ? 'After ' + lastOpponentMove() + ', what do you play?' : 'How do you start the line?') : 'Variation completed';
   $('lessonDescription').textContent = currentOpening.plan;
   $('turnText').textContent = expected ? (busy ? 'Opponent’s turn' : 'Your turn · ' + (details.side === 'w' ? 'White' : 'Black')) : 'Line complete';
@@ -557,9 +632,9 @@ function renderOpening() {
 }
 function finishOpening() {
   busy = true;
-  const firstTime = !progress.openingCompleted.includes(currentOpening.id);
+  const firstTime = !completedVariations().includes(currentOpening.id);
   if (firstTime) {
-    progress.openingCompleted.push(currentOpening.id);
+    completedVariations().push(currentOpening.id);
     saveProgress();
   }
   renderOpening();
@@ -568,9 +643,9 @@ function finishOpening() {
   toast(firstTime ? 'Variation saved' : 'Variation reviewed');
 }
 function advanceOpening() {
-  if (!currentOpening || mode !== 'opening') return;
+  if (!currentOpening || !isRepertoireMode()) return;
   if (openingPly >= currentOpening.moves.length) { finishOpening(); return; }
-  const ownTurn = game.turn() === OPENING_FAMILIES[family].side;
+  const ownTurn = game.turn() === repertoireFamilies()[family].side;
   if (ownTurn) {
     busy = false;
     renderOpening();
@@ -581,7 +656,7 @@ function advanceOpening() {
   renderOpening();
   pendingTimer = setTimeout(() => {
     pendingTimer = null;
-    if (mode !== 'opening' || !currentOpening) return;
+    if (!isRepertoireMode() || !currentOpening) return;
     try {
       const move = game.move(currentOpening.moves[openingPly]);
       openingPly++;
@@ -598,7 +673,7 @@ function advanceOpening() {
 function startOpening(id) {
   clearTimer();
   clearMoveGuides();
-  const line = openingLines.find(item => item.id === id && item.family === family) || linesForFamily()[0];
+  const line = repertoireLines().find(item => item.id === id && item.family === family) || linesForFamily()[0];
   if (!line) {
     setFeedback('No variations are available for this opening.', 'bad');
     return;
@@ -608,11 +683,17 @@ function startOpening(id) {
   openingPly = 0;
   game = new Chess();
   busy = true;
-  progress.lastOpening = line.id;
-  progress.lastFamily = family;
-  progress.lastMode = 'opening';
+  if (mode === 'gambit') {
+    progress.lastGambitLine = line.id;
+    progress.lastGambitFamily = family;
+    progress.lastGambitLevel = gambitLevel;
+  } else {
+    progress.lastOpening = line.id;
+    progress.lastFamily = family;
+  }
+  progress.lastMode = mode;
   saveProgress();
-  board.setOrientation(OPENING_FAMILIES[family].side === 'w' ? COLOR.white : COLOR.black);
+  board.setOrientation(repertoireFamilies()[family].side === 'w' ? COLOR.white : COLOR.black);
   board.setPosition(game.fen(), false);
   reconcilePieceLayer(game.fen());
   renderOpening();
@@ -630,7 +711,8 @@ function playOpeningMove(from, to, promotion = 'q') {
   }
   if (move.san !== expected) {
     game.undo();
-    progress.openingMistakes++;
+    if (mode === 'gambit') progress.gambitMistakes++;
+    else progress.openingMistakes++;
     saveProgress();
     flashBoard('wrong', from);
     const idea = currentOpening.ideas[openingPly] || currentOpening.plan;
@@ -666,7 +748,7 @@ function onMove(event) {
   }
   if (event.type !== INPUT_EVENT_TYPE.validateMoveInput || busy) return false;
   clearMoveGuides();
-  const accepted = mode === 'opening'
+  const accepted = isRepertoireMode()
     ? playOpeningMove(event.squareFrom, event.squareTo, event.promotion || 'q')
     : playPuzzleMove(event.squareFrom, event.squareTo, event.promotion || 'q');
   rejectedByValidator = !accepted;
@@ -696,10 +778,17 @@ function renderRouteList() {
   }
 }
 function setMode(nextMode) {
-  if (!['mate', 'tactic', 'opening', 'endgame'].includes(nextMode)) return;
+  if (!['mate', 'tactic', 'opening', 'gambit', 'endgame'].includes(nextMode)) return;
   clearTimer();
   clearMoveGuides();
   mode = nextMode;
+  if (mode === 'opening') family = OPENING_FAMILIES[progress.lastFamily] ? progress.lastFamily : 'italian';
+  if (mode === 'gambit') {
+    gambitLevel = GAMBIT_LEVELS.some(level => level.id === progress.lastGambitLevel) ? progress.lastGambitLevel : 'starter';
+    family = GAMBIT_FAMILIES[progress.lastGambitFamily]?.level === gambitLevel
+      ? progress.lastGambitFamily
+      : Object.keys(GAMBIT_FAMILIES).find(key => GAMBIT_FAMILIES[key].level === gambitLevel);
+  }
   progress.lastMode = mode;
   saveProgress();
   document.querySelectorAll('[data-mode]').forEach(button => {
@@ -707,22 +796,16 @@ function setMode(nextMode) {
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
-  const opening = mode === 'opening';
-  $('puzzleStats').hidden = opening;
-  $('eloPanel').hidden = opening;
-  $('openingIntro').hidden = !opening;
-  $('puzzleLibrary').hidden = opening;
-  $('openingLibrary').hidden = !opening;
-  $('sessionBtn').textContent = opening ? 'Another variation' : 'New session';
-  if (opening) {
-    $('openingFamilyTitle').textContent = OPENING_FAMILIES[family].name;
-    $('openingFamilyDescription').textContent = OPENING_FAMILIES[family].description;
-    document.querySelectorAll('[data-family]').forEach(button => {
-      const selected = button.dataset.family === family;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    startOpening(progress.lastOpening);
+  const repertoire = isRepertoireMode();
+  $('puzzleStats').hidden = repertoire;
+  $('eloPanel').hidden = repertoire;
+  $('openingIntro').hidden = !repertoire;
+  $('puzzleLibrary').hidden = repertoire;
+  $('openingLibrary').hidden = !repertoire;
+  $('sessionBtn').textContent = repertoire ? 'Another variation' : 'New session';
+  if (repertoire) {
+    renderRepertoireIntro();
+    startOpening(mode === 'gambit' ? progress.lastGambitLine : progress.lastOpening);
   } else {
     const route = configs[activePool] && configs[activePool].kind === mode ? activePool : routeStarts[mode];
     activePool = route;
@@ -731,16 +814,16 @@ function setMode(nextMode) {
   }
 }
 function next() {
-  if (mode === 'opening') {
+  if (isRepertoireMode()) {
     const lines = linesForFamily();
     const index = lines.findIndex(line => line.id === currentOpening?.id);
-    startOpening(lines[(index + 1) % lines.length].id);
+    if (lines.length) startOpening(lines[(index + 1) % lines.length].id);
   } else if (pools[activePool]?.length) {
     loadPuzzle(activePool, 0, true);
   }
 }
 function reset() {
-  if (mode === 'opening') startOpening(currentOpening?.id);
+  if (isRepertoireMode()) startOpening(currentOpening?.id);
   else if (current) loadPuzzle(activePool, activeIndex);
 }
 function playTone() {
@@ -765,29 +848,29 @@ async function boot() {
   setMode(mode);
   const keys = Object.keys(configs);
   const counts = await Promise.all(keys.map(fetchPool));
-  if (mode !== 'opening' && !current) loadPuzzle(activePool, 0, true);
+  if (!isRepertoireMode() && !current) loadPuzzle(activePool, 0, true);
   renderRouteList();
   if (counts.every(count => count === 0)) {
     $('poolSummary').textContent = 'The puzzles could not load. Check your connection and reload the page.';
   }
 }
 $('hintBtn').addEventListener('click', () => {
-  if (mode === 'opening' && currentOpening && !busy) {
+  if (isRepertoireMode() && currentOpening && !busy) {
     const expected = currentOpening.moves[openingPly];
     setFeedback('Try ' + expected + '. ' + (currentOpening.ideas[openingPly] || currentOpening.plan));
-  } else if (current && mode !== 'opening') setFeedback(current.hint);
+  } else if (current && !isRepertoireMode()) setFeedback(current.hint);
 });
 $('nextBtn').addEventListener('click', next);
 $('resetBtn').addEventListener('click', reset);
 $('sessionBtn').addEventListener('click', () => {
-  if (mode === 'opening') next();
+  if (isRepertoireMode()) next();
   else if (pools[activePool]?.length) loadPuzzle(activePool, 0, true);
 });
 $('playMoveBtn').addEventListener('click', () => {
   if (busy || !$('moveSelect').value) return;
   clearMoveGuides();
   const move = parseUci($('moveSelect').value);
-  if (mode === 'opening') playOpeningMove(move.from, move.to, move.promotion || 'q');
+  if (isRepertoireMode()) playOpeningMove(move.from, move.to, move.promotion || 'q');
   else playPuzzleMove(move.from, move.to, move.promotion || 'q');
 });
 $('moveSelect').addEventListener('keydown', event => {
@@ -798,20 +881,13 @@ $('soundBtn').addEventListener('click', () => {
   $('soundBtn').textContent = soundOn ? 'Sound: on' : 'Sound: off';
   toast(soundOn ? 'Sound on' : 'Sound off');
 });
-$('profileBtn').addEventListener('click', () => toast(progress.solved + ' puzzles and ' + progress.openingCompleted.length + ' variations saved on this device'));
+$('profileBtn').addEventListener('click', () => toast(progress.solved + ' puzzles, ' + progress.openingCompleted.length + ' opening and ' + progress.gambitCompleted.length + ' gambit variations saved on this device'));
 document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
-document.querySelectorAll('[data-family]').forEach(button => button.addEventListener('click', () => {
-  family = button.dataset.family;
-  progress.lastFamily = family;
-  progress.lastOpening = linesForFamily()[0]?.id || '';
-  saveProgress();
-  setMode('opening');
-}));
 $('openingPicker').addEventListener('change', event => startOpening(event.currentTarget.value));
 document.querySelectorAll('.elo-choice').forEach(button => button.addEventListener('click', () => {
   progress.elo = Number(button.dataset.elo);
   saveProgress();
-  if (mode !== 'opening') loadPuzzle(activePool, 0, true);
+  if (!isRepertoireMode()) loadPuzzle(activePool, 0, true);
 }));
 window.addEventListener('unhandledrejection', () => setFeedback('This session could not finish. Reload the page to try again.', 'bad'));
 boot();

@@ -120,3 +120,28 @@ terminó correctamente. En producción pasaron los ocho casos E2E en Chrome.
 Chrome, Firefox y WebKit comprobaron el mate alternativo con otra categoría
 cargando, las animaciones, la variante Fantasía de la Caro-Kann y los retos de
 Kids a 320 px, sin errores de página ni desbordamiento horizontal.
+
+## Entrenamiento de gambitos — 1 de diciembre de 2026
+
+- Se añadió un quinto modo, Gambits, con niveles Beginner, Intermediate y
+  Advanced. Cada nivel ofrece tres familias, con práctica de blancas y negras.
+  El nivel indica el orden pedagógico sugerido; no es una clasificación ELO.
+- Hay 20 variantes guiadas en nueve familias: Gambito de Dama (aceptado,
+  rechazado y Eslava), Danés, Budapest, Rey, ataque Fried Liver, Stafford,
+  Portsmouth, Leonhardt y Benko. Las tarjetas distinguen la respuesta rival,
+  la jugada a practicar y el plan. Se conserva la selección y el progreso en el
+  navegador, separados de las 15 variantes de Italiana y Caro-Kann.
+- La [base de aperturas de Lichess](https://github.com/lichess-org/chess-openings)
+  sustenta los nombres y órdenes de jugadas. La [academia de Ígor
+  Smirnov](https://chess-teacher.com/portsmouth-gambit/) llama Smirnov al
+  Portsmouth (`1.e4 c5 2.Nf3 Nc6 3.b4`). El Fried Liver se rotula como ataque,
+  no como gambito; [“Lionheart”](https://www.chessfriendsbooks.com/post/cat-chess)
+  aparece como apodo del Leonhardt y se presenta como sorpresa de blitz, no
+  como victoria forzada.
+- `tests/chess-gambits.test.mjs` valida legalidad, turnos, cobertura de ambos
+  bandos y ramas distintas. Las 20 secuencias se jugaron hasta completarse en
+  Chrome. Los nueve E2E de ajedrez pasaron; Chrome, Firefox y WebKit revisaron
+  el modo a 320, 390, 768 y 1440 px sin errores ni desbordamiento. El contenedor
+  de Next se comprobó a 320 y 1440 px en los tres motores. En WebKit local se
+  retiró temporalmente la directiva HTTPS del servidor de desarrollo HTTP;
+  dicha directiva es apropiada en producción HTTPS.

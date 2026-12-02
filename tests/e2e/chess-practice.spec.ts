@@ -73,6 +73,50 @@ test('the menu teaches an Italian and a Caro-Kann response, then returns to puzz
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
+test('gambit practice filters by level, plays both sides, and remembers progress', async ({ page }) => {
+  await page.goto(route);
+  await page.locator('[data-mode="gambit"]').click();
+  await expect(page.locator('#gambitLevels button')).toHaveCount(3);
+  await expect(page.locator('#gambitLevelDescription')).toContainText('pawn offer');
+  await expect(page.locator('#familyPicker button')).toHaveCount(3);
+  await expect(page.locator('#openingList button')).toHaveCount(3);
+  await page.locator('#openingPicker').selectOption('gambit-queen-accepted');
+  await playLine(page, ['d2d4', 'c2c4', 'g1f3', 'e2e3', 'f1c4', 'e1g1']);
+  await expect(page.locator('#openingStatus')).toContainText('1 of 3');
+
+  await page.locator('[data-gambit-level="middle"]').click();
+  await page.locator('[data-family="fried"]').click();
+  await expect(page.locator('#repertoireCategory')).toContainText('not a gambit');
+  await expect(page.locator('#openingList button')).toHaveCount(2);
+  await page.locator('[data-family="stafford"]').click();
+  await expect(page.locator('#difficultyTag')).toHaveText('Intermediate · Black');
+  await page.locator('#moveSelect option[value="e7e5"]').waitFor({ state: 'attached' });
+  await page.locator('#moveSelect').selectOption('d7d5');
+  await page.locator('#playMoveBtn').click();
+  await expect(page.locator('#feedback')).toContainText('play e5');
+  await page.locator('#moveSelect').selectOption('e7e5');
+  await page.locator('#playMoveBtn').click();
+
+  await page.locator('[data-gambit-level="advanced"]').click();
+  await expect(page.locator('#familyPicker button')).toHaveCount(3);
+  await page.locator('[data-family="portsmouth"]').click();
+  await expect(page.locator('#openingFamilyTitle')).toContainText('Smirnov / Ígor');
+  await page.locator('[data-family="leonhardt"]').click();
+  await expect(page.locator('#openingFamilyTitle')).toContainText('Lionheart');
+  await page.locator('[data-family="benko"]').click();
+  await expect(page.locator('#difficultyTag')).toHaveText('Advanced · Black');
+  await page.reload();
+  await expect(page.locator('[data-mode="gambit"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-gambit-level="advanced"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-family="benko"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-mode="opening"]').click();
+  await expect(page.locator('#openingList button')).toHaveCount(7);
+  await page.locator('[data-mode="gambit"]').click();
+  await expect(page.locator('[data-family="benko"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test('the mobile site page expands the trainer so all variants stay reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/kids/ingles-ajedrez/practica');
