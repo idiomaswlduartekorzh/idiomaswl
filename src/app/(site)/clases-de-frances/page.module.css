@@ -113,18 +113,26 @@
 .heroPhrase {
   font-size: 1rem;
   letter-spacing: 0.15em;
-  color: rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.66);
   margin-bottom: 0.75rem;
   font-weight: 500;
 }
 .hero .eyebrow { color: #7b93ff; }
 .hero .h1 { color: #fff; }
+.hero .accent, .ctaSection .accent { color: #a8b9ff; }
 .heroSub {
   font-size: 1.1rem;
   color: rgba(255,255,255,0.7);
   line-height: 1.7;
   margin: 0 0 2rem;
   max-width: 520px;
+}
+.heroNote {
+  max-width: 520px;
+  margin: 0.85rem 0 0;
+  color: rgba(255,255,255,0.8);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 /* ─── Hero visual ────────────────────────────────────────────────────────────── */
@@ -173,46 +181,12 @@
 }
 
 /* ─── CTAs ──────────────────────────────────────────────────────────────────── */
-.heroCtas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.875rem;
-}
-.waBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: #25D366;
-  color: #10261a;
-  padding: 0.8rem 1.5rem;
-  border-radius: 40px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition: background 0.15s, transform 0.1s;
-  white-space: nowrap;
-}
-.waBtn:hover { background: #1da851; transform: translateY(-1px); }
-.ghostBtn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.8rem 1.5rem;
-  border-radius: 40px;
-  border: 1.5px solid rgba(255,255,255,0.2);
-  color: rgba(255,255,255,0.8);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-decoration: none;
-  transition: border-color 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-.ghostBtn:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
 .waBtnLight {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   background: #25D366;
-  color: #fff;
+  color: #10261a;
   padding: 0.8rem 1.5rem;
   border-radius: 40px;
   font-weight: 700;
@@ -528,13 +502,10 @@
   .blogGrid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .hero { padding: 3.5rem 1.25rem 3rem; }
+  .hero { padding: 2.25rem 1.25rem 2.5rem; }
+  .heroInner { gap: 1.75rem; }
+  .hero .h1 { font-size: clamp(2.05rem, 8vw, 2.4rem); }
+  .heroSub { margin-bottom: 1.25rem; }
   .whyGrid { grid-template-columns: 1fr; }
-  .heroCtas { flex-direction: column; align-items: flex-start; }
   .ctaBtns { flex-direction: column; align-items: center; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .waBtn { transition: none; }
-  .waBtn:hover { transform: none; }
 }

@@ -2,6 +2,7 @@ import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FoundersBand from '@/components/hub/FoundersBand';
+import { LanguageClassActions, LanguageClassReviews, LanguageClassStart } from '@/components/hub/LanguageClassCommerce';
 import LocalBand from '@/components/hub/LocalBand';
 import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
 import PracticeBand from '@/components/hub/PracticeBand';
@@ -181,13 +182,12 @@ export default function ClasesDeItalianoPage() {
                 desde cualquier ciudad. Un tutor te acompaña desde tu nivel actual para conversar en italiano
                 o preparar el B1 de ciudadanía, CILS y CELI según tu objetivo.
               </p>
-              <div className={s.heroCtas}>
-                <a data-wa-cta="italiano-hero" href={`https://wa.me/${WA}?text=${WA_GENERAL}`} target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-                  <WaIcon /> Consultar ruta y precio
-                </a>
-                <Link href="/examenes/cils-celi" className={s.ghostBtn}>Ver simulacros CILS →</Link>
-              </div>
-              <p className={s.heroSub} style={{ fontSize: '0.82rem', marginTop: '0.8rem' }}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
+              <LanguageClassActions
+                language="italiano"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="italiano-hero"
+              />
+              <p className={s.heroCondition}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
             </div>
 
             <div className={s.heroVisual}>
@@ -222,6 +222,11 @@ export default function ClasesDeItalianoPage() {
           <span className={s.proofItem}><strong>B1 de ciudadanía · CILS y CELI</strong></span>
         </div>
 
+        <LanguageClassStart
+          language="italiano"
+          practice={{ href: '/practica/italiano', label: 'Practicar italiano' }}
+          exam={{ href: '/examenes/cils-celi', label: 'Ver simulacros CILS' }}
+        />
         <LanguageResourceLinks language="italiano" />
 
         {/* ══════════════ FUNDADORES ══════════════ */}
@@ -464,6 +469,8 @@ export default function ClasesDeItalianoPage() {
           ]}
         />
 
+        <LanguageClassReviews language="italiano" />
+
         {/* FAQ */}
         <section className={s.sectionDark}>
           <div className={s.wrap}>
@@ -502,11 +509,12 @@ export default function ClasesDeItalianoPage() {
             <p className={s.ctaPhrase}>Iniziamo!</p>
             <h2 className={s.ctaTitle}>Tu diagnóstico de italiano<br /><span className={s.accent}>es una sesión paga.</span></h2>
             <p className={s.ctaSub}>Diagnosticamos tu nivel, definimos tu objetivo y te mostramos exactamente cómo llegar al CILS que necesitas.</p>
-            <div className={s.ctaBtns}>
-              <a href={`https://wa.me/${WA}?text=${WA_GENERAL}`} data-wa-cta="italiano-final" target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-                <WaIcon /> Consultar ruta y precio
-              </a>
-            </div>
+            <LanguageClassActions
+              language="italiano"
+              whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+              tracking="italiano-final"
+              placement="final"
+            />
           </div>
         </section>
 

@@ -19,30 +19,28 @@
 .sectionDark .levelTitle { color: #fff; }
 
 /* ─── Hero ──────────────────────────────────────────────────────────────────── */
-.hero { background: linear-gradient(135deg, #030d08 0%, #071a10 60%, #030d08 100%); padding: 5rem 1.5rem 4rem; overflow: hidden; }
-.heroInner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
-.heroPhrase { font-size: 1rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.3); margin-bottom: 0.75rem; font-weight: 500; }
+.hero { background: linear-gradient(135deg, #030d08 0%, #071a10 60%, #030d08 100%); padding: clamp(2.75rem, 5vw, 4.25rem) 1.5rem 3.5rem; overflow: hidden; }
+.heroInner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(1.75rem, 5vw, 4rem); align-items: center; }
+.heroPhrase { font-size: 1rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.66); margin-bottom: 0.5rem; font-weight: 500; }
 .hero .eyebrow { color: #4dde96; }
 .hero .h1 { color: #fff; }
-.heroSub { font-size: 1.1rem; color: rgba(255,255,255,0.7); line-height: 1.7; margin: 0 0 2rem; max-width: 520px; }
+.hero .accent, .ctaSection .accent { color: #4dde96; }
+.heroSub { font-size: 1.1rem; color: rgba(255,255,255,0.8); line-height: 1.65; margin: 0 0 1.5rem; max-width: 520px; }
+.heroCondition { color: rgba(255,255,255,0.76); font-size: 0.875rem; line-height: 1.5; margin: 0.75rem 0 0; max-width: 520px; }
 
 /* ─── Hero visual ────────────────────────────────────────────────────────────── */
 .heroVisual { display: flex; flex-direction: column; gap: 1rem; }
 .heroCard { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.5rem 2rem; }
 .heroCardFlag { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
 .heroCardTitle { font-size: 1rem; font-weight: 700; color: #fff; margin: 0 0 0.25rem; }
-.heroCardSub { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+.heroCardSub { font-size: 0.85rem; color: rgba(255,255,255,0.71); line-height: 1.6; }
 .levelBadges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .levelBadge { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 20px; background: rgba(0,146,70,0.15); color: #4dde96; border: 1px solid rgba(0,146,70,0.25); }
 
 /* ─── CTAs ──────────────────────────────────────────────────────────────────── */
-.heroCtas { display: flex; flex-wrap: wrap; gap: 0.875rem; }
-.waBtn { display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: #fff; padding: 0.8rem 1.5rem; border-radius: 40px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: background 0.15s, transform 0.1s; white-space: nowrap; }
-.waBtn:hover { background: #1da851; transform: translateY(-1px); }
-.ghostBtn { display: inline-flex; align-items: center; padding: 0.8rem 1.5rem; border-radius: 40px; border: 1.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: border-color 0.15s, color 0.15s; white-space: nowrap; }
-.ghostBtn:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
-.waBtnLight { display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: #fff; padding: 0.8rem 1.5rem; border-radius: 40px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: background 0.15s; margin-top: 1.5rem; }
-.waBtnLight:hover { background: #1da851; }
+.waBtnLight { display: inline-flex; align-items: center; gap: 0.5rem; background: #11703a; color: #fff; padding: 0.8rem 1.5rem; border-radius: 40px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: background 0.15s; margin-top: 1.5rem; }
+.waBtnLight:hover { background: #155c37; }
+.waBtnLight:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .ghostBtnLight { display: inline-flex; align-items: center; padding: 0.8rem 1.75rem; border-radius: 40px; border: 1.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.75); font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: border-color 0.15s, color 0.15s; }
 .ghostBtnLight:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
 
@@ -101,12 +99,10 @@
 .ctaPhrase { font-size: 1rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.2); margin-bottom: 1rem; }
 .ctaTitle { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: #fff; line-height: 1.15; margin: 0 0 1rem; }
 .ctaSub { font-size: 1.05rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin: 0 0 2rem; }
-.ctaBtns { display: flex; flex-wrap: wrap; gap: 0.875rem; justify-content: center; }
 
 /* ─── Responsive ────────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .heroInner { grid-template-columns: 1fr; gap: 2.5rem; }
-  .heroVisual { order: -1; }
+  .heroInner { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .whyGrid { grid-template-columns: repeat(2, 1fr); }
   .levelsGrid { grid-template-columns: 1fr; }
   .examGrid { grid-template-columns: 1fr; }
@@ -141,8 +137,9 @@
 }
 
 @media (max-width: 560px) {
-  .hero { padding: 3.5rem 1.25rem 3rem; }
+  .hero { padding: 2rem 1.125rem 2.5rem; }
+  .hero .h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); margin-bottom: 0.875rem; }
+  .heroSub { font-size: 1rem; margin-bottom: 1rem; }
+  .heroCard { padding: 1.125rem; }
   .whyGrid { grid-template-columns: 1fr; }
-  .heroCtas { flex-direction: column; align-items: flex-start; }
-  .ctaBtns { flex-direction: column; align-items: center; }
 }

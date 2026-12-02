@@ -2,6 +2,7 @@ import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FoundersBand from '@/components/hub/FoundersBand';
+import { LanguageClassActions, LanguageClassReviews, LanguageClassStart } from '@/components/hub/LanguageClassCommerce';
 import LocalBand from '@/components/hub/LocalBand';
 import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
 import PracticeBand from '@/components/hub/PracticeBand';
@@ -216,21 +217,15 @@ export default function ClasesDeAlemanPage() {
                 videollamada desde cualquier ciudad. Un tutor adapta tu ruta a tu nivel y a tu objetivo,
                 desde conversar hasta preparar el Goethe-Zertifikat.
               </p>
-              <div className={s.heroCtas}>
-                <a
-                  href={`https://wa.me/${WA}?text=${WA_GENERAL}`}
-                  data-wa-cta="aleman-hero"
-                  target="_blank" rel="noopener noreferrer"
-                  className={s.waBtn}
-                >
-                  <WaIcon />
-                  Consultar ruta y precio
-                </a>
-                <Link href="/examenes/goethe" className={s.ghostBtn}>
-                  Ver simulacros Goethe →
-                </Link>
-              </div>
-              <p className={s.heroSub} style={{ fontSize: '0.82rem', marginTop: '0.8rem' }}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
+              <LanguageClassActions
+                language="aleman"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="aleman-hero"
+              />
+              <p className={s.heroNote}>
+                La orientación inicial por chat es gratis. Las clases y el diagnóstico con tutor son pagos.
+                Consulta el precio antes de agendar.
+              </p>
             </div>
 
             <div className={s.heroVisual}>
@@ -268,6 +263,11 @@ export default function ClasesDeAlemanPage() {
           <span className={s.proofItem}><strong>Presencial en Bucaramanga</strong> · Sotomayor</span>
         </div>
 
+        <LanguageClassStart
+          language="aleman"
+          practice={{ href: '/practica/aleman/a1/gramatica', label: 'Practicar alemán A1 gratis' }}
+          exam={{ href: '/examenes/goethe', label: 'Ver simulacros Goethe' }}
+        />
         <LanguageResourceLinks language="aleman" />
 
         {/* ══════════════ FUNDADORES ══════════════ */}
@@ -537,6 +537,8 @@ export default function ClasesDeAlemanPage() {
           ]}
         />
 
+        <LanguageClassReviews language="aleman" />
+
         {/* ══════════════ FAQ ══════════════ */}
         <section className={s.sectionDark}>
           <div className={s.wrap}>
@@ -581,14 +583,12 @@ export default function ClasesDeAlemanPage() {
               Diagnosticamos tu nivel, definimos tu objetivo y te mostramos exactamente cómo llegar al Goethe que necesitas.
             </p>
             <div className={s.ctaBtns}>
-              <a
-                href={`https://wa.me/${WA}?text=${WA_GENERAL}`} data-wa-cta="aleman-final"
-                target="_blank" rel="noopener noreferrer"
-                className={s.waBtn}
-              >
-                <WaIcon />
-                Consultar ruta y precio
-              </a>
+              <LanguageClassActions
+                language="aleman"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="aleman-final"
+                placement="final"
+              />
             </div>
           </div>
         </section>
