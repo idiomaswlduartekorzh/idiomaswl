@@ -50,8 +50,6 @@ const GRAMMAR_ENTRIES = Object.entries(grammarRegistry).flatMap(([lang, levels])
 );
 const PRACTICE_LANGUAGES = Object.keys(grammarRegistry);
 
-const PUBLISHED_DAYS = [1, 2, 3, 4, 6, 7];
-
 // Se deriva de EXAMS, no se escribe a mano. Esta lista era manual y se quedó sin
 // `sat` cuando se publicó el examen: el hub existía, compilaba y se veía, pero
 // Google no lo tenía en el sitemap. Un catálogo con dos fuentes acaba siempre así.
@@ -435,12 +433,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/practica/toefl/writing/academic-discussion/banco-de-prompts`, changeFrequency: 'monthly' as const, priority: 0.69 },
     { url: `${BASE}/practica/toefl/writing/write-an-email/banco-de-prompts`, changeFrequency: 'monthly' as const, priority: 0.69 },
 
-    // ── Korean lesson steps ────────────────────────────────────────────────────
     { url: `${BASE}/practica/korean-speaking-1`, changeFrequency: 'monthly' as const, priority: 0.7 },
-    ...PUBLISHED_DAYS.map((day) => ({
-      url: `${BASE}/courses/korean/step/${day}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.65,
-    })),
   ];
 }

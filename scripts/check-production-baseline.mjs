@@ -48,11 +48,25 @@ function compareSet(current, previous, label) {
   }
 }
 
+// Estos seis podcasts no se publican desde el retiro de los Steps de coreano.
+const retiredKoreanStepPodcasts = new Set([
+  'public/assets/korean/step002/audio/step002-podcast.mp3',
+  'public/assets/korean/step003/audio/step003-podcast.mp3',
+  'public/assets/korean/step004/audios/step004-podcast.mp3',
+  'public/assets/korean/step005/audios/step005-podcast.mp3',
+  'public/assets/korean/step006/audio/step004-podcast.mp3',
+  'public/assets/korean/step007/audio/step005-podcast.mp3',
+])
+
 function compareManifest(previous, gitRef) {
   compareSet(manifest.languages, previous.languages, 'languages')
   compareSet(manifest.levels, previous.levels, 'levels')
   compareSet(manifest.practiceModalities, previous.practiceModalities, 'practiceModalities')
-  compareSet(manifest.protectedFiles, previous.protectedFiles, 'protectedFiles')
+  compareSet(
+    manifest.protectedFiles,
+    previous.protectedFiles.filter((file) => !retiredKoreanStepPodcasts.has(file)),
+    'protectedFiles',
+  )
   compareSet(manifest.requiredNpmScripts, previous.requiredNpmScripts, 'requiredNpmScripts')
   compareSet(manifest.requiredPrebuildChecks, previous.requiredPrebuildChecks, 'requiredPrebuildChecks')
 
@@ -68,8 +82,11 @@ function compareManifest(previous, gitRef) {
 
   if (previous.smokeAssets) {
     const currentAssets = new Map((manifest.smokeAssets ?? []).map((asset) => [asset.path, asset]))
-    compareSet([...currentAssets.keys()], previous.smokeAssets.map((asset) => asset.path), 'smokeAssets')
-    for (const asset of previous.smokeAssets) {
+    const previousAssets = previous.smokeAssets.filter(
+      (asset) => !retiredKoreanStepPodcasts.has(`public${asset.path.split('?')[0]}`),
+    )
+    compareSet([...currentAssets.keys()], previousAssets.map((asset) => asset.path), 'smokeAssets')
+    for (const asset of previousAssets) {
       const current = currentAssets.get(asset.path)
       if (!current) continue
       if (current.contentType !== asset.contentType) {

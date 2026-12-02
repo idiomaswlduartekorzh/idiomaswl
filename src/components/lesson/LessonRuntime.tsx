@@ -187,7 +187,7 @@ export default function LessonRuntime({ langName, langFlag, langSlug, dayNumber,
                 </button>
               </div>
 
-              <StagePanel stageIndex={activeIndex} dayNumber={dayNumber} onComplete={next} />
+              <StagePanel langSlug={langSlug} stageIndex={activeIndex} dayNumber={dayNumber} onComplete={next} />
             </div>
           </div>
 

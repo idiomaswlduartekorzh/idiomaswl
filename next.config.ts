@@ -271,6 +271,11 @@ const nextConfig: NextConfig = {
     });
 
     return [
+      {
+        source: '/courses/korean/step/:stepId',
+        destination: '/practica/coreano',
+        permanent: true,
+      },
       // ── Historias ────────────────────────────────────────────────────────
       // Las dos historias de inglés vivían sueltas en /practica/<slug>. Al
       // agruparlas en la sección Historias pasaron a /practica/ingles/historias/…

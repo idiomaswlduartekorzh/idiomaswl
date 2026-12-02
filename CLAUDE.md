@@ -122,7 +122,7 @@ public/
 
 ## Notas técnicas activas
 
-- **Korean assets (steps 008-019)**: 552MB en disco local, excluidos de git (`.gitignore`) y de Vercel (`.vercelignore`). NO commitear.
+- **Steps antiguos de coreano**: `/courses/korean/step/:stepId` redirige a `/practica/coreano`. En `public/assets/korean/` se conservan los archivos que usan la página de clases, el quiz de vocabulario y los recursos de gramática. La rama `archive/pre-limpieza-steps-coreano-20261201` conserva los originales. Los archivos locales de los pasos 008–019 siguen excluidos de Git y Vercel.
 - **`public/images/david-duarte.jpg`**: ✅ En producción (commitida y desplegada).
 - **Testimonios reales**: Leonardo Pinto (Inglés/USA), Daniel Zuluaga (Celpe-Bras/USP), Karen Ayala (Goethe/Alemán), Carlos Torres (TOEFL/Maestría). En home y clases-de-ingles.
 - **Supabase tablas activas**: `leads`, `user_progress`, `profiles` (con columna `plan`), `exam_submissions`, `daily_activity`. Todas existen y tienen RLS.

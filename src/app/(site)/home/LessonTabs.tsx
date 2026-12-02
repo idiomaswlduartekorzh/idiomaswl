@@ -175,13 +175,12 @@ export default function LessonTabs() {
         </motion.div>
       </AnimatePresence>
 
-      {/* CTA — link to the real Step 01 */}
       <div style={{ textAlign: 'center', marginTop: '2rem' }}>
         <Link
-          href={`/courses/${tab.slug}/step/1`}
+          href={tab.slug === 'korean' ? '/practica/coreano' : `/courses/${tab.slug}/step/1`}
           className="lec-hero__btn-primary"
         >
-          {tab.flag} Empezar el Día 1 en {tab.label}
+          {tab.flag} {tab.slug === 'korean' ? 'Practicar coreano' : `Empezar el Día 1 en ${tab.label}`}
         </Link>
       </div>
     </div>
