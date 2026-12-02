@@ -8,13 +8,15 @@ Fecha de corte: 25 de agosto de 2026.
 ## Matecraft: respuesta visual y variedad de mates — 1 de diciembre de 2026
 
 - Trabajo `matecraft-feedback-mates-20261201`, responsable Codex. Estado
-  `EN_VALIDACION`. Rama `codex/matecraft-feedback-mates-20261201`, actualizada
-  sobre `origin/main@8a3d827f1`. Sin migraciones, variables nuevas ni
-  dependencias añadidas.
+  `EN_VALIDACION`. El PR #83 entró en `main@862f94473`; la corrección de carga
+  tardía está en `codex/matecraft-boot-race-20261201`, actualizada sobre
+  `origin/main@f95897588`.
+  Sin migraciones, variables nuevas ni dependencias añadidas.
 - Alcance. Animar el rechazo de una pieza y el impacto de una jugada correcta
   tanto en Matecraft como en los retos introductorios de Kids; mostrar la caída
   del rey en jaque mate y respetar movimiento reducido. Aceptar mates legales
-  alternativos inmediatos y evitar posiciones y patrones recientes.
+  alternativos inmediatos y evitar posiciones y patrones recientes. La carga
+  tardía de otra categoría no debe reiniciar una partida en curso.
   [Estado técnico](ajedrez-estado.md).
 - Validación local. Pasaron el catálogo protegido, TypeScript, ESLint del
   componente de Kids, la compilación integral, las pruebas de lógica y ocho

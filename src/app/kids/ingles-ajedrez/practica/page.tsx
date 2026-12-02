@@ -32,7 +32,7 @@ export default function ChessPracticePage() {
       </div>
       <iframe
         className={styles.frame}
-        src="/kids/ingles-ajedrez/practica/index.html?v=20261201-mates"
+        src="/kids/ingles-ajedrez/practica/index.html?v=20261201-race"
         title="Matecraft checkmates, tactics, and openings practice"
         allow="fullscreen"
       />

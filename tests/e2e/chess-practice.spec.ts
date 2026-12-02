@@ -150,6 +150,15 @@ test('a different legal mate counts, with piece refusal and king fall feedback',
 });
 
 test('a different final checkmate also counts in a longer mate', async ({ page }) => {
+  let releaseSlowPool!: () => void;
+  let markSlowPoolRequested!: () => void;
+  const slowPool = new Promise<void>(resolve => { releaseSlowPool = resolve; });
+  const slowPoolRequested = new Promise<void>(resolve => { markSlowPoolRequested = resolve; });
+  await page.route('**/data/sacrifice.json', async request => {
+    markSlowPoolRequested();
+    await slowPool;
+    await request.continue();
+  });
   await page.route('**/data/mateIn2.json', request => request.fulfill({
     contentType: 'application/json',
     body: JSON.stringify([{
@@ -161,11 +170,16 @@ test('a different final checkmate also counts in a longer mate', async ({ page }
     }]),
   }));
   await page.goto(route);
+  await slowPoolRequested;
   await page.locator('[data-route="mateIn2"]').click();
   await page.locator('#moveSelect').selectOption('g8g2');
   await page.locator('#playMoveBtn').click();
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#boardFrame')!).animationName === 'board-yes');
-  await page.locator('#moveSelect option[value="g2g3"]').waitFor({ state: 'attached' });
+  const slowPoolResponse = page.waitForResponse(response => response.url().endsWith('/data/sacrifice.json'));
+  releaseSlowPool();
+  await slowPoolResponse;
+  await page.waitForTimeout(800);
+  await page.locator('#moveSelect option[value="g2g3"]').waitFor({ state: 'attached', timeout: 10_000 });
   await page.locator('#moveSelect').selectOption('g2g3');
   await page.locator('#playMoveBtn').click();
   await expect(page.locator('#feedback')).toContainText('different mating move counts too');
