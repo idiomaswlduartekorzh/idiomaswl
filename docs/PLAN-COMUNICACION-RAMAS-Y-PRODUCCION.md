@@ -385,6 +385,19 @@ Fecha de corte: 25 de agosto de 2026.
   persistió tras recargar y no hubo errores de página ni desbordamiento móvil.
   La ruta integrada de Next.js respondió HTTP 200 en los tres motores.
 
+### Gambitos por nivel — 1 de diciembre de 2026
+
+- Trabajo `matecraft-gambit-training-20261201`, responsable Codex; rama
+  `codex/matecraft-gambit-training-20261201`, nacida de `main@e61ff5168`.
+  Estado `EN_VALIDACION` hasta integrar, desplegar y comprobar producción.
+- Alcance: quinto modo con nueve familias y 20 variantes guiadas, tres niveles,
+  blancas y negras, progreso independiente y notas que distinguen el ataque
+  Fried Liver y los nombres Portsmouth/Smirnov/Ígor y Leonhardt/Lionheart.
+  Sin migraciones, variables de entorno ni dependencias nuevas.
+- Validación local: legalidad de las 20 líneas, recorrido completo de todas en
+  Chrome, nueve E2E de ajedrez y revisión de 320, 390, 768 y 1440 px en Chrome,
+  Firefox y WebKit. [Estado técnico](ajedrez-estado.md).
+
 ## Preparación con tutor desde Exámenes — 24 de noviembre de 2026
 
 - Trabajo `preparacion-tutor-examenes-20261124`, responsable Codex. Estado `DESPLEGADO`.

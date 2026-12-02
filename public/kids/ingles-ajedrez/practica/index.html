@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123d30">
-  <meta name="description" content="Practice checkmates, tactics, and Italian and Caro-Kann opening variations on an interactive chessboard.">
-  <title>Matecraft · Checkmates, tactics and openings</title>
-  <link rel="manifest" href="manifest.webmanifest?v=20261201-mates">
+  <meta name="description" content="Practice checkmates, tactics, Italian and Caro-Kann openings, and gambit variations by level on an interactive chessboard.">
+  <title>Matecraft · Checkmates, tactics, openings and gambits</title>
+  <link rel="manifest" href="manifest.webmanifest?v=20261201-gambits">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/cm-chessboard/assets/chessboard.css">
   <style>
@@ -32,7 +32,7 @@
     .hero p { color:var(--muted); max-width:670px; margin:0; }
     .primary { border:0; border-radius:11px; background:var(--forest); color:white; padding:12px 18px; font-weight:800; white-space:nowrap; }
     .primary:hover { background:#205b45; }
-    .modes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:20px; }
+    .modes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:20px; }
     .mode { min-height:90px; display:flex; align-items:center; gap:14px; text-align:left; border:1px solid var(--line); background:var(--card); border-radius:16px; padding:14px 16px; color:var(--ink); }
     .mode:hover, .mode.active { border-color:#78a489; background:var(--mint); }
     .mode.active { box-shadow:inset 0 0 0 2px #78a489; }
@@ -117,11 +117,16 @@
     .route-button.active, .opening-button.active { box-shadow:inset 0 0 0 1px #82ad8d; }
     .route-button strong, .opening-button strong { display:block; }
     .route-button small, .opening-button small { display:block; color:var(--muted); font-size:.85rem; }
-    .family-picker { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:12px 0; }
-    .family-picker button { border:1px solid var(--line); border-radius:9px; background:white; color:var(--forest); padding:9px; font-weight:750; }
+    .family-picker { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); gap:6px; margin:12px 0; }
+    .family-picker button { border:1px solid var(--line); border-radius:9px; background:white; color:var(--forest); padding:9px; font-weight:750; overflow-wrap:anywhere; }
     .family-picker button.active { background:var(--forest); color:white; }
-    .opening-intro .family-picker { max-width:520px; }
+    .opening-intro .family-picker { max-width:780px; }
     .opening-intro .family-picker button.active { border-color:var(--lime); background:var(--lime); color:var(--forest); }
+    .gambit-levels { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .gambit-levels button { border:1px solid #8bad97; border-radius:99px; background:transparent; color:white; padding:7px 12px; font-weight:750; }
+    .gambit-levels button.active, .gambit-levels button:hover { background:var(--lime); border-color:var(--lime); color:var(--forest); }
+    .opening-intro .level-description { margin-top:8px; }
+    .repertoire-category { display:inline-block; margin-top:10px; border:1px solid var(--lime); color:var(--lime); border-radius:99px; padding:2px 9px; font-size:.82rem; font-weight:750; }
     .opening-note { font-size:.87rem; }
     .tip { background:#edf4e9; }
     .tip p { margin:0; }
@@ -150,13 +155,14 @@
       <div class="top-actions"><button type="button" class="ghost" id="soundBtn">Sound: off</button><button type="button" class="ghost" id="profileBtn">My progress</button></div>
     </div>
     <header class="hero">
-      <div><span class="eyebrow">One decision at a time</span><h1>Learn to spot <em>the move</em>.</h1><p>Choose checkmates, tactics, openings, or endgames. Move pieces on the board and learn the idea behind each move.</p></div>
+      <div><span class="eyebrow">One decision at a time</span><h1>Learn to spot <em>the move</em>.</h1><p>Choose checkmates, tactics, openings, gambits, or endgames. Move pieces on the board and learn the idea behind each move.</p></div>
       <button type="button" class="primary" id="sessionBtn">New session</button>
     </header>
     <nav class="modes" aria-label="Choose what to practice">
       <button type="button" class="mode active" data-mode="mate" aria-pressed="true"><span class="mode-icon" aria-hidden="true">♚</span><span><strong>Checkmates</strong><small>Mate in 1 to 5</small></span></button>
       <button type="button" class="mode" data-mode="tactic" aria-pressed="false"><span class="mode-icon" aria-hidden="true">♞</span><span><strong>Tactics</strong><small>9 patterns</small></span></button>
       <button type="button" class="mode" data-mode="opening" aria-pressed="false"><span class="mode-icon" aria-hidden="true">♟</span><span><strong>Openings</strong><small>Italian and Caro-Kann</small></span></button>
+      <button type="button" class="mode" data-mode="gambit" aria-pressed="false"><span class="mode-icon" aria-hidden="true">♙</span><span><strong>Gambits</strong><small>By level · White &amp; Black</small></span></button>
       <button type="button" class="mode" data-mode="endgame" aria-pressed="false"><span class="mode-icon" aria-hidden="true">♜</span><span><strong>Endgames</strong><small>Convert your advantage</small></span></button>
     </nav>
     <section class="stats" id="puzzleStats" aria-label="Puzzle progress">
@@ -170,9 +176,11 @@
       <div class="elo-picker" aria-label="Choose your target Elo"><span>My Elo</span><button type="button" class="elo-choice" data-elo="800">800</button><button type="button" class="elo-choice" data-elo="1200">1200</button><button type="button" class="elo-choice" data-elo="1600">1600</button><button type="button" class="elo-choice" data-elo="2000">2000</button><button type="button" class="elo-choice" data-elo="2200">2200</button></div>
     </section>
     <section class="opening-intro" id="openingIntro" hidden>
-      <span class="eyebrow">Guided repertoire</span><h2 id="openingFamilyTitle">Italian Game</h2><p id="openingFamilyDescription"></p>
-      <div class="family-picker" aria-label="Opening"><button type="button" data-family="italian" class="active" aria-pressed="true">Italian · White</button><button type="button" data-family="caro" aria-pressed="false">Caro-Kann · Black</button></div>
-      <div class="opening-picker"><label for="openingPicker">Variation</label><select id="openingPicker" aria-label="Choose an opening variation"></select></div>
+      <span class="eyebrow" id="repertoireEyebrow">Guided repertoire</span><h2 id="openingFamilyTitle">Italian Game</h2><p id="openingFamilyDescription"></p><span class="repertoire-category" id="repertoireCategory" hidden></span>
+      <div class="gambit-levels" id="gambitLevels" role="group" aria-label="Choose gambit level" hidden></div>
+      <p class="level-description" id="gambitLevelDescription" hidden></p>
+      <div class="family-picker" id="familyPicker" role="group" aria-label="Choose an opening or gambit"></div>
+      <div class="opening-picker"><label for="openingPicker">Variation</label><select id="openingPicker" aria-label="Choose a variation"></select></div>
     </section>
     <div class="layout">
       <section class="card workbench" aria-label="Practice board">
@@ -193,14 +201,14 @@
       <aside class="sidebar">
         <section class="card" id="puzzleLibrary"><h3 id="routeTitle">Choose your checkmate level</h3><p id="routeDescription">Start with mate in 1 and move up at your own pace.</p><div class="pool-summary" id="poolSummary">Loading puzzles…</div><div class="route-list" id="routeList"></div></section>
         <section class="card" id="openingLibrary" hidden>
-          <h3>Choose an opponent response</h3><p>Pick a variation and play your moves. Your opponent responds automatically.</p>
+          <h3 id="repertoireLibraryTitle">Choose an opponent response</h3><p>Pick a variation and play your moves. Your opponent responds automatically.</p>
           <div class="opening-status" id="openingStatus"></div><div class="opening-list" id="openingList"></div>
-          <p class="opening-note">Moves use international algebraic notation. The Italian Game needs 1...e5 and 2...Nc6; if Black chooses the Petroff instead, you will find a separate response.</p>
+          <p class="opening-note" id="openingNote">Moves use international algebraic notation.</p>
         </section>
         <section class="card tip"><h3>How to practice</h3><p>Drag a piece or choose a legal move below the board. A wrong move will not advance the position. Use the hint to understand the idea.</p></section>
       </aside>
     </div>
-    <footer class="footer">Puzzles: Lichess Open Database (CC0) · Rules: chess.js · Board: cm-chessboard · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Pieces: Wikimedia Commons (CC BY-SA 3.0)</a> · Local progress</footer>
+    <footer class="footer">Puzzles: Lichess Open Database (CC0) · <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener noreferrer">Opening names: Lichess (CC0)</a> · Rules: chess.js · Board: cm-chessboard · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Pieces: Wikimedia Commons (CC BY-SA 3.0)</a> · Local progress</footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript>Enable JavaScript to use the interactive chessboard.</noscript>
@@ -232,7 +240,7 @@
       fit();
     }());
   </script>
-  <script type="module" src="app.js?v=20261201-race"></script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20261201-race').catch(function(){})})}</script>
+  <script type="module" src="app.js?v=20261201-gambits"></script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20261201-gambits').catch(function(){})})}</script>
 </body>
 </html>
