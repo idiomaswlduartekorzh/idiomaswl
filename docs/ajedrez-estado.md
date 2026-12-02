@@ -110,3 +110,13 @@ operativo.
   locales, Chrome, Firefox y WebKit mostraron los efectos y pasaron la revisión
   de 320, 390, 768 y 1440 px sin errores de página ni desbordamiento una vez
   estabilizada la interfaz.
+
+Los [PR #83](https://github.com/idiomaswlduartekorzh/idiomaswl/pull/83) y
+[PR #86](https://github.com/idiomaswlduartekorzh/idiomaswl/pull/86) se
+integraron en `main`; el segundo quedó en
+`0af0f8b758c3cc510d89d86e8ccfdb98244e9021`. El
+[despliegue de Vercel](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/7XKMfhN6Hy4WPCVTG9vMYTsS3XYF)
+terminó correctamente. En producción pasaron los ocho casos E2E en Chrome.
+Chrome, Firefox y WebKit comprobaron el mate alternativo con otra categoría
+cargando, las animaciones, la variante Fantasía de la Caro-Kann y los retos de
+Kids a 320 px, sin errores de página ni desbordamiento horizontal.

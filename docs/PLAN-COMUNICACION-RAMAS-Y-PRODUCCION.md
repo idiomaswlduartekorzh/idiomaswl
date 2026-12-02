@@ -8,9 +8,9 @@ Fecha de corte: 25 de agosto de 2026.
 ## Matecraft: respuesta visual y variedad de mates — 1 de diciembre de 2026
 
 - Trabajo `matecraft-feedback-mates-20261201`, responsable Codex. Estado
-  `EN_VALIDACION`. El PR #83 entró en `main@862f94473`; la corrección de carga
-  tardía está en `codex/matecraft-boot-race-20261201`, actualizada sobre
-  `origin/main@f95897588`.
+  `DESPLEGADO`. El [PR #83](https://github.com/idiomaswlduartekorzh/idiomaswl/pull/83)
+  entró en `main@862f94473`; el [PR #86](https://github.com/idiomaswlduartekorzh/idiomaswl/pull/86)
+  corrigió la carga tardía en `main@0af0f8b758c3cc510d89d86e8ccfdb98244e9021`.
   Sin migraciones, variables nuevas ni dependencias añadidas.
 - Alcance. Animar el rechazo de una pieza y el impacto de una jugada correcta
   tanto en Matecraft como en los retos introductorios de Kids; mostrar la caída
@@ -23,7 +23,12 @@ Fecha de corte: 25 de agosto de 2026.
   casos E2E en las rutas de Next.js. Chrome, Firefox y WebKit mostraron los
   efectos en ambas rutas a 320 px y no presentaron errores de página ni
   desbordamiento estable a 320, 390, 768 y 1440 px.
-  Vista previa HTTPS y producción pendientes de comprobar.
+- Producción. [Vercel publicó el SHA de `main`](https://vercel.com/idiomaswlduartekorzhs-projects/idiomaswl/7XKMfhN6Hy4WPCVTG9vMYTsS3XYF).
+  Los ocho casos E2E pasaron en `www.idiomaswl.com`. Chrome, Firefox y WebKit
+  resolvieron un mate alternativo mientras terminaba de cargar otra categoría;
+  comprobaron la respuesta visual, la Caro-Kann Fantasía y los retos
+  introductorios a 320 px, sin errores de página ni desbordamiento horizontal.
+  Se verificaron `/kids/ingles-ajedrez` y `/kids/ingles-ajedrez/practica`.
 
 ## Revisión de búsqueda de tiempos verbales en los ocho idiomas
 
