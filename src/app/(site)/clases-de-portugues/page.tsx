@@ -2,6 +2,7 @@ import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import FoundersBand from '@/components/hub/FoundersBand';
+import { LanguageClassActions, LanguageClassReviews, LanguageClassStart } from '@/components/hub/LanguageClassCommerce';
 import LocalBand from '@/components/hub/LocalBand';
 import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
 import PracticeBand from '@/components/hub/PracticeBand';
@@ -227,13 +228,12 @@ export default function ClasesDePortuguesPage() {
                 o por videollamada desde cualquier ciudad. Un tutor adapta la ruta a tu nivel para
                 conversar y, si lo necesitas, preparar el Celpe-Bras.
               </p>
-              <div className={s.heroCtas}>
-                <a data-wa-cta="portugues-hero" href={`https://wa.me/${WA}?text=${WA_GENERAL}`} target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-                  <WaIcon /> Consultar ruta y precio
-                </a>
-                <Link href="/examenes/celpe-bras" className={s.ghostBtn}>Ver simulacros Celpe-Bras →</Link>
-              </div>
-              <p className={s.heroSub} style={{ fontSize: '0.82rem', marginTop: '0.8rem' }}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
+              <LanguageClassActions
+                language="portugues"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="portugues-hero"
+              />
+              <p className={s.heroCondition}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
             </div>
 
             <div className={s.heroVisual}>
@@ -268,6 +268,11 @@ export default function ClasesDePortuguesPage() {
           <span className={s.proofItem}><strong>Presencial en Bucaramanga</strong> · Sotomayor</span>
         </div>
 
+        <LanguageClassStart
+          language="portugues"
+          practice={{ href: '/practica/portugues', label: 'Practicar portugués' }}
+          exam={{ href: '/examenes/celpe-bras', label: 'Ver simulacros Celpe-Bras' }}
+        />
         <LanguageResourceLinks language="portugues" />
 
         {/* ══════════════ FUNDADORES ══════════════ */}
@@ -459,6 +464,8 @@ export default function ClasesDePortuguesPage() {
           ]}
         />
 
+        <LanguageClassReviews language="portugues" />
+
         {/* FAQ */}
         <section className={s.sectionDark}>
           <div className={s.wrap}>
@@ -497,11 +504,12 @@ export default function ClasesDePortuguesPage() {
             <p className={s.ctaPhrase}>Vamos lá!</p>
             <h2 className={s.ctaTitle}>Tu diagnóstico de portugués<br /><span className={s.accent}>es una sesión paga.</span></h2>
             <p className={s.ctaSub}>Diagnosticamos tu nivel, definimos tu objetivo y te mostramos exactamente cómo llegar al Celpe-Bras que necesitas.</p>
-            <div className={s.ctaBtns}>
-              <a href={`https://wa.me/${WA}?text=${WA_GENERAL}`} data-wa-cta="portugues-final" target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-                <WaIcon /> Consultar ruta y precio
-              </a>
-            </div>
+            <LanguageClassActions
+              language="portugues"
+              whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+              tracking="portugues-final"
+              placement="final"
+            />
           </div>
         </section>
 

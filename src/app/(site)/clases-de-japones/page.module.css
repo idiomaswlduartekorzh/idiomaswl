@@ -19,11 +19,13 @@
 .sectionDark .levelTitle { color: #fff; }
 
 /* ─── Hero ──────────────────────────────────────────────────────────────────── */
-.hero { background: linear-gradient(135deg, #0d0507 0%, #1f0a11 60%, #0d0507 100%); padding: 5rem 1.5rem 4rem; overflow: hidden; }
+.hero { background: linear-gradient(135deg, #0d0507 0%, #1f0a11 60%, #0d0507 100%); padding: 3.5rem 1.5rem 3rem; overflow: hidden; }
 .heroInner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
 .heroPhrase { font-size: 1rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.3); margin-bottom: 0.75rem; font-weight: 500; }
 .hero .eyebrow { color: #ff8095; }
 .hero .h1 { color: #fff; }
+.hero .accent, .ctaSection .accent { color: #ff9bb0; }
+.heroNote { margin-top: 0.625rem; max-width: 32.5rem; font-size: 0.82rem; line-height: 1.5; color: rgba(255,255,255,.8); }
 .heroSub { font-size: 1.1rem; color: rgba(255,255,255,0.7); line-height: 1.7; margin: 0 0 2rem; max-width: 520px; }
 
 /* ─── Hero visual ────────────────────────────────────────────────────────────── */
@@ -36,11 +38,9 @@
 .levelBadge { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 20px; background: rgba(188,0,45,0.15); color: #ff8095; border: 1px solid rgba(188,0,45,0.25); }
 
 /* ─── CTAs ──────────────────────────────────────────────────────────────────── */
-.heroCtas { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+
 .waBtn { display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: #fff; padding: 0.8rem 1.5rem; border-radius: 40px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: background 0.15s, transform 0.1s; white-space: nowrap; }
 .waBtn:hover { background: #1da851; transform: translateY(-1px); }
-.ghostBtn { display: inline-flex; align-items: center; padding: 0.8rem 1.5rem; border-radius: 40px; border: 1.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: border-color 0.15s, color 0.15s; white-space: nowrap; }
-.ghostBtn:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
 .waBtnLight { display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: #fff; padding: 0.8rem 1.5rem; border-radius: 40px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: background 0.15s; margin-top: 1.5rem; }
 .waBtnLight:hover { background: #1da851; }
 .ghostBtnLight { display: inline-flex; align-items: center; padding: 0.8rem 1.75rem; border-radius: 40px; border: 1.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.75); font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: border-color 0.15s, color 0.15s; }
@@ -106,7 +106,6 @@
 /* ─── Responsive ────────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .heroInner { grid-template-columns: 1fr; gap: 2.5rem; }
-  .heroVisual { order: -1; }
   .whyGrid { grid-template-columns: repeat(2, 1fr); }
   .levelsGrid { grid-template-columns: 1fr; }
   .examGrid { grid-template-columns: 1fr; }
@@ -141,8 +140,11 @@
 }
 
 @media (max-width: 560px) {
-  .hero { padding: 3.5rem 1.25rem 3rem; }
+  .hero { padding: 1.75rem 1.5rem 2.25rem; }
+  .hero .h1 { font-size: clamp(2rem, 8vw, 2.625rem); margin-bottom: 0.875rem; }
+  .heroSub { font-size: 1rem; margin-bottom: 1rem; }
+  .heroInner { gap: 1.5rem; }
   .whyGrid { grid-template-columns: 1fr; }
-  .heroCtas { flex-direction: column; align-items: flex-start; }
+
   .ctaBtns { flex-direction: column; align-items: center; }
 }

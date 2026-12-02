@@ -1,3 +1,4 @@
+import { LanguageClassActions, LanguageClassReviews, LanguageClassStart } from '@/components/hub/LanguageClassCommerce';
 import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -179,20 +180,14 @@ export default function ClasesDeJaponesPage() {
                 <span className={s.accent}>en Bucaramanga y online.</span>
               </h1>
               <p className={s.heroSub}>
-                Tiene fama de imposible y esa fama es solo medio cierta. Hablarlo se te va a dar
-                mejor de lo que crees; lo que exige método es la escritura y la gramática.
-                <strong> Presencial en Bucaramanga u online desde cualquier ciudad.</strong>
+                Trabaja la escritura, la gramática y la conversación con un tutor que adapta la ruta a tu nivel. Asiste a la sede de Sotomayor, en Bucaramanga, o toma clases online.
               </p>
-              <div className={s.heroCtas}>
-                <a data-wa-cta="japones-hero" href={`https://wa.me/${WA}?text=${WA_GENERAL}`} target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-                  <WaIcon />
-                  Consultar ruta y precio
-                </a>
-                <Link href="/practica/japones" className={s.ghostBtn}>
-                  Practicar japonés gratis →
-                </Link>
-              </div>
-              <p className={s.heroSub} style={{ fontSize: '0.82rem', marginTop: '0.8rem' }}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
+              <LanguageClassActions
+                language="japones"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="japones-hero"
+              />
+              <p className={s.heroNote}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
             </div>
 
             <div className={s.heroVisual}>
@@ -229,6 +224,11 @@ export default function ClasesDeJaponesPage() {
           <span className={s.proofDivider} />
           <span className={s.proofItem}><strong>Ruta JLPT</strong> N5 a N1</span>
         </div>
+
+        <LanguageClassStart
+          language="japones"
+          practice={{href: '/practica/japones', label: 'Practicar japonés gratis'}}
+        />
 
         <LanguageResourceLinks language="japones" />
 
@@ -440,6 +440,8 @@ export default function ClasesDeJaponesPage() {
           ]}
         />
 
+        <LanguageClassReviews language="japones" />
+
         {/* ══════════════ FAQ ══════════════ */}
         <section className={s.sectionDark}>
           <div className={s.wrap}>
@@ -480,9 +482,12 @@ export default function ClasesDeJaponesPage() {
               Cuéntanos tu objetivo por chat sin costo. La sesión con tutor es paga;
               te explicamos la ruta y el precio antes de agendar.
             </p>
-            <a href={`https://wa.me/${WA}?text=${WA_GENERAL}`} data-wa-cta="japones-final" target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-              <WaIcon /> Consultar ruta y precio
-            </a>
+            <LanguageClassActions
+              language="japones"
+              whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+              tracking="japones-final"
+              placement="final"
+            />
           </div>
         </section>
 

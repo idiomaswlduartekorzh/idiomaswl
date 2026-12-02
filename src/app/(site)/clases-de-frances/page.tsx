@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import FoundersBand from '@/components/hub/FoundersBand';
+import { LanguageClassActions, LanguageClassReviews, LanguageClassStart } from '@/components/hub/LanguageClassCommerce';
 import LocalBand from '@/components/hub/LocalBand';
 import PracticeBand from '@/components/hub/PracticeBand';
 import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
@@ -221,21 +222,16 @@ export default function ClasesDeFrancesPage() {
                 Bucaramanga, o por videollamada. Puedes empezar desde A1, mejorar tu conversación
                 o preparar el DELF B2, el DALF o el TCF/TEF según tu nivel y objetivo.
               </p>
-              <div className={s.heroCtas}>
-                <a
-                  href={`https://wa.me/${WA}?text=${WA_HORARIOS}`}
-                  data-wa-cta="frances-hero"
-                  target="_blank" rel="noopener noreferrer"
-                  className={s.waBtn}
-                >
-                  <WaIcon />
-                  Consultar horarios y precios
-                </a>
-                <Link href="/examenes/delf-dalf" className={s.ghostBtn}>
-                  Ver simulacros DELF →
-                </Link>
-              </div>
-              <p className={s.heroSub} style={{ fontSize: '0.82rem', marginTop: '0.8rem' }}>La orientación inicial por chat y la <Link href="/practica/frances/a1/gramatica">práctica automática de francés A1</Link> son gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
+              <LanguageClassActions
+                language="frances"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_HORARIOS}`}
+                tracking="frances-hero"
+                label="Consultar horarios por WhatsApp"
+              />
+              <p className={s.heroNote}>
+                La orientación inicial por chat es gratis. Las clases y el diagnóstico con tutor son pagos.
+                Consulta el precio antes de agendar.
+              </p>
             </div>
 
             <div className={s.heroVisual}>
@@ -273,6 +269,11 @@ export default function ClasesDeFrancesPage() {
           <span className={s.proofItem}><strong>DELF A1 hasta DALF C2</strong></span>
         </div>
 
+        <LanguageClassStart
+          language="frances"
+          practice={{ href: '/practica/frances/a1/gramatica', label: 'Practicar francés A1 gratis' }}
+          exam={{ href: '/examenes/delf-dalf', label: 'Ver simulacros DELF y DALF' }}
+        />
         <LanguageResourceLinks language="frances" />
 
         {/* ══════════════ FUNDADORES ══════════════ */}
@@ -527,6 +528,8 @@ export default function ClasesDeFrancesPage() {
           </div>
         </section>
 
+        <LanguageClassReviews language="frances" />
+
         {/* ══════════════ FAQ ══════════════ */}
         <section className={s.sectionDark}>
           <div className={s.wrap}>
@@ -565,7 +568,7 @@ export default function ClasesDeFrancesPage() {
         {/* ══════════════ FINAL CTA ══════════════ */}
         <section className={s.ctaSection}>
           <div className={s.ctaBox}>
-            <p className={s.ctaPhrase}>C'est parti !</p>
+            <p className={s.ctaPhrase}>C&apos;est parti !</p>
             <h2 className={s.ctaTitle}>
               Tu diagnóstico de francés<br />
               <span className={s.accent}>es una sesión paga.</span>
@@ -574,14 +577,12 @@ export default function ClasesDeFrancesPage() {
               Diagnosticamos tu nivel, definimos tu objetivo y te mostramos exactamente cómo llegar al DELF que necesitas.
             </p>
             <div className={s.ctaBtns}>
-              <a
-                href={`https://wa.me/${WA}?text=${WA_GENERAL}`} data-wa-cta="frances-final"
-                target="_blank" rel="noopener noreferrer"
-                className={s.waBtn}
-              >
-                <WaIcon />
-                Consultar ruta y precio
-              </a>
+              <LanguageClassActions
+                language="frances"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="frances-final"
+                placement="final"
+              />
             </div>
           </div>
         </section>

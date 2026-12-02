@@ -1,3 +1,4 @@
+import { LanguageClassActions, LanguageClassReviews, LanguageClassStart } from '@/components/hub/LanguageClassCommerce';
 import LanguageResourceLinks from '@/components/hub/LanguageResourceLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -175,20 +176,14 @@ export default function ClasesDeRusoPage() {
                 <span className={s.accent}>en Bucaramanga y online.</span>
               </h1>
               <p className={s.heroSub}>
-                El alfabeto no es el problema — se lee en cuestión de horas. Lo que exige método son
-                los casos y el aspecto verbal, y para eso necesitas que te los expliquen en español.
-                <strong> Presencial en Bucaramanga u online desde cualquier ciudad.</strong>
+                Aprende el alfabeto cirílico y practica gramática y conversación con acompañamiento de un tutor. Asiste a la sede de Sotomayor, en Bucaramanga, o toma clases online.
               </p>
-              <div className={s.heroCtas}>
-                <a data-wa-cta="ruso-hero" href={`https://wa.me/${WA}?text=${WA_GENERAL}`} target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-                  <WaIcon />
-                  Consultar ruta y precio
-                </a>
-                <Link href="/practica/ruso" className={s.ghostBtn}>
-                  Practicar ruso gratis →
-                </Link>
-              </div>
-              <p className={s.heroSub} style={{ fontSize: '0.82rem', marginTop: '0.8rem' }}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
+              <LanguageClassActions
+                language="ruso"
+                whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+                tracking="ruso-hero"
+              />
+              <p className={s.heroNote}>La orientación inicial por chat es gratis. La clase y el diagnóstico con tutor son pagos; conoce el precio antes de agendar.</p>
             </div>
 
             <div className={s.heroVisual}>
@@ -225,6 +220,11 @@ export default function ClasesDeRusoPage() {
           <span className={s.proofDivider} />
           <span className={s.proofItem}><strong>Profesora rusoparlante</strong></span>
         </div>
+
+        <LanguageClassStart
+          language="ruso"
+          practice={{href: '/practica/ruso', label: 'Practicar ruso gratis'}}
+        />
 
         <LanguageResourceLinks language="ruso" />
 
@@ -470,6 +470,8 @@ export default function ClasesDeRusoPage() {
           ]}
         />
 
+        <LanguageClassReviews language="ruso" />
+
         {/* ══════════════ FAQ ══════════════ */}
         <section className={s.sectionDark}>
           <div className={s.wrap}>
@@ -510,9 +512,12 @@ export default function ClasesDeRusoPage() {
               Cuéntanos tu objetivo por chat sin costo. La sesión con tutor es paga;
               te explicamos la ruta y el precio antes de agendar.
             </p>
-            <a href={`https://wa.me/${WA}?text=${WA_GENERAL}`} data-wa-cta="ruso-final" target="_blank" rel="noopener noreferrer" className={s.waBtn}>
-              <WaIcon /> Consultar ruta y precio
-            </a>
+            <LanguageClassActions
+              language="ruso"
+              whatsappHref={`https://wa.me/${WA}?text=${WA_GENERAL}`}
+              tracking="ruso-final"
+              placement="final"
+            />
           </div>
         </section>
 
