@@ -23,13 +23,6 @@ export interface RecentExam {
   slug: string
 }
 
-export interface KoreanLesson {
-  day: number
-  title: string
-  sub: string
-  done: boolean
-}
-
 export type StudentPlan = 'autodidacta' | 'preparacion' | 'intensivo'
 
 const PLAN_LABELS: Record<StudentPlan, string> = {
@@ -49,7 +42,6 @@ interface Props {
   streak: number
   stats?: DashboardStats
   recentExams?: RecentExam[]
-  koreanLessons?: KoreanLesson[]
   targetExamLabel?: string | null
   classPurchasePath?: string
 }
@@ -394,7 +386,7 @@ function getWeeklyChallenge(): Challenge {
 }
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
-export default function StudentDashboardClient({ name, plan, streak, stats, recentExams, koreanLessons, targetExamLabel, classPurchasePath = '/precios' }: Props) {
+export default function StudentDashboardClient({ name, plan, streak, stats, recentExams, targetExamLabel, classPurchasePath = '/precios' }: Props) {
   const [sideOpen, setSideOpen] = useState(false)
   const [challengeAnswer, setChallengeAnswer] = useState<number | null>(null)
   const initial = name[0]?.toUpperCase() ?? 'E'
@@ -520,32 +512,10 @@ export default function StudentDashboardClient({ name, plan, streak, stats, rece
             {/* LEFT COLUMN */}
             <div className="std-col-main">
 
-              {/* Korean lessons quick access */}
               <section className="std-section">
                 <div className="std-section__head">
-                  <h2 className="std-section__title">🇰🇷 Lecciones de coreano</h2>
-                  <Link href="/leccion" className="std-section__link">Ver todas →</Link>
-                </div>
-                <div className="std-korean-grid">
-                  {(koreanLessons ?? [
-                    { day: 1, title: 'Annyeonghaseyo', sub: 'Saludos básicos', done: false },
-                    { day: 2, title: 'Café I', sub: 'Pedir bebidas', done: false },
-                    { day: 3, title: 'Café II', sub: 'Vocabulario extendido', done: false },
-                    { day: 4, title: 'Café III', sub: 'Demostrativos + números', done: false },
-                    { day: 6, title: 'Mercado', sub: 'Compras y precios', done: false },
-                    { day: 7, title: 'Transporte', sub: 'Cómo pedir taxi', done: false },
-                  ]).map(lesson => (
-                    <Link
-                      key={lesson.day}
-                      href={`/courses/korean/step/${lesson.day}`}
-                      className={`std-kr-card${lesson.done ? ' std-kr-card--done' : ''}`}
-                    >
-                      <div className="std-kr-card__day">Día {lesson.day}</div>
-                      <div className="std-kr-card__title">{lesson.title}</div>
-                      <div className="std-kr-card__sub">{lesson.sub}</div>
-                      {lesson.done && <div className="std-kr-card__check">✓</div>}
-                    </Link>
-                  ))}
+                  <h2 className="std-section__title">🇰🇷 Práctica de coreano</h2>
+                  <Link href="/practica/coreano" className="std-section__link">Ver ejercicios →</Link>
                 </div>
               </section>
 

@@ -9,7 +9,8 @@
   "ignoreCommand": "exit 1",
   "git": {
     "deploymentEnabled": {
-      "codex/sat-scale-*": false
+      "**": false,
+      "main": true
     }
   },
   "crons": [

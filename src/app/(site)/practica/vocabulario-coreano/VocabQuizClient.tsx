@@ -466,11 +466,11 @@ export default function VocabQuizClient() {
           {/* CTAs */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '.75rem' }}>
             <Link
-              href="/courses/korean/step/1"
+              href="/practica/coreano/a1/vocabulario"
               className="btn"
               style={{ textAlign: 'center', background: '#c8202e', borderColor: '#c8202e' }}
             >
-              🇰🇷 Empezar Lección 1 — Paso 1 gratis
+              🇰🇷 Seguir practicando vocabulario A1
             </Link>
             <a href={waHref} target="_blank" rel="noopener noreferrer" className="vocab-cta-wa">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

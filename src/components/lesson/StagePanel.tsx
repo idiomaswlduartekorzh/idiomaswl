@@ -144,12 +144,13 @@ const STAGE_NAMES = [
 ];
 
 interface StagePanelProps {
+  langSlug: string;
   stageIndex: number;
   dayNumber?: number;
   onComplete?: () => void;
 }
 
-export default function StagePanel({ stageIndex, dayNumber = 1, onComplete }: StagePanelProps) {
+export default function StagePanel({ langSlug, stageIndex, dayNumber = 1, onComplete }: StagePanelProps) {
   const components =
     dayNumber === 7 ? COMPONENTS_DAY7 :
     dayNumber === 6 ? COMPONENTS_DAY6 :
@@ -160,7 +161,7 @@ export default function StagePanel({ stageIndex, dayNumber = 1, onComplete }: St
     COMPONENTS_DAY1;
   const StageComponent = components[stageIndex];
 
-  const isUnpublishedDay = ![1, 2, 3, 4, 5, 6, 7].includes(dayNumber);
+  const isUnpublishedDay = langSlug !== 'korean' || ![1, 2, 3, 4, 5, 6, 7].includes(dayNumber);
 
   if (!StageComponent || isUnpublishedDay) {
     return (
@@ -184,7 +185,7 @@ export default function StagePanel({ stageIndex, dayNumber = 1, onComplete }: St
                 fontSize: 14, fontWeight: 700, textDecoration: 'none',
               }}
             >
-              Practicar lectura en coreano →
+              Ir a los ejercicios →
             </Link>
             <Link
               href="/leccion"

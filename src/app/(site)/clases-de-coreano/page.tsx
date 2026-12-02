@@ -8,7 +8,6 @@ import LocalBand from '@/components/hub/LocalBand';
 import PracticeBand from '@/components/hub/PracticeBand';
 import { localBusinessNode, davidNode, zhannaNode, courseInstances } from '@/components/hub/localBusiness';
 import s from './page.module.css';
-import { KOREAN_STEPS } from '@/data/stepsMeta';
 
 const WA = '573005004253';
 const WA_GENERAL   = encodeURIComponent('Hola, vi la página de clases de coreano en WeLearn. Quiero contarles mi objetivo y conocer la ruta, el tutor, la modalidad y el precio.');
@@ -147,7 +146,7 @@ const FAQS = [
   },
   {
     q: '¿Las clases son en vivo o grabadas?',
-    a: 'Las clases online son en vivo por videollamada. También tienes acceso a videos, ejercicios y podcasts para practicar entre sesiones.',
+    a: 'Las clases online son en vivo por videollamada. También tienes ejercicios de gramática, vocabulario, lectura y escucha para practicar entre sesiones.',
   },
 ];
 
@@ -425,87 +424,11 @@ export default function ClasesDeCoreanoPage() {
           </div>
         </section>
 
-        {/* ══════════════ STEPS — LECCIONES DEL MÉTODO ══════════════ */}
         <section className={s.sectionDark} id="lecciones">
           <div className={s.wrap}>
-            <p className={s.sectionEyebrow}>Método WeLearn · ruta por nivel</p>
-            <h2 className={s.h2}>Empieza a aprender hoy — gratis</h2>
-            <p className={s.sectionSub}>
-              Los primeros 5 pasos del método son completamente gratuitos.
-              Sin registro. Entra, aprende y decide.
-            </p>
-
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-              gap: '0.6rem',
-              marginTop: '1.75rem',
-            }}>
-              {Array.from({ length: 20 }, (_, i) => i + 1).map(step => {
-                const meta = KOREAN_STEPS[step];
-                const free = step <= 5;
-                const label = free ? `Lección ${step}` : `Paso ${step}`;
-                const title = meta?.episodeTitle?.split('·')[0]?.trim() ?? `Paso ${step}`;
-                const sub   = meta?.grammarLabel ?? (free ? 'Gramática' : '');
-                return free ? (
-                  <Link
-                    key={step}
-                    href={`/courses/korean/step/${step}`}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.35rem',
-                      padding: '1rem 1rem 0.9rem',
-                      borderRadius: 12,
-                      border: '1.5px solid rgba(200,32,46,0.55)',
-                      background: 'rgba(200,32,46,0.12)',
-                      backdropFilter: 'blur(12px)',
-                      textDecoration: 'none',
-                      transition: 'border-color .2s, background .2s, transform .2s, box-shadow .2s',
-                      boxShadow: '0 2px 16px rgba(200,32,46,0.08)',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.09em', color: '#f87171' }}>
-                      ▶ {label}
-                    </span>
-                    <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff', lineHeight: 1.3 }}>{title}</span>
-                    {sub && <span style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.62)' }}>{sub}</span>}
-                    <span style={{ fontSize: '0.65rem', marginTop: '0.25rem', color: '#f87171', fontWeight: 600 }}>Gratis →</span>
-                  </Link>
-                ) : (
-                  <div
-                    key={step}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.35rem',
-                      padding: '1rem 1rem 0.9rem',
-                      borderRadius: 12,
-                      border: '1px solid rgba(255,255,255,0.07)',
-                      background: 'rgba(255,255,255,0.04)',
-                      cursor: 'default',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.09em', color: 'rgba(255,255,255,0.68)' }}>
-                      🔒 {label}
-                    </span>
-                    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'rgba(255,255,255,0.55)', lineHeight: 1.3 }}>{title}</span>
-                    {sub && <span style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.68)' }}>{sub}</span>}
-                    <span style={{ fontSize: '0.65rem', marginTop: '0.25rem', color: 'rgba(255,255,255,0.68)', fontWeight: 600 }}>Suscripción</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-              <a
-                href={`https://wa.me/${WA}?text=${WA_FUNDADOR}`}
-                target="_blank" rel="noopener noreferrer"
-                className={s.ghostBtnLight}
-              >
-                Desbloquear todos los pasos → Miembro Fundador
-              </a>
-            </div>
+            <h2 className={s.h2}>Practica coreano por nivel</h2>
+            <p className={s.sectionSub}>Encuentra ejercicios de gramática, vocabulario, escucha y lectura.</p>
+            <Link href="/practica/coreano" className={s.ghostBtnLight}>Ver ejercicios de coreano →</Link>
           </div>
         </section>
 

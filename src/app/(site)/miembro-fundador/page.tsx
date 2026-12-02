@@ -77,7 +77,7 @@ const PERKS = [
   {
     icon: '🌐',
     title: 'Acceso completo al método WeLearn',
-    desc: 'Los 17 pasos del método WeLearn aplicados al coreano. Videos, ejercicios, podcasts y simulacros en formato TOPIK.',
+    desc: 'Practica coreano entre clases con ejercicios de gramática, lectura y escucha, y con simulacros en formato TOPIK.',
   },
   {
     icon: '🏆',

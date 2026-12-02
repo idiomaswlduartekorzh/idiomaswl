@@ -172,84 +172,6 @@ function WordCard({ badge, native, rom, es, idx }: { badge: string; native: stri
   );
 }
 
-/* ─── Available days panel ──────────────────────────────────────────────────── */
-const AVAILABLE_DAYS: { lang: string; slug: string; flag: string; day: number; title: string; desc: string }[] = [
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 1, title: 'Vocabulario fundamental', desc: 'Escuela, casa, libro, agua, amigo — primeras 6 palabras.' },
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 2, title: 'El alfabeto Hangul', desc: 'Bloques silábicos, 6 familias articulatorias, primeras lecturas.' },
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 3, title: 'Cortesía en la cafetería', desc: '안녕하세요, 주세요, 감사합니다 — pide tu primer café en coreano.' },
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 4, title: 'Mercado y números', desc: 'Números nativos, 이거/그거/저거, contadores — pide hodduk como un local.' },
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 5, title: 'Pago y despedida', desc: '여기 있습니다, 잘 먹었습니다, 칠천 원, 화장실 — cierra la transacción en el café.' },
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 6, title: 'Campus universitario', desc: 'Presentaciones, 새로 왔어요, 어때요 — conoce gente en la universidad.' },
-  { lang: 'Coreano', slug: 'korean', flag: '🇰🇷', day: 7, title: 'Rutina universitaria', desc: '에서 vs 에, verbos 하다, 좋아해요 — la vida de David en Corea.' },
-];
-
-function AvailableDays() {
-  return (
-    <section style={{ background: 'var(--bg-2)', borderTop: '1px solid var(--line-soft)', borderBottom: '1px solid var(--line-soft)', padding: '3rem 0' }}>
-      <div className="wrap">
-        <div style={{ marginBottom: 24 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent)' }}>
-            DISPONIBLE AHORA
-          </span>
-          <h2 style={{ margin: '6px 0 6px', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink)' }}>
-            Empieza sin crear cuenta
-          </h2>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
-            Los días publicados están abiertos. Accede directo a la lección.
-          </p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
-          {AVAILABLE_DAYS.map(d => (
-            <Link
-              key={`${d.slug}-${d.day}`}
-              href={`/courses/${d.slug}/step/${d.day}`}
-              style={{ textDecoration: 'none' }}
-            >
-              <motion.div
-                whileHover={{ y: -4, transition: { duration: 0.15 } }}
-                style={{
-                  background: 'var(--bg)',
-                  border: '1.5px solid var(--line-soft)',
-                  borderRadius: 14,
-                  padding: '20px 22px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 22 }}>{d.flag}</span>
-                  <span style={{ fontSize: 11, padding: '3px 10px', borderRadius: 100, background: 'var(--bg-2)', color: 'var(--accent)', fontWeight: 700 }}>
-                    Día {d.day}
-                  </span>
-                </div>
-                <div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    {d.lang}
-                  </div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
-                    {d.title}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
-                    {d.desc}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-                  <span style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600 }}>
-                    Ir a la lección →
-                  </span>
-                </div>
-              </motion.div>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ─── Step row ──────────────────────────────────────────────────────────────── */
 function StepRow({ step, index, active, onClick }: { step: typeof STEPS[0]; index: number; active: boolean; onClick: () => void }) {
   return (
@@ -345,10 +267,9 @@ export default function LeccionClient() {
               — sin memorizar reglas, sin aburrirte.
             </p>
 
-            {/* Primary CTA: probar Step 01 ya */}
             <div className="lec-hero__ctas">
-              <Link href="/courses/korean/step/1" className="lec-hero__btn-primary">
-                🇰🇷 Probar el Paso 01 gratis
+              <Link href="/practica/coreano" className="lec-hero__btn-primary">
+                🇰🇷 Practicar coreano
               </Link>
               <button
                 className="lec-hero__btn-ghost"
@@ -378,7 +299,6 @@ export default function LeccionClient() {
         </motion.div>
       </section>
 
-      <AvailableDays />
 
       {/* ── Live demo ─────────────────────────────────────────────────────────── */}
       <section id="lec-demo" className="lec-demo">
@@ -444,8 +364,8 @@ export default function LeccionClient() {
                 ) : (
                   <div className="lec-locked-step">
                     <p className="lec-locked-step__text">{STEPS[activeStep].desc}</p>
-                    <Link href="/courses/korean/step/1" className="lec-locked-step__cta">
-                      Ir a la lección →
+                    <Link href="/practica/coreano" className="lec-locked-step__cta">
+                      Ver ejercicios de coreano →
                     </Link>
                   </div>
                 )}
