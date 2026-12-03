@@ -17,14 +17,7 @@ export default function HablaFrancesA1() {
       todoLabel="Lo logré"
       completionTitle="¡Felicitaciones! Dominas las 15 expresiones."
       completionBody="Ahora úsalas en conversación real — practica con David o Zhanna."
-      phrases={PHRASES.map((p) => ({
-          id: p.id,
-          phrase: p.phrase,
-          phonetic: p.phonetic,
-          es: p.es,
-          note: p.note,
-          category: p.category,
-      }))}
+      phrases={FRENCH_A1_SPEAKING_PHRASES}
       tip={
         <>
           🎯 <strong>Cómo practicar:</strong> Lee la guía fonética → di la frase 3 veces en voz alta → si sonó natural, marca ✓. Si no, deja sin marcar para volver después.
