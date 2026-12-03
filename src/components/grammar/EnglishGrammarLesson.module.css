@@ -20,7 +20,8 @@
   font-size: clamp(1.3rem, 3vw, 2rem);
 }
 
-.placeReference table {
+.placeLesson .placeReference table {
+  width: 100%;
   min-width: 0;
   table-layout: fixed;
   overflow-wrap: break-word;
@@ -30,8 +31,7 @@
   width: 29%;
 }
 
-.placeReference th,
-.placeReference td {
+.placeLesson .placeReference :is(th, td) {
   padding: .65rem clamp(.45rem, 2vw, 1rem);
   vertical-align: top;
 }
