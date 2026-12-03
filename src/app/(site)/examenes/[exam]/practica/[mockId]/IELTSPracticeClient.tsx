@@ -1271,6 +1271,12 @@ export default function IELTSPracticeClient({ exam, mock, practiceSkill, openAiP
             ))}
           </div>
           <div className="exam-pdf-options" aria-label="Student worksheets">
+            {setNumber === 21 && (!practiceSkill || practiceSkill === 'writing') && (
+              <PdfDownloadButton label="Writing Task 1 PDF" generate={async () => {
+                const { generateIeltsWritingTaskOnePdf } = await import('@/lib/pdf/generateExamWorksheetPdf');
+                await generateIeltsWritingTaskOnePdf(mock);
+              }} />
+            )}
             <PdfDownloadButton generate={downloadWorksheetFor(practiceSkill)} label={practiceSkill ? `${SKILL_LABEL[practiceSkill]} PDF` : 'Full practice PDF'} />
             {!practiceSkill && skills.filter(skill => !comingSoonSkills.has(skill)).map(skill => <PdfDownloadButton key={skill} generate={downloadWorksheetFor(skill)} label={`${SKILL_LABEL[skill]} PDF`} compact />)}
           </div>

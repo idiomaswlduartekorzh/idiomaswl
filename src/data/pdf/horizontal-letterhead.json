@@ -1,0 +1,42 @@
+{
+  "designWidth": 794,
+  "designHeight": 1123,
+  "corner": {
+    "x": 8,
+    "y": 6
+  },
+  "logo": {
+    "top": 47,
+    "right": 65,
+    "width": 144
+  },
+  "content": {
+    "side": 65,
+    "top": 140,
+    "footerWidth": 525
+  },
+  "capsules": [
+    [0, 1, 84, 14, 0],
+    [58, 6, 86, 12, 2],
+    [154, 2, 30, 9, 1],
+    [0, 23, 109, 15, 1],
+    [88, 21, 72, 13, 0],
+    [169, 25, 22, 8, 2],
+    [10, 42, 126, 15, 0],
+    [111, 45, 74, 13, 2],
+    [0, 62, 66, 12, 2],
+    [49, 63, 113, 14, 1],
+    [23, 82, 105, 11, 2],
+    [139, 83, 25, 8, 1]
+  ],
+  "palettes": {
+    "portugues": {"top": ["#07583b", "#148354", "#8cc59c"], "bottom": ["#e4a500", "#f5c725", "#ffe183"], "ink": "#172c25", "muted": "#496059", "band": "#edf5ef", "rule": "#9cb2a7"},
+    "ingles": {"top": ["#152e67", "#3157a5", "#a2baea"], "bottom": ["#a51c39", "#d84258", "#f0a4ac"], "band": "#ebf0fa", "rule": "#a0afc5", "ink": "#212a35", "muted": "#495762"},
+    "aleman": {"top": ["#202327", "#4d5156", "#a8abb0"], "bottom": ["#b62231", "#e9a70f", "#ffda6a"], "band": "#eef0ef", "rule": "#a5aba8", "ink": "#212a35", "muted": "#495762"},
+    "frances": {"top": ["#0e3461", "#2d6ba8", "#94bee0"], "bottom": ["#a31931", "#cc4457", "#efabb0"], "band": "#eaf2f8", "rule": "#9eafbe", "ink": "#212a35", "muted": "#495762"},
+    "italiano": {"top": ["#0b503b", "#238760", "#9bcbb1"], "bottom": ["#a32939", "#d64d56", "#efa8a8"], "band": "#eaf4ee", "rule": "#a2b7ac", "ink": "#212a35", "muted": "#495762"},
+    "coreano": {"top": ["#152f64", "#315abb", "#91ade8"], "bottom": ["#a81638", "#d93c55", "#f3a2af"], "band": "#ecf0fa", "rule": "#9faec7", "ink": "#212a35", "muted": "#495762"},
+    "japones": {"top": ["#292731", "#565163", "#b0a7b5"], "bottom": ["#a51136", "#d12953", "#f092a9"], "band": "#f1edf3", "rule": "#aba5b5", "ink": "#212a35", "muted": "#495762"},
+    "ruso": {"top": ["#182f74", "#365dba", "#98b3ed"], "bottom": ["#a7202d", "#d4484f", "#f1a8aa"], "band": "#ecf0fa", "rule": "#a2b0cb", "ink": "#212a35", "muted": "#495762"}
+  }
+}

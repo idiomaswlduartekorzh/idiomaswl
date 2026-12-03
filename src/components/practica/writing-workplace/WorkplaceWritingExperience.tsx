@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import PdfDownloadButton from '@/components/practica/PdfDownloadButton'
 import { WRITING_UI, type WritingLevel, type WritingLocale } from '@/data/practica/writing-workplace-ui'
 import styles from './WorkplaceWritingExperience.module.css'
 
@@ -173,6 +174,12 @@ export default function WorkplaceWritingExperience({ language = 'en', level, cas
               <p className={styles.kicker}>{current.areaLabel ?? current.area} · {ui.yourRole}: {current.role}</p>
               <h1>{current.title}</h1>
               <p>{current.teaser}</p>
+              {language === 'it' && level === 'B2' && current.id === 'foto-evento-citta-errata' && (
+                <PdfDownloadButton label="Scarica la scheda PDF" generate={async () => {
+                  const { generateItalianWritingPdf } = await import('@/lib/pdf/featuredPracticePdf')
+                  await generateItalianWritingPdf(current)
+                }} />
+              )}
             </header>
             <ol className={styles.progress} aria-label={ui.caseSteps}>
               {stages.map((item, index) => {

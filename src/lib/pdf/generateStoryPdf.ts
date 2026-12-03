@@ -9,6 +9,7 @@ import { WELEARN_PDF_BASE_URL } from '@/lib/welearn-pdf-standards'
 
 export async function generateStoryPdf(historia: Historia) {
   const idioma = historia.lang
+  const grandfather = historia.slug === 'the-grandfathers-ledger'
   if (!canRenderPdf(idioma)) {
     throw new Error(
       `Todavía no se pueden generar PDF en ${idiomaLabel(idioma)}: hace falta incrustar una fuente con su alfabeto.`
@@ -16,6 +17,8 @@ export async function generateStoryPdf(historia: Historia) {
   }
 
   const api = await createBrandedDoc({
+    language: idioma,
+    letterhead: grandfather ? 'horizontal' : undefined,
     levelLabel: `${idiomaLabel(idioma)} ${historia.level}`,
     skillLabel: 'Historias',
     title: historia.title,
@@ -62,6 +65,12 @@ export async function generateStoryPdf(historia: Historia) {
   // ---- voces ----
   historia.voices.forEach((voice) => {
     heading(`La versión de ${voice.name} (${voice.role})`, { size: 11.5, gapTop: 6 })
+    if (grandfather && voice.audioSrc?.startsWith(`/audio/historias/${idioma}/${historia.slug}/`)) {
+      ensure(8)
+      F('bold').setTextColor(...api.palette.NAVY).setFontSize(9)
+      doc.textWithLink('Listen to the original voice note', M, state.y, { url: `${WELEARN_PDF_BASE_URL}${voice.audioSrc}` })
+      state.y += 6
+    }
     paragraph(
       'En la web esto es una nota de voz. Aquí va transcrita: léela sabiendo que es su versión, no la verdad.',
       { size: 8.6, color: GRAY, style: 'italic', gap: 2.5 }

@@ -1654,6 +1654,9 @@ export default function LanguagePracticeClient({
   }));
   const totalAnswered = Object.values(progressMap).reduce((a, p) => a + p.done, 0);
   const totalQs = Object.values(progressMap).reduce((a, p) => a + p.total, 0);
+  const celpePrintSection = exam.slug === 'celpe-bras' && mock.id === 'set-2'
+    ? mock.sections.find(section => section.part === 3 && section.passage)
+    : undefined;
   const goetheWorksheetLayout = exam.slug === 'goethe' && /^(?:a2|b1)-(?:[1-9]|10)$/.test(mock.id);
   const goetheSkill = focusedPractice?.skill ?? activeSkill;
   const goetheSkillLabel = GOETHE_SKILL_LABEL[goetheSkill] ?? goetheSkill;
@@ -1821,6 +1824,12 @@ export default function LanguagePracticeClient({
               Comenzar práctica
             </button>
             {goetheWorksheetLayout ? <PdfDownloadButton generate={downloadGoetheWorksheet} label={goetheCurrentPdfLabel} /> : null}
+            {celpePrintSection && (
+              <PdfDownloadButton label="Tarefa 3 · PDF" generate={async () => {
+                const { generateCelpeTaskPdf } = await import('@/lib/pdf/featuredPracticePdf');
+                await generateCelpeTaskPdf(celpePrintSection, mock.id);
+              }} />
+            )}
             {goetheWorksheetLayout && focusedPractice?.part && goetheFullSkillMock ? <PdfDownloadButton generate={downloadGoetheFullSkillWorksheet} label={`Descargar ${goetheSkillLabel} completo`} /> : null}
           </div>
           <Link href={focusedPractice ? `/practica/goethe/${focusedPractice.level.toLowerCase()}/${focusedPractice.skill}` : `/examenes/${exam.slug}`} className="btn btn-ghost btn-sm" style={{ marginTop: '0.5rem' }}>
