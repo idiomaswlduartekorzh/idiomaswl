@@ -5,6 +5,31 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Primer lote de fichas WeLearn — 3 de diciembre de 2026
+
+- Trabajo `codex/welearn-pdf-lote-1`, responsable Codex. Estado
+  `DESPLEGADO`. Base privada `517ebf458`, integrada hasta `131ba381e`.
+  Los [PR #2](https://github.com/welearninstitute-cloud/idiomaswl/pull/2)
+  y [PR #3](https://github.com/welearninstitute-cloud/idiomaswl/pull/3)
+  llevaron el lote y sus accesos a `main@19bf96615` de la copia pública.
+  Sin migraciones, variables ni dependencias nuevas.
+- Alcance. IELTS Writing Task 1 y cuadernillo del set 21, TOEFL 1,
+  Celpe-Bras 2, la historia *The Grandfather's Ledger*, gramática
+  japonesa A1, habla francesa A1, escritura italiana B2 y dictado
+  portugués A1. Los cambios compartidos tocan el membrete, el generador
+  de hojas de examen y la ruta de materiales protegidos.
+  [Estado de los descargables](pdf-descargables-estado.md).
+- Validación. Pasaron el catálogo, los contratos de los exámenes y el
+  dictado, TypeScript, la compilación completa y la generación de las
+  ocho fichas A4. Se verificaron localmente las respuestas de acceso y
+  la generación del PDF de números para una sesión autorizada de prueba.
+- Producción. El [despliegue de Vercel](https://vercel.com/idiomaswl/idiomaswl/BbCat1MQi4jKDZNsrpcEt6CSQcHH)
+  sirve `www.idiomaswl.com`. Se verificaron las ocho rutas, los controles
+  de descarga, los dos audios de la historia, el cuadernillo IELTS en su
+  URL original y el bloqueo de descargas protegidas sin sesión.
+  La rama `archive/pre-welearn-pdf-lote-1-20261203` conserva las bases
+  anteriores en los dos repositorios.
+
 ## Matecraft: respuesta visual y variedad de mates — 1 de diciembre de 2026
 
 - Trabajo `matecraft-feedback-mates-20261201`, responsable Codex. Estado
