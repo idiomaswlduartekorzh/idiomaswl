@@ -1280,7 +1280,14 @@ export default function Toefl2026PracticeClient({ exam, mock }: { exam: Exam; mo
     return (
       <div className="prac-shell exam-unified" data-exam="toefl"><style>{T26_CSS}</style>
         <Results mock={gradedMock ?? mock} exam={exam} ans={ans} wordScores={wordScores} readingScore={readingScore} listeningScore={listeningScore} buildScore={buildScore} capturedSpeakingCount={Object.keys(recordings).length} receipt={receipt} basicScore={basicScore} access={resultAccess} onAccessUnlocked={() => setResultAccess({ unlocked: true })} onRetry={handleRetry} />
-        <div className="exam-pdf-options"><PdfDownloadButton generate={downloadWorksheet} label="Full practice PDF" />{(['reading', 'listening', 'writing', 'speaking'] as const).map(skill => <PdfDownloadButton key={skill} generate={downloadSkillWorksheet(skill)} label={`${skill[0].toUpperCase()}${skill.slice(1)} PDF`} compact />)}</div>
+        <div className="exam-pdf-options">
+          {mock.id === 'set-1' && (
+            <PdfDownloadButton label="Read in Daily Life PDF" generate={async () => {
+              const { generateToeflBookshopPdf } = await import('@/lib/pdf/generateExamWorksheetPdf');
+              await generateToeflBookshopPdf(mock);
+            }} />
+          )}
+          <PdfDownloadButton generate={downloadWorksheet} label="Full practice PDF" />{(['reading', 'listening', 'writing', 'speaking'] as const).map(skill => <PdfDownloadButton key={skill} generate={downloadSkillWorksheet(skill)} label={`${skill[0].toUpperCase()}${skill.slice(1)} PDF`} compact />)}</div>
       </div>
     );
   }

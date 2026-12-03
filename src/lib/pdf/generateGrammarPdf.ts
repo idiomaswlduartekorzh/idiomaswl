@@ -45,6 +45,8 @@ export async function generateGrammarPdf(topic: GrammarTopic, idioma: string, ni
 
   const url = `${WELEARN_PDF_BASE_URL}/practica/${idioma}/${nivel}/gramatica/${topic.slug}`
   const api = await createBrandedDoc({
+    language: idioma,
+    letterhead: idioma === 'japones' && topic.slug === 'particula-wa-ga' ? 'horizontal' : undefined,
     levelLabel: levelLabel(idioma, nivel),
     skillLabel: 'Gramática',
     title: topic.title,
@@ -66,7 +68,7 @@ export async function generateGrammarPdf(topic: GrammarTopic, idioma: string, ni
       body: body.map((r) => r.map((c) => S(c))),
       margin: tableMargin,
       styles: { font: familia, fontSize: 8.8, cellPadding: 2, textColor: INK, lineColor: SOFT, lineWidth: 0.1, overflow: 'linebreak' },
-      headStyles: { font: familia, fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold' },
+      headStyles: { font: familia, fillColor: api.palette.NAVY, textColor: [255, 255, 255], fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [248, 249, 252] },
       columnStyles,
     })
@@ -105,6 +107,7 @@ export async function generateGrammarPdf(topic: GrammarTopic, idioma: string, ni
   }
 
   if (topic.guide.table?.length > 1) {
+    if (idioma === 'japones' && topic.slug === 'particula-wa-ga') ensure(58)
     heading('Tabla de referencia')
     const [head, ...rows] = topic.guide.table
     table(head, rows)
@@ -142,7 +145,7 @@ export async function generateGrammarPdf(topic: GrammarTopic, idioma: string, ni
 
   // ---- hoja de trabajo ----
   doc.addPage()
-  state.y = 40
+  state.y = tableMargin.top
   title('Practica', 'Hoja de trabajo · imprime y resuelve')
   paragraph(
     'Los ejercicios son los mismos de la página, con los huecos vacíos. Las soluciones están al final, para que primero lo intentes.',

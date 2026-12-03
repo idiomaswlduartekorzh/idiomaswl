@@ -1,5 +1,7 @@
 'use client'
 
+import PdfDownloadButton from '@/components/practica/PdfDownloadButton'
+
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { SKILL_ACCENT } from '@/data/practica/skill-accents'
@@ -140,6 +142,12 @@ export default function SpeakingPractice({
           <p className="wlp-eyebrow">{eyebrow}</p>
           <h1>{title}</h1>
           <p className="wlp-hero-lead">{lead}</p>
+          {hubHref === '/practica/frances/a1' && phrases.some(phrase => phrase.id === 15 && phrase.phrase === 'Au revoir!') && (
+            <PdfDownloadButton label="Descargar ficha de habla" generate={async () => {
+              const { generateFrenchSpeakingPdf } = await import('@/lib/pdf/featuredPracticePdf')
+              await generateFrenchSpeakingPdf(phrases)
+            }} />
+          )}
         </header>
 
         {extraPractice ? <div className={s.extraPractice}>{extraPractice}</div> : null}

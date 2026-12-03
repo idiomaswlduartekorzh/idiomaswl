@@ -132,3 +132,20 @@ python3 scripts/generate-clock-materials.py
   los ocho idiomas: en cuanto haya catálogo, sale solo.
 - La lección `japones/b1/you-ni-naru-b1` compara con el coreano y ese ejemplo no
   se imprime. Se arregla escribiendo el coreano transcrito en letras latinas.
+
+## Primer lote del membrete horizontal
+
+Los PDF nuevos de portugués y la ficha de Celpe-Bras usan el perfil verde y amarillo.
+El perfil del primer lote se activa en el Writing Task 1 del IELTS 21, el Read in
+Daily Life del TOEFL 1, The Grandfather’s Ledger, la ficha japonesa de は y が,
+la ficha de habla de francés A1 y el caso de escritura italiano B2
+`foto-evento-citta-errata`. La ficha de Celpe-Bras toma solo la Tarefa 3 del
+simulacro 2, un texto y consigna originales. Las fichas de alumno se generan
+desde los datos de práctica mediante el control de acceso existente.
+
+El cuadernillo público de candidato IELTS 21 conserva su URL, sus 21 páginas
+y el contenido de cada una. Los paquetes privados de examen quedan fuera de
+este lote. El cuaderno de dictado portugués conserva la URL autenticada,
+usa las seis rondas de la lección y se genera sin guardar otro binario.
+Las fichas llevan un vínculo a la práctica. El curso completo y el gabarito
+de números conservan sus documentos existentes.

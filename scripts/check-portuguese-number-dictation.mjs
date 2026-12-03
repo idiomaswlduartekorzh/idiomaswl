@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict'
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PORTUGUESE_NUMBER_DICTATION_SETS, portugueseNumberWords } from '../src/data/practica/portuguese-number-dictation.ts'
 
@@ -9,7 +9,6 @@ const root = resolve(import.meta.dirname, '..')
 const pdfDirectory = resolve(root, 'private/site-materials/portugues-a1/grammar')
 const pdfs = [
   'idiomaswl-numeros-ditado-a1.pdf',
-  'idiomaswl-numeros-ditado-a1-exercicios.pdf',
   'idiomaswl-numeros-ditado-a1-gabarito.pdf',
 ]
 
@@ -29,4 +28,11 @@ for (const name of pdfs) {
   assert.ok(statSync(pdf).size > 50_000, `PDF is missing or too small: ${pdf}`)
 }
 
-console.log('Portuguese number lesson verified: 6 audios, 120 answers and 3 printable PDFs.')
+const route = readFileSync(resolve(root, 'src/app/api/site-materials/[...path]/route.ts'), 'utf8')
+const workbook = readFileSync(resolve(root, 'src/lib/pdf/portugueseNumbersWorksheet.ts'), 'utf8')
+const workbookPath = 'portugues-a1/grammar/idiomaswl-numeros-ditado-a1-exercicios.pdf'
+assert.ok(workbook.includes(workbookPath), 'The new workbook must preserve its existing URL')
+assert.ok(route.indexOf('await hasMaterialDownloadAccess') < route.indexOf('await portugueseNumbersWorksheet'), 'Generating a workbook must require material access')
+assert.ok(workbook.includes('PORTUGUESE_NUMBER_DICTATION_SETS.forEach'), 'The workbook must follow the original dictation sets')
+
+console.log('Portuguese number lesson verified: 6 audios, 120 answers and 3 printable downloads.')
