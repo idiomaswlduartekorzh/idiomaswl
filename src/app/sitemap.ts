@@ -6,7 +6,7 @@ import { SAT_GUIDE_SLUGS } from '@/data/satGuides';
 import { grammarRegistry } from '@/data/grammar/registry';
 import { EXAM_PRACTICE_ROUTES } from '@/data/practica-exams/seo-catalog';
 import { publishedReadingExercises } from '@/lib/reading/catalog';
-import { readingAlternates, readingExerciseLocalePaths } from '@/lib/reading/routes';
+import { readingAlternates, readingExerciseLocalePaths, readingHubLocalePaths } from '@/lib/reading/routes';
 import { SIMULACROS } from '@/data/mocks/icfes-simulacros';
 import { GUIDED_MOCK_IDS, GUIDED_WORKBOOK_IDS } from '@/data/icfes/guided-registry';
 import { getVocabLevels } from '@/data/practica/vocabulario/registry';
@@ -59,6 +59,9 @@ const PUBLISHED_EXAM_PRACTICE_ROUTES = EXAM_PRACTICE_ROUTES.filter((route) => ro
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const publishedReadings = publishedReadingExercises();
+  const readingHubs = new Set(publishedReadings.flatMap(({ language, level, tutorLocales }) =>
+    readingHubLocalePaths(tutorLocales, language, level.cefr).map(({ path }) => path)
+  ));
 
   return [
     // ── Core pages ─────────────────────────────────────────────────────────────
@@ -306,13 +309,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         alternates,
       }));
     }),
-    // Los hubs ingleses solo existen para los tres niveles que realmente tienen lecturas
-    // publicadas. Se derivan del mismo catálogo para no volver a fabricar 404 por idioma.
-    ...[...new Set(publishedReadings.flatMap((exercise) =>
-      readingExerciseLocalePaths(exercise)
-        .filter(({ locale }) => locale === 'en')
-        .map(({ path }) => path.replace(/\/[^/]+$/, ''))
-    ))].map((path) => ({
+    ...[...readingHubs].map((path) => ({
       url: `${BASE}${path}`,
       changeFrequency: 'monthly' as const,
       priority: 0.68,

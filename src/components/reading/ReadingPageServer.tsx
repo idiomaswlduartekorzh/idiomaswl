@@ -73,7 +73,9 @@ export function buildHubMetadata(locale: TutorLocale, language: ReadingLanguage,
   const languageName = LANGUAGE_NAMES[displayLocale][language]
   const canonical = readingHubPath(locale, language, level)
   const availableLocales = (['es', 'en'] as const).filter(
-    (candidate) => findReadingHubExercises(candidate, language, level).length > 0
+    (candidate) => findReadingHubExercises(candidate, language, level).some(
+      (exercise) => exercise.status === 'published' && exercise.seo.indexable
+    )
   )
   const languages = readingAlternates(readingHubLocalePaths(availableLocales, language, level))
   const indexable = exercises.some((exercise) => exercise.status === 'published' && exercise.seo.indexable)

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { validateReadingExercise } from '../scripts/lib/reading-content-validator.mjs'
+import { readingAlternates, readingExerciseLocalePaths, readingExercisePath, readingHubLocalePaths } from '../src/lib/reading/routes.ts'
 
 const fixture = JSON.parse(await readFile(new URL('../src/data/reading/exercises/en-a1-my-morning-at-the-cafe.json', import.meta.url), 'utf8'))
 const koreanFixture = JSON.parse(await readFile(new URL('../src/data/reading/exercises/ko-a1-cafe-order.json', import.meta.url), 'utf8'))
@@ -36,6 +37,26 @@ test('the A1 pilot satisfies structural and leveling preflight checks', () => {
 test('the owner-approved advanced reading passes its publication contract', () => {
   assert.equal(advancedPublished.status, 'published')
   assert.deepEqual(validateReadingExercise(advancedPublished), [])
+})
+
+test('advanced Reading links and locale metadata use the final English interface', () => {
+  const hub = '/en/practice/english/b2/reading'
+  const lesson = `${hub}/a-library-of-things`
+  assert.equal(readingExercisePath('es', 'en', 'B2', advancedPublished.slug), lesson)
+  assert.deepEqual(readingHubLocalePaths(['es', 'en'], 'en', 'B2'), [{ locale: 'en', path: hub }])
+  const paths = readingExerciseLocalePaths(advancedPublished)
+  assert.deepEqual(paths, [{ locale: 'en', path: lesson }])
+  assert.deepEqual(readingAlternates(paths), { en: lesson, 'x-default': lesson })
+})
+
+test('beginner Reading still advertises the available tutor interfaces', () => {
+  assert.deepEqual(readingHubLocalePaths(['es', 'en'], 'en', 'A1'), [
+    { locale: 'es', path: '/practica/ingles/a1/lectura' },
+    { locale: 'en', path: '/en/practice/english/a1/reading' },
+  ])
+  assert.deepEqual(readingHubLocalePaths(['es'], 'ko', 'A1'), [
+    { locale: 'es', path: '/practica/coreano/a1/lectura' },
+  ])
 })
 
 test('publication is blocked while requested human changes await final approval', () => {
