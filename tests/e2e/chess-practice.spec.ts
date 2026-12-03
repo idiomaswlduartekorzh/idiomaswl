@@ -43,24 +43,21 @@ test('the menu teaches an Italian and a Caro-Kann response, then returns to puzz
   await expect(page.locator('#routeList button').first()).toBeVisible();
 
   await page.locator('[data-mode="opening"]').click();
-  await expect(page.locator('#openingList button')).toHaveCount(7);
+  await expect(page.locator('#openingList button')).toHaveCount(2);
+  await page.locator('#openingReply2').selectOption('Nf6');
   await page.locator('#openingPicker').selectOption('italian-two-knights-attack');
   await expect(page.locator('#puzzleTitle')).toHaveText('Two Knights: attack f7');
+  await page.locator('#openingReply2').selectOption('Bc5');
   await page.locator('[data-opening="italian-quiet"]').click();
-  await playLine(page, ['e2e4', 'g1f3', 'f1c4', 'c2c3', 'd2d3', 'e1g1', 'f1e1']);
+  await playLine(page, ['c2c3', 'd2d3', 'e1g1', 'f1e1']);
 
   await page.locator('[data-family="caro"]').click();
-  await expect(page.locator('#openingList button')).toHaveCount(8);
   await page.locator('#openingPicker').selectOption('caro-advance');
-  await playLine(page, ['c7c6', 'd7d5', 'c8f5', 'e7e6', 'c6c5', 'b8c6']);
-  await expect(page.locator('#openingStatus')).toContainText('1 of 8');
+  await playLine(page, ['c8f5', 'e7e6', 'c6c5', 'b8c6']);
+  await expect(page.locator('#openingStatus')).toContainText('1 of 15');
 
+  await page.locator('#openingReply1').selectOption('exd5');
   await page.locator('#openingPicker').selectOption('caro-exchange');
-  for (const code of ['c7c6', 'd7d5']) {
-    await page.waitForFunction(expected => [...document.querySelectorAll<HTMLOptionElement>('#moveSelect option')].some(option => option.value === expected), code);
-    await page.locator('#moveSelect').selectOption(code);
-    await page.locator('#playMoveBtn').click();
-  }
   await page.waitForFunction(() => [...document.querySelectorAll<HTMLOptionElement>('#moveSelect option')].some(option => option.value === 'c6d5'));
   await page.locator('#board svg rect.square[data-square="c6"]').click();
   await expect(page.locator('#boardOverlay .selected-square')).toHaveCount(1);
@@ -71,6 +68,43 @@ test('the menu teaches an Italian and a Caro-Kann response, then returns to puzz
   await expect(page.locator('#puzzleTitle')).toContainText('Fork');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test('the response explorer opens the Petrov position and shows a playable plan before guessing', async ({ page }) => {
+  await page.goto(route);
+  await page.locator('[data-mode="opening"]').click();
+  await expect(page.locator('#openingReply0 > option')).toHaveCount(10);
+  await page.locator('#openingReply1').selectOption('Nf6');
+  await page.locator('#openingPicker').selectOption('italian-petrov-bc4-d3');
+  await expect(page.locator('#openingDecision')).toContainText('Play d3');
+  await expect(page.locator('#openingRisk')).toContainText('…d5');
+  await expect(page.locator('#openingArrows .recommendation')).toHaveAttribute('data-move', 'd2d3');
+  await expect(page.locator('#openingArrows .warning')).toHaveAttribute('data-move', 'd7d5');
+  await page.getByRole('button', {name: /Nc3.*Boden/}).click();
+  await expect(page.locator('#openingArrows .recommendation')).toHaveAttribute('data-move', 'b1c3');
+  await page.locator('#openingGuideToggle').click();
+  await expect(page.locator('#openingArrows line')).toHaveCount(0);
+  await page.locator('#hintBtn').click();
+  await expect(page.locator('#openingArrows .recommendation')).toHaveAttribute('data-move', 'b1c3');
+
+  await page.locator('#openingSampleFile').setInputFiles({
+    name: 'opening-sample.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      label: 'Test sample', period: 'Dec 2026', games: 8,
+      positions: {
+        e4: {total: 8, moves: {e5: 6, c6: 2}},
+        'e4 e5 Nf3': {total: 6, moves: {Nf6: 4, Nc6: 2}},
+        'e4 e5 Nf3 Nf6 Bc4': {total: 4, moves: {Nxe4: 3, Nc6: 1}},
+      },
+    })),
+  });
+  await expect(page.locator('#openingFrequency')).toContainText('3 of 4');
+  await page.reload();
+  await expect(page.locator('#openingFrequency')).toContainText('3 of 4');
+  await page.getByText('Use your own game sample', { exact: true }).click();
+  await page.locator('#openingSampleClear').click();
+  await expect(page.locator('#openingSourceLabel')).toContainText('Lichess');
 });
 
 test('gambit practice filters by level, plays both sides, and remembers progress', async ({ page }) => {
@@ -110,7 +144,7 @@ test('gambit practice filters by level, plays both sides, and remembers progress
   await expect(page.locator('[data-gambit-level="advanced"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-family="benko"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-mode="opening"]').click();
-  await expect(page.locator('#openingList button')).toHaveCount(7);
+  await expect(page.locator('#openingList button')).toHaveCount(2);
   await page.locator('[data-mode="gambit"]').click();
   await expect(page.locator('[data-family="benko"]')).toHaveAttribute('aria-pressed', 'true');
   await page.setViewportSize({ width: 320, height: 568 });
@@ -154,6 +188,7 @@ test('narrow phones keep the mode cards and move controls readable', async ({ pa
 
   await trainer.locator('[data-mode="opening"]').click();
   await trainer.locator('[data-family="caro"]').click();
+  await trainer.locator('#openingReply1').selectOption('f3');
   await trainer.locator('[data-opening="caro-fantasy"]').click();
   await expect(trainer.locator('#puzzleTitle')).toHaveText('Fantasy Variation');
   await expect.poll(() => page.locator('iframe').evaluate(element => {

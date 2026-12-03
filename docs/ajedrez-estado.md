@@ -145,3 +145,31 @@ Kids a 320 px, sin errores de página ni desbordamiento horizontal.
   de Next se comprobó a 320 y 1440 px en los tres motores. En WebKit local se
   retiró temporalmente la directiva HTTPS del servidor de desarrollo HTTP;
   dicha directiva es apropiada en producción HTTPS.
+- El 2 de diciembre se ajustaron localmente las explicaciones del Gambito de
+  Dama rehusado, Budapest, Rey, Fried Liver, Stafford, Leonhardt y Benko. Las
+  pistas describen la presión sobre d5, la columna semiabierta y el ataque a la
+  descubierta del Leonhardt. La revisión se guardó en
+  `codex/matecraft-local-review` y la publicación quedó en pausa.
+
+## Explorador de respuestas y guía en el tablero — 3 de diciembre de 2026
+
+- Aperturas ofrece 44 variantes. El repertorio de blancas cubre las diez
+  primeras respuestas de negras a `1.e4`, distingue cuándo se llega a la
+  Italiana y ofrece planes concretos para Petrov, Philidor, Escandinava,
+  Siciliana, Francesa y otras defensas. Con Caro-Kann se elige la segunda
+  jugada rival o su continuación tras `2.d4 d5`.
+- Las variantes parten de la decisión clave. Una flecha verde indica la
+  jugada del plan y, en posiciones seleccionadas, una flecha roja discontinua
+  identifica una idea rival. La guía explica el objetivo y los riesgos, permite
+  cambiar de plan desde una posición compartida y se puede ocultar.
+- Los porcentajes públicos usan 50.000 partidas estándar puntuadas de la
+  [base abierta de Lichess](https://database.lichess.org/). La muestra contiene
+  las primeras partidas elegibles del archivo de noviembre de 2026, jugadas
+  entre las 00:00 y las 01:52 UTC del 1 de noviembre, con ritmos blitz o rapid
+  y ambos jugadores entre 1000 y 1799. Los denominadores son específicos
+  del orden de jugadas. La muestra personal se importa como JSON al navegador.
+- Las 44 líneas pasaron la validación SAN estricta y los siete casos de lógica
+  pasaron. Los diez recorridos de ajedrez en Chrome verificaron las nuevas
+  opciones y las regresiones de mates, animaciones y gambitos. También se
+  comprobó el archivo personal y la interfaz a 320, 390, 768 y 1440 px.
+  El trabajo quedó en la rama local `codex/matecraft-local-review`.

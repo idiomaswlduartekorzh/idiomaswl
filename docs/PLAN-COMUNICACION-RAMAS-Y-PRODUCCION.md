@@ -389,7 +389,8 @@ Fecha de corte: 25 de agosto de 2026.
 
 - Trabajo `matecraft-gambit-training-20261201`, responsable Codex; rama
   `codex/matecraft-gambit-training-20261201`, nacida de `main@e61ff5168`.
-  Estado `EN_VALIDACION` hasta integrar, desplegar y comprobar producción.
+  Integrada en `main@517ebf458` mediante el PR #89. Publicación en pausa
+  por instrucción del usuario.
 - Alcance: quinto modo con nueve familias y 20 variantes guiadas, tres niveles,
   blancas y negras, progreso independiente y notas que distinguen el ataque
   Fried Liver y los nombres Portsmouth/Smirnov/Ígor y Leonhardt/Lionheart.
@@ -397,6 +398,19 @@ Fecha de corte: 25 de agosto de 2026.
 - Validación local: legalidad de las 20 líneas, recorrido completo de todas en
   Chrome, nueve E2E de ajedrez y revisión de 320, 390, 768 y 1440 px en Chrome,
   Firefox y WebKit. [Estado técnico](ajedrez-estado.md).
+- El 2 de diciembre se corrigieron pistas en la rama local
+  `codex/matecraft-local-review`. Pasaron las seis pruebas de ajedrez y se
+  completaron en Chrome móvil el Gambito de Dama rehusado y el Leonhardt
+  con las pistas actualizadas.
+- El 3 de diciembre, la misma rama local incorporó un explorador por respuesta
+  rival, 44 líneas de Italiana y Caro-Kann con flechas y riesgos, y una muestra
+  pública con importación opcional de recuentos personales. Pasaron 10 pruebas
+  de navegador en Chrome, siete pruebas de lógica y el catálogo protegido.
+  El recorrido de la Italiana también se probó en Safari. Publicación
+  autorizada desde la rama `codex/matecraft-aperturas-produccion-20261203`
+  sobre `main@7f83da7bd` de la copia pública de despliegue, siguiendo el
+  flujo de los PR #2 y #3. Estado `EN_VALIDACION`.
+  [Estado técnico](ajedrez-estado.md).
 
 ## Preparación con tutor desde Exámenes — 24 de noviembre de 2026
 

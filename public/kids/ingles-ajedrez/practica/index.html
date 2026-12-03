@@ -52,6 +52,23 @@
     .opening-picker { display:flex; align-items:center; gap:10px; margin-top:13px; }
     .opening-picker label { font-weight:750; white-space:nowrap; }
     .opening-picker select { width:min(100%,520px); min-width:0; border:1px solid #a9c7b4; border-radius:9px; background:white; color:var(--ink); padding:9px 11px; }
+    .opening-board-link { flex:none; border:0; border-radius:9px; background:var(--lime); color:var(--forest); padding:9px 12px; font-weight:800; }
+    .opening-board-link:hover { background:#e6f8af; }
+    .opening-explorer { border-top:1px solid #6f9785; padding-top:12px; }
+    .opening-explorer > h3 { margin:0 0 8px; font-size:1rem; }
+    .reply-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:10px; }
+    .reply-step { display:grid; align-content:start; gap:4px; min-width:0; }
+    .reply-step label { font-size:.88rem; font-weight:750; }
+    .reply-step select { width:100%; min-width:0; padding:9px; border:1px solid #a9c7b4; border-radius:9px; background:white; color:var(--ink); }
+    .opening-intro .reply-step p { font-size:.81rem; }
+    .opening-explorer details { margin-top:9px; }
+    .opening-explorer summary { width:fit-content; cursor:pointer; color:#e8f3e9; font-size:.87rem; }
+    .opening-explorer details[open] > :not(summary) { margin-top:7px; }
+    .opening-explorer a { color:var(--lime); }
+    .opening-explorer input { display:block; width:100%; max-width:420px; color:white; font:inherit; font-size:.88rem; }
+    .opening-explorer input::file-selector-button { padding:5px 8px; border:0; border-radius:6px; cursor:pointer; }
+    .sample-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .sample-actions button { border:1px solid #abc4b5; border-radius:7px; padding:5px 8px; background:none; color:white; font-size:.85rem; }
     .progress-track { height:7px; width:min(100%,480px); margin-top:10px; border-radius:99px; background:#3d6655; }
     .progress-track i { display:block; height:100%; width:0; border-radius:inherit; background:var(--lime); }
     .elo-picker { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; }
@@ -90,10 +107,22 @@
     .move-guide.capture::after { width:72%; height:72%; background:rgba(217,110,84,.16); border:3px solid #d96e54; box-shadow:0 0 0 2px rgba(255,250,240,.72),0 2px 5px rgba(74,33,23,.25); }
     .lesson h3 { font-size:1.2rem; line-height:1.25; margin:6px 0; }
     .lesson p { color:var(--muted); margin:0 0 14px; }
+    .opening-coach { display:grid; gap:8px; padding:12px; margin:0 0 12px; border:1px solid #9fbd9e; border-radius:11px; background:#f0f7ed; }
+    .opening-coach p { margin:0; font-size:.92rem; }
+    .opening-coach strong { color:var(--forest); }
+    .opening-coach .coach-risk strong { color:#872b27; }
+    .coach-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .coach-actions button { background:white; border:1px solid #9fbd9e; color:var(--forest); border-radius:8px; padding:6px 9px; font:inherit; font-size:.85rem; font-weight:750; }
+    .coach-actions button[aria-pressed=true] { background:#dcefd7; }
+    .coaching-arrows { position:absolute; top:4%; left:4%; width:92%; height:92%; z-index:5; pointer-events:none; }
+    .coaching-arrows line { opacity:.94; stroke-width:.15; stroke-linecap:round; }
+    .coaching-arrows .recommendation { stroke:#176c42; }
+    .coaching-arrows .warning { stroke:#a32925; stroke-dasharray:.16 .10; }
     .prompt { border:1px solid #e4dcc9; border-radius:11px; background:#f8f3e9; padding:11px; margin-bottom:12px; }
     .prompt strong, .prompt span { display:block; }
     .prompt span { color:#685f51; font-size:.91rem; margin-top:4px; }
     .feedback { min-height:48px; color:var(--muted); margin:0 0 10px; }
+    [data-practice-mode="opening"] .feedback { min-height:0; }
     .feedback.ok { color:var(--forest); font-weight:750; }
     .feedback.bad { color:var(--red); font-weight:750; }
     .hint, .exercise-actions button, .play-move { border:1px solid var(--line); border-radius:9px; color:var(--forest); background:var(--card); padding:9px 11px; font-weight:700; }
@@ -145,6 +174,7 @@
       .move-input { display:grid; grid-template-columns:minmax(0,1fr); }
       .move-input select, .play-move { width:100%; }
     }
+    @media(max-width:600px) { .opening-board-link { width:100%; margin-top:8px; } }
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .toast { transition:none; } .board-frame.correct, .board-frame.wrong, .board-frame.mate, #board use.piece-refuse, #board .unicode-piece.piece-refuse, #board use.king-fall, #board .unicode-piece.king-fall { animation:none; } }
   </style>
 </head>
@@ -180,17 +210,41 @@
       <div class="gambit-levels" id="gambitLevels" role="group" aria-label="Choose gambit level" hidden></div>
       <p class="level-description" id="gambitLevelDescription" hidden></p>
       <div class="family-picker" id="familyPicker" role="group" aria-label="Choose an opening or gambit"></div>
-      <div class="opening-picker"><label for="openingPicker">Variation</label><select id="openingPicker" aria-label="Choose a variation"></select></div>
+      <section class="opening-explorer" id="openingExplorer" aria-labelledby="openingExplorerTitle" hidden>
+        <h3 id="openingExplorerTitle">Choose how your opponent replies</h3>
+        <div class="reply-steps" id="replySteps"></div>
+        <p class="level-description" id="openingSourceLabel"></p>
+        <details>
+          <summary>Where the reply counts come from</summary>
+          <p id="openingSampleSource"></p>
+          <p>Percentages refer to games that reached that exact move order and recorded a reply. <a href="https://database.lichess.org/" target="_blank" rel="noopener noreferrer">Lichess open database</a></p>
+        </details>
+        <details>
+          <summary>Use your own game sample</summary>
+          <p>Load an opening replies JSON file. Your counts stay in this browser.</p>
+          <div class="sample-actions"><input type="file" id="openingSampleFile" accept=".json,application/json" aria-label="Load your opening replies JSON"><button type="button" id="openingSampleClear" hidden>Use public sample</button></div>
+          <p id="openingSampleMessage" role="status"></p>
+        </details>
+      </section>
+      <div class="opening-picker"><label for="openingPicker" id="openingPickerLabel">Variation</label><select id="openingPicker"></select><button class="opening-board-link" id="openingBoardLink" type="button" hidden>Go to board ↓</button></div>
     </section>
     <div class="layout">
-      <section class="card workbench" aria-label="Practice board">
-        <div class="work-head"><div><span class="eyebrow" id="puzzleEyebrow">Setting up the board</span><h2 id="puzzleTitle">Loading your first position</h2><p id="puzzleDescription">Checking the moves now.</p></div><span class="tag" id="difficultyTag">Practice</span></div>
+      <section class="card workbench" id="practiceBoard" aria-label="Practice board">
+        <div class="work-head"><div><span class="eyebrow" id="puzzleEyebrow">Setting up the board</span><h2 id="puzzleTitle" tabindex="-1">Loading your first position</h2><p id="puzzleDescription">Checking the moves now.</p></div><span class="tag" id="difficultyTag">Practice</span></div>
         <div class="board-zone">
-          <div class="board-frame" id="boardFrame"><div id="board" aria-label="Interactive chessboard"><div id="boardPiecesFallback" class="board-pieces-fallback" aria-hidden="true"></div><div id="boardOverlay" class="board-overlay" aria-hidden="true"></div></div></div>
+          <div class="board-frame" id="boardFrame"><div id="board" aria-label="Interactive chessboard"><div id="boardPiecesFallback" class="board-pieces-fallback" aria-hidden="true"></div><div id="boardOverlay" class="board-overlay" aria-hidden="true"></div><svg class="coaching-arrows" viewBox="0 0 8 8" aria-hidden="true" focusable="false"><defs><marker id="guideGreenArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth=".44" markerHeight=".44" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#176c42"/></marker><marker id="guideRedArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth=".44" markerHeight=".44" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#a32925"/></marker></defs><g id="openingArrows"></g></svg></div></div>
           <div class="lesson">
             <span class="eyebrow">Your decision</span><h3 id="lessonTitle">What is the best move?</h3><p id="lessonDescription">Choose a piece and move it to its destination.</p>
             <div class="prompt"><strong id="turnText">Your turn</strong><span id="turnHint">You can also choose a move below the board.</span></div>
             <p class="feedback" id="feedback" role="status" aria-live="polite">Loading…</p>
+            <section class="opening-coach" id="openingCoach" aria-label="Guided opening lesson" hidden>
+              <div class="coach-actions"><button type="button" id="openingGuideToggle" aria-pressed="true">Arrows and hints</button><button type="button" id="openingStart">Replay from move 1</button></div>
+              <p id="openingDecision"></p>
+              <p class="coach-risk" id="openingRisk"></p>
+              <p id="openingArrowLegend" hidden>Green shows your move. The dashed arrow shows a reply to watch.</p>
+              <p id="openingFrequency"></p>
+              <div class="coach-actions" id="openingAlternatives" aria-label="Other plans from this position"></div>
+            </section>
             <button type="button" class="hint" id="hintBtn">Show hint</button>
             <div class="move-line" id="moveLine" aria-label="Move sequence"></div>
             <div class="move-input"><label for="moveSelect">Choose a legal move</label><select id="moveSelect" aria-label="Legal move"></select><button type="button" class="play-move" id="playMoveBtn">Play move</button></div>
@@ -201,7 +255,7 @@
       <aside class="sidebar">
         <section class="card" id="puzzleLibrary"><h3 id="routeTitle">Choose your checkmate level</h3><p id="routeDescription">Start with mate in 1 and move up at your own pace.</p><div class="pool-summary" id="poolSummary">Loading puzzles…</div><div class="route-list" id="routeList"></div></section>
         <section class="card" id="openingLibrary" hidden>
-          <h3 id="repertoireLibraryTitle">Choose an opponent response</h3><p>Pick a variation and play your moves. Your opponent responds automatically.</p>
+          <h3 id="repertoireLibraryTitle">Choose an opponent response</h3><p id="repertoireLibraryDescription">Pick a variation and play your moves. Your opponent responds automatically.</p>
           <div class="opening-status" id="openingStatus"></div><div class="opening-list" id="openingList"></div>
           <p class="opening-note" id="openingNote">Moves use international algebraic notation.</p>
         </section>
@@ -240,7 +294,7 @@
       fit();
     }());
   </script>
-  <script type="module" src="app.js?v=20261201-gambits"></script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20261201-gambits').catch(function(){})})}</script>
+  <script type="module" src="app.js?v=20261203-repertoire"></script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20261203-repertoire').catch(function(){})})}</script>
 </body>
 </html>
