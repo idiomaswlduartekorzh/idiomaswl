@@ -402,6 +402,11 @@ Fecha de corte: 25 de agosto de 2026.
   `codex/matecraft-local-review`. Pasaron las seis pruebas de ajedrez y se
   completaron en Chrome móvil el Gambito de Dama rehusado y el Leonhardt
   con las pistas actualizadas.
+- El 3 de diciembre, la misma rama local incorporó un explorador por respuesta
+  rival, 44 líneas de Italiana y Caro-Kann con flechas y riesgos, y una muestra
+  pública con importación opcional de recuentos personales. Pasaron 10 pruebas
+  de navegador en Chrome, siete pruebas de lógica y el catálogo protegido.
+  El despliegue sigue en pausa. [Estado técnico](ajedrez-estado.md).
 
 ## Preparación con tutor desde Exámenes — 24 de noviembre de 2026
 

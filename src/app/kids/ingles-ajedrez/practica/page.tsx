@@ -34,7 +34,7 @@ export default function ChessPracticePage() {
       <iframe
         className={styles.frame}
         suppressHydrationWarning
-        src="/kids/ingles-ajedrez/practica/index.html?v=20261201-gambits"
+        src="/kids/ingles-ajedrez/practica/index.html?v=20261203-repertoire"
         title="Matecraft checkmates, tactics, openings, and gambits practice"
         allow="fullscreen"
       />

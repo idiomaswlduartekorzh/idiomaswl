@@ -1,6 +1,8 @@
 import { Chess } from './vendor/chess.js/chess.js';
 import { Chessboard, COLOR, BORDER_TYPE, INPUT_EVENT_TYPE } from './vendor/cm-chessboard/src/Chessboard.js';
-import { OPENING_FAMILIES, OPENING_LINES } from './openings.js';
+import { OPENING_FAMILIES, OPENING_LINES } from './openings.js?v=20261203';
+import { followsOpeningPrefix, normalizeOpeningSample, openingGuide, openingReplySteps, replyCount } from './opening-replies.js';
+import { PUBLIC_OPENING_SAMPLE } from './opening-stats.js';
 import { GAMBIT_FAMILIES, GAMBIT_LEVELS, GAMBIT_LINES } from './gambits.js';
 import { acceptsPuzzleMove, choosePuzzle, puzzleMotif, RECENT_MOTIF_LIMIT, RECENT_PUZZLE_LIMIT } from './puzzle-logic.js';
 
@@ -26,8 +28,9 @@ const fallbackRows = {
   mateIn2: [{ PuzzleId: '00sHx', FEN: 'q3k1nr/1pp1nQpp/3p4/1P2p3/4P3/B1PP1b2/B5PP/5K2 b k - 0 17', Moves: 'e8d7 a2e6 d7d8 f7f8', Rating: 1760, Themes: 'mate mateIn2 middlegame short' }],
 };
 const STORAGE_KEY = 'matecraft-progress-v4';
+const OPENING_SAMPLE_KEY = 'matecraft-opening-sample-v1';
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const defaults = { elo: 1200, solved: 0, streak: 0, xp: 0, mistakes: 0, perRoute: {}, completedIds: [], recentPuzzleIds: [], recentMateMotifs: [], openingCompleted: [], openingMistakes: 0, gambitCompleted: [], gambitMistakes: 0, lastDate: '', lastRoute: 'mateIn1', lastMode: 'mate', lastFamily: 'italian', lastOpening: 'italian-quiet', lastGambitLevel: 'starter', lastGambitFamily: 'queen', lastGambitLine: 'gambit-queen-accepted' };
+const defaults = { elo: 1200, solved: 0, streak: 0, xp: 0, mistakes: 0, perRoute: {}, completedIds: [], recentPuzzleIds: [], recentMateMotifs: [], openingCompleted: [], openingMistakes: 0, openingGuided: true, gambitCompleted: [], gambitMistakes: 0, lastDate: '', lastRoute: 'mateIn1', lastMode: 'mate', lastFamily: 'italian', lastOpening: 'italian-quiet', lastOpeningByFamily: {}, lastGambitLevel: 'starter', lastGambitFamily: 'queen', lastGambitLine: 'gambit-queen-accepted' };
 const $ = id => document.getElementById(id);
 const feedback = $('feedback');
 const board = new Chessboard($('board'), {
@@ -46,9 +49,15 @@ function readProgress() {
       recentPuzzleIds: Array.isArray(saved.recentPuzzleIds) ? saved.recentPuzzleIds.filter(value => typeof value === 'string').slice(-RECENT_PUZZLE_LIMIT) : [],
       recentMateMotifs: Array.isArray(saved.recentMateMotifs) ? saved.recentMateMotifs.filter(value => typeof value === 'string').slice(-RECENT_MOTIF_LIMIT) : [],
       openingCompleted: Array.isArray(saved.openingCompleted) ? saved.openingCompleted : [],
+      lastOpeningByFamily: { ...(saved.lastOpeningByFamily ?? {}) },
       gambitCompleted: Array.isArray(saved.gambitCompleted) ? saved.gambitCompleted : [],
     };
   } catch { return { ...defaults, perRoute: {}, completedIds: [], openingCompleted: [], gambitCompleted: [] }; }
+}
+function readOpeningSample() {
+  try {
+    return normalizeOpeningSample(JSON.parse(localStorage.getItem(OPENING_SAMPLE_KEY) || 'null'));
+  } catch { return null; }
 }
 let progress = readProgress();
 let mode = ['mate', 'tactic', 'opening', 'gambit', 'endgame'].includes(progress.lastMode) ? progress.lastMode : 'mate';
@@ -60,10 +69,13 @@ let currentOpening = null;
 let game = null;
 let step = 0;
 let openingPly = 0;
+let openingFromStart = false;
+let personalOpeningSample = readOpeningSample();
 let activeIndex = 0;
 let busy = true;
 let soundOn = false;
 let pendingTimer = null;
+let boardSetupVersion = 0;
 let pieceFallbackTimer = null;
 let rejectedByValidator = false;
 let visualToken = 0;
@@ -181,6 +193,7 @@ function rememberPuzzle(item) {
   }
 }
 function clearTimer() {
+  boardSetupVersion++;
   if (pendingTimer !== null) clearTimeout(pendingTimer);
   pendingTimer = null;
   clearVisualFeedback();
@@ -188,6 +201,9 @@ function clearTimer() {
 function clearMoveGuides() {
   $('boardOverlay').replaceChildren();
   $('boardFrame').classList.remove('hinting');
+}
+function clearOpeningArrows() {
+  $('openingArrows').replaceChildren();
 }
 function showMoveGuides(square) {
   clearMoveGuides();
@@ -491,6 +507,84 @@ function validateRepertoireLines(lines, families) {
 const openingLines = validateRepertoireLines(OPENING_LINES, OPENING_FAMILIES);
 const gambitLines = validateRepertoireLines(GAMBIT_LINES, GAMBIT_FAMILIES);
 function linesForFamily() { return repertoireLines().filter(line => line.family === family); }
+function openingSample() { return personalOpeningSample ?? PUBLIC_OPENING_SAMPLE; }
+function visibleOpeningLines() {
+  const lines = linesForFamily();
+  if (mode !== 'opening' || !currentOpening) return lines;
+  const step = openingReplySteps(family, currentOpening.moves).at(-1);
+  const prefix = step?.choices.find(choice => choice.move === step.selected)?.prefix;
+  return lines.filter(line => followsOpeningPrefix(line, prefix));
+}
+const percentFormat = new Intl.NumberFormat('en', {
+  style: 'percent', maximumFractionDigits: 1,
+});
+const replyPercent = ({count, total}) => percentFormat.format(count / total);
+const gameCount = new Intl.NumberFormat('en');
+function renderOpeningReplies() {
+  if (mode !== 'opening' || !currentOpening) return;
+  const sample = openingSample();
+  const source = sample.label + ' · ' + gameCount.format(sample.games) + ' games · ' + sample.period;
+  $('openingSourceLabel').textContent = 'Reply counts from ' + sample.label;
+  $('openingSampleSource').textContent = source;
+  $('openingSampleClear').hidden = !personalOpeningSample;
+  const path = openingReplySteps(family, currentOpening.moves);
+  const host = $('replySteps');
+  host.replaceChildren();
+  const lines = linesForFamily();
+  for (const [index, step] of path.entries()) {
+    const wrap = document.createElement('div');
+    wrap.className = 'reply-step';
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.id = 'openingReply' + index;
+    label.htmlFor = select.id;
+    label.textContent = step.title;
+    const count = move => replyCount(sample, step.position, move);
+    const choices = step.choices.filter(choice => lines.some(line => followsOpeningPrefix(line, choice.prefix)));
+    choices.sort((a, b) => (count(b.move)?.count ?? 0) - (count(a.move)?.count ?? 0));
+    for (const choice of choices) {
+      const stats = count(choice.move);
+      const option = document.createElement('option');
+      option.value = choice.move;
+      option.textContent = choice.move + ' · ' + choice.label + (stats ? ' · ' + replyPercent(stats) : '');
+      select.appendChild(option);
+    }
+    const recorded = sample.positions[step.position];
+    if (recorded) {
+      const available = new Set(choices.map(choice => choice.move));
+      const remaining = Object.entries(recorded.moves).filter(([move]) => !available.has(move));
+      if (remaining.length) {
+        const group = document.createElement('optgroup');
+        group.label = 'Other recorded replies without a lesson';
+        group.disabled = true;
+        for (const [move, n] of remaining.sort((a, b) => b[1] - a[1])) {
+          const option = document.createElement('option');
+          option.textContent = move + ' · ' + replyPercent({count: n, total: recorded.total});
+          group.appendChild(option);
+        }
+        select.appendChild(group);
+      }
+    }
+    select.value = step.selected;
+    const frequency = document.createElement('p');
+    frequency.id = select.id + 'Count';
+    select.setAttribute('aria-describedby', frequency.id);
+    const stats = count(step.selected);
+    frequency.textContent = stats
+      ? gameCount.format(stats.count) + ' of ' + gameCount.format(stats.total) + ' games from this position'
+      : 'No games in this sample reached this position.';
+    select.addEventListener('change', () => {
+      const choice = choices.find(item => item.move === select.value);
+      const line = choice && lines.find(item => followsOpeningPrefix(item, choice.prefix));
+      if (line) {
+        startOpening(line.id);
+        $(select.id)?.focus();
+      }
+    });
+    wrap.append(label, select, frequency);
+    host.appendChild(wrap);
+  }
+}
 function updateOpeningStatus() {
   const status = $('openingStatus');
   if (!status) return;
@@ -508,8 +602,11 @@ function renderRepertoireIntro() {
   category.textContent = details.category || '';
   $('openingNote').textContent = mode === 'gambit'
     ? 'Moves use international algebraic notation. Levels are a suggested learning order, not an Elo rating. You play the named side; the opponent replies automatically.'
-    : 'Moves use international algebraic notation. The Italian Game needs 1...e5 and 2...Nc6; if Black chooses the Petroff instead, you will find a separate response.';
-  $('repertoireLibraryTitle').textContent = mode === 'gambit' ? 'Choose a rival response' : 'Choose an opponent response';
+    : 'These are the plans covered by the opponent reply you selected above. Move names use international algebraic notation.';
+  $('repertoireLibraryTitle').textContent = mode === 'gambit' ? 'Choose a rival response' : 'Plans for this reply';
+  $('repertoireLibraryDescription').textContent = mode === 'gambit'
+    ? 'Pick a variation and play your moves. Your opponent responds automatically.'
+    : 'Choose a plan, then follow the guide on the board.';
   const levels = $('gambitLevels');
   levels.hidden = mode !== 'gambit';
   const levelDescription = $('gambitLevelDescription');
@@ -555,7 +652,7 @@ function renderRepertoireIntro() {
         progress.lastGambitLine = linesForFamily()[0]?.id || '';
       } else {
         progress.lastFamily = family;
-        progress.lastOpening = linesForFamily()[0]?.id || '';
+        progress.lastOpening = progress.lastOpeningByFamily[family] ?? linesForFamily()[0]?.id ?? '';
       }
       saveProgress();
       renderRepertoireIntro();
@@ -569,10 +666,10 @@ function renderOpeningList() {
   const picker = $('openingPicker');
   container.replaceChildren();
   picker.replaceChildren();
-  for (const line of linesForFamily()) {
+  for (const line of visibleOpeningLines()) {
     const option = document.createElement('option');
     option.value = line.id;
-    option.textContent = line.trigger + ' · ' + line.name;
+    option.textContent = mode === 'opening' ? line.name : line.trigger + ' · ' + line.name;
     picker.appendChild(option);
     const button = document.createElement('button');
     button.type = 'button';
@@ -582,7 +679,7 @@ function renderOpeningList() {
     const strong = document.createElement('strong');
     strong.textContent = line.name + (completedVariations().includes(line.id) ? ' ✓' : '');
     const small = document.createElement('small');
-    small.textContent = line.trigger + ' · play ' + line.reply;
+    small.textContent = [line.character, line.trigger, 'play ' + line.reply].filter(Boolean).join(' · ');
     button.append(strong, small);
     button.addEventListener('click', () => startOpening(line.id));
     container.appendChild(button);
@@ -611,24 +708,112 @@ function lastOpponentMove() {
   }
   return '';
 }
-function renderOpening() {
+function openingArrow(from, to, type) {
+  const white = repertoireFamilies()[family].side === 'w';
+  const center = square => {
+    const file = square.charCodeAt(0) - 97;
+    const rank = Number(square[1]);
+    return { x: (white ? file : 7 - file) + .5, y: (white ? 8 - rank : rank - 1) + .5 };
+  };
+  const start = center(from);
+  const end = center(to);
+  const distance = Math.hypot(end.x - start.x, end.y - start.y);
+  const dx = (end.x - start.x) / distance;
+  const dy = (end.y - start.y) / distance;
+  const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  arrow.setAttribute('x1', start.x + dx * .22);
+  arrow.setAttribute('y1', start.y + dy * .22);
+  arrow.setAttribute('x2', end.x - dx * .12);
+  arrow.setAttribute('y2', end.y - dy * .12);
+  arrow.setAttribute('class', type);
+  arrow.setAttribute('data-move', from + to);
+  arrow.setAttribute('marker-end', type === 'warning' ? 'url(#guideRedArrow)' : 'url(#guideGreenArrow)');
+  $('openingArrows').appendChild(arrow);
+}
+function coachText(element, label, message) {
+  element.replaceChildren();
+  element.hidden = !message;
+  if (!message) return;
+  const strong = document.createElement('strong');
+  strong.textContent = label;
+  element.append(strong, ' ' + message);
+}
+function renderOpeningCoach(showOnce = false) {
+  clearOpeningArrows();
+  const coach = $('openingCoach');
+  coach.hidden = mode !== 'opening' || !currentOpening;
+  if (coach.hidden) return;
+  const expected = currentOpening.moves[openingPly];
+  const guide = openingGuide(currentOpening, openingPly);
+  const guided = progress.openingGuided !== false;
+  const showGuide = guided || showOnce;
+  const ready = !busy && Boolean(expected);
+  const toggle = $('openingGuideToggle');
+  toggle.setAttribute('aria-pressed', String(guided));
+  toggle.textContent = guided ? 'Guide on' : 'Guide off';
+  toggle.title = 'Toggle arrows and move explanations';
+  const start = $('openingStart');
+  start.textContent = openingFromStart ? 'Jump to key move' : 'Replay from move 1';
+  start.hidden = guide.focus === 0;
+  coachText($('openingRisk'), 'Watch for', guide.risk);
+  const sample = openingSample();
+  const lastMove = currentOpening.moves[openingPly - 1];
+  const previousPosition = currentOpening.moves.slice(0, openingPly - 1).join(' ');
+  const stats = ready && lastMove && replyCount(sample, previousPosition, lastMove);
+  coachText($('openingFrequency'), 'In ' + sample.label,
+    stats ? lastOpponentMove() + ' appeared in ' + gameCount.format(stats.count) + ' of ' + gameCount.format(stats.total) +
+      ' games here (' + replyPercent(stats) + ').' : '');
+  const alternatives = $('openingAlternatives');
+  alternatives.replaceChildren();
+  coachText($('openingDecision'), showGuide ? 'Play ' + expected + '.' : 'Your turn.',
+    ready ? (showGuide ? currentOpening.ideas[openingPly] || currentOpening.plan : 'Choose a move, or show a hint.') : '');
+  $('openingArrowLegend').hidden = !ready || !showGuide || !guide.threat;
+  if (!ready || !showGuide) return;
+  const move = game.moves({verbose: true}).find(item => item.san === expected);
+  if (guide.threat) openingArrow(...guide.threat, 'warning');
+  if (move) openingArrow(move.from, move.to, 'recommendation');
+
+  const prefix = currentOpening.moves.slice(0, openingPly).join(' ');
+  const plans = visibleOpeningLines().filter(line => line.moves[openingPly] && line.moves[openingPly] !== expected &&
+    followsOpeningPrefix(line, prefix));
+  if (!plans.length) return;
+  const label = document.createElement('p');
+  label.textContent = 'Other plans';
+  alternatives.appendChild(label);
+  for (const line of plans) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = line.moves[openingPly] + ' · ' + line.name;
+    const ply = openingPly;
+    button.addEventListener('click', () => startOpening(line.id, {ply}));
+    alternatives.appendChild(button);
+  }
+}
+function renderOpening(syncBoard = true) {
   if (!currentOpening) return;
   const details = repertoireFamilies()[family];
   const expected = currentOpening.moves[openingPly];
-  $('puzzleEyebrow').textContent = details.name + ' · ' + currentOpening.trigger;
+  $('puzzleEyebrow').textContent = (currentOpening.character || details.name) + ' · ' + currentOpening.trigger;
   $('puzzleTitle').textContent = currentOpening.name;
   $('puzzleDescription').textContent = currentOpening.plan;
   $('difficultyTag').textContent = (mode === 'gambit' ? GAMBIT_LEVELS.find(level => level.id === gambitLevel).name + ' · ' : '') + (details.side === 'w' ? 'White' : 'Black');
-  $('lessonTitle').textContent = expected ? (lastOpponentMove() ? 'After ' + lastOpponentMove() + ', what do you play?' : 'How do you start the line?') : 'Variation completed';
+  $('lessonTitle').textContent = expected
+    ? (mode === 'opening' && lastOpponentMove() ? 'Respond to ' + lastOpponentMove() : lastOpponentMove() ? 'After ' + lastOpponentMove() + ', what do you play?' : 'How do you start the line?')
+    : 'Variation completed';
+  $('lessonDescription').hidden = mode === 'opening';
   $('lessonDescription').textContent = currentOpening.plan;
   $('turnText').textContent = expected ? (busy ? 'Opponent’s turn' : 'Your turn · ' + (details.side === 'w' ? 'White' : 'Black')) : 'Line complete';
-  $('turnHint').textContent = currentOpening.trigger + ': ' + currentOpening.reply + '.';
+  $('turnHint').textContent = mode === 'opening'
+    ? (busy ? 'Follow the position as it changes.' : 'Move a piece on the board or use the legal move menu.')
+    : currentOpening.trigger + ': ' + currentOpening.reply + '.';
   $('nextBtn').textContent = 'Next variation';
-  board.setPosition(game.fen(), true);
-  reconcilePieceLayer(game.fen());
+  if (syncBoard) {
+    board.setPosition(game.fen(), true);
+    reconcilePieceLayer(game.fen());
+  }
   renderOpeningLine();
   setInput();
-  renderOpeningList();
+  renderOpeningCoach();
 }
 function finishOpening() {
   busy = true;
@@ -638,6 +823,7 @@ function finishOpening() {
     saveProgress();
   }
   renderOpening();
+  renderOpeningList();
   flashBoard('correct');
   setFeedback('Well done! You completed ' + currentOpening.name + '. ' + currentOpening.plan, 'ok');
   toast(firstTime ? 'Variation saved' : 'Variation reviewed');
@@ -649,7 +835,6 @@ function advanceOpening() {
   if (ownTurn) {
     busy = false;
     renderOpening();
-    if (openingPly === 0) setFeedback('Start the line. ' + currentOpening.plan);
     return;
   }
   busy = true;
@@ -670,7 +855,7 @@ function advanceOpening() {
     }
   }, 420);
 }
-function startOpening(id) {
+function startOpening(id, {fromStart = false, ply} = {}) {
   clearTimer();
   clearMoveGuides();
   const line = repertoireLines().find(item => item.id === id && item.family === family) || linesForFamily()[0];
@@ -680,8 +865,10 @@ function startOpening(id) {
   }
   currentOpening = line;
   current = null;
-  openingPly = 0;
   game = new Chess();
+  openingFromStart = mode === 'opening' && fromStart;
+  openingPly = mode === 'opening' && !openingFromStart ? ply ?? openingGuide(line, 0).focus : 0;
+  for (const move of line.moves.slice(0, openingPly)) game.move(move);
   busy = true;
   if (mode === 'gambit') {
     progress.lastGambitLine = line.id;
@@ -690,15 +877,26 @@ function startOpening(id) {
   } else {
     progress.lastOpening = line.id;
     progress.lastFamily = family;
+    progress.lastOpeningByFamily[family] = line.id;
   }
   progress.lastMode = mode;
   saveProgress();
-  board.setOrientation(repertoireFamilies()[family].side === 'w' ? COLOR.white : COLOR.black);
-  board.setPosition(game.fen(), false);
-  reconcilePieceLayer(game.fen());
-  renderOpening();
-  setFeedback('Preparing the opponent’s response…');
-  advanceOpening();
+  const orientation = repertoireFamilies()[family].side === 'w' ? COLOR.white : COLOR.black;
+  const version = boardSetupVersion;
+  const fen = game.fen();
+  renderOpeningReplies();
+  renderOpeningList();
+  renderOpening(false);
+  setFeedback('Setting up this variation…');
+  board.setPosition(fen, false).then(() => {
+    if (version === boardSetupVersion && board.getOrientation() !== orientation) {
+      return board.setOrientation(orientation);
+    }
+  }).then(() => {
+    if (version !== boardSetupVersion) return;
+    setFeedback(openingPly > 0 ? 'Position ready.' : 'Start the line. Your opponent will reply automatically.');
+    advanceOpening();
+  });
 }
 function playOpeningMove(from, to, promotion = 'q') {
   const expected = currentOpening.moves[openingPly];
@@ -781,7 +979,9 @@ function setMode(nextMode) {
   if (!['mate', 'tactic', 'opening', 'gambit', 'endgame'].includes(nextMode)) return;
   clearTimer();
   clearMoveGuides();
+  clearOpeningArrows();
   mode = nextMode;
+  document.querySelector('.app').dataset.practiceMode = mode;
   if (mode === 'opening') family = OPENING_FAMILIES[progress.lastFamily] ? progress.lastFamily : 'italian';
   if (mode === 'gambit') {
     gambitLevel = GAMBIT_LEVELS.some(level => level.id === progress.lastGambitLevel) ? progress.lastGambitLevel : 'starter';
@@ -800,12 +1000,17 @@ function setMode(nextMode) {
   $('puzzleStats').hidden = repertoire;
   $('eloPanel').hidden = repertoire;
   $('openingIntro').hidden = !repertoire;
+  $('openingExplorer').hidden = mode !== 'opening';
+  $('openingBoardLink').hidden = mode !== 'opening';
+  $('openingPickerLabel').textContent = mode === 'opening' ? 'Your plan' : 'Variation';
+  $('openingCoach').hidden = mode !== 'opening';
+  $('lessonDescription').hidden = mode === 'opening';
   $('puzzleLibrary').hidden = repertoire;
   $('openingLibrary').hidden = !repertoire;
   $('sessionBtn').textContent = repertoire ? 'Another variation' : 'New session';
   if (repertoire) {
     renderRepertoireIntro();
-    startOpening(mode === 'gambit' ? progress.lastGambitLine : progress.lastOpening);
+    startOpening(mode === 'gambit' ? progress.lastGambitLine : progress.lastOpeningByFamily[family] ?? progress.lastOpening);
   } else {
     const route = configs[activePool] && configs[activePool].kind === mode ? activePool : routeStarts[mode];
     activePool = route;
@@ -815,7 +1020,8 @@ function setMode(nextMode) {
 }
 function next() {
   if (isRepertoireMode()) {
-    const lines = linesForFamily();
+    const visible = visibleOpeningLines();
+    const lines = visible.length > 1 ? visible : linesForFamily();
     const index = lines.findIndex(line => line.id === currentOpening?.id);
     if (lines.length) startOpening(lines[(index + 1) % lines.length].id);
   } else if (pools[activePool]?.length) {
@@ -823,7 +1029,7 @@ function next() {
   }
 }
 function reset() {
-  if (isRepertoireMode()) startOpening(currentOpening?.id);
+  if (isRepertoireMode()) startOpening(currentOpening?.id, {fromStart: openingFromStart});
   else if (current) loadPuzzle(activePool, activeIndex);
 }
 function playTone() {
@@ -858,6 +1064,7 @@ $('hintBtn').addEventListener('click', () => {
   if (isRepertoireMode() && currentOpening && !busy) {
     const expected = currentOpening.moves[openingPly];
     setFeedback('Try ' + expected + '. ' + (currentOpening.ideas[openingPly] || currentOpening.plan));
+    if (mode === 'opening') renderOpeningCoach(true);
   } else if (current && !isRepertoireMode()) setFeedback(current.hint);
 });
 $('nextBtn').addEventListener('click', next);
@@ -884,6 +1091,41 @@ $('soundBtn').addEventListener('click', () => {
 $('profileBtn').addEventListener('click', () => toast(progress.solved + ' puzzles, ' + progress.openingCompleted.length + ' opening and ' + progress.gambitCompleted.length + ' gambit variations saved on this device'));
 document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
 $('openingPicker').addEventListener('change', event => startOpening(event.currentTarget.value));
+$('openingGuideToggle').addEventListener('click', () => {
+  progress.openingGuided = progress.openingGuided === false;
+  saveProgress();
+  renderOpeningCoach();
+});
+$('openingStart').addEventListener('click', () => startOpening(currentOpening.id, {fromStart: !openingFromStart}));
+$('openingBoardLink').addEventListener('click', () => {
+  $('puzzleTitle').focus({preventScroll: true});
+  $('practiceBoard').scrollIntoView({block: 'start'});
+});
+$('openingSampleFile').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files?.[0];
+  if (!file) return;
+  input.value = '';
+  try {
+    if (file.size > 128_000) throw new Error('File too large');
+    const sample = normalizeOpeningSample(JSON.parse(await file.text()));
+    if (!sample) throw new Error('Invalid opening sample');
+    personalOpeningSample = sample;
+    try { localStorage.setItem(OPENING_SAMPLE_KEY, JSON.stringify(sample)); } catch { /* Keep it for this tab. */ }
+    $('openingSampleMessage').textContent = 'Using ' + sample.label + ' for reply counts.';
+    renderOpeningReplies();
+    renderOpeningCoach();
+  } catch {
+    $('openingSampleMessage').textContent = 'Could not read this file. Choose a valid opening replies JSON file.';
+  }
+});
+$('openingSampleClear').addEventListener('click', () => {
+  personalOpeningSample = null;
+  try { localStorage.removeItem(OPENING_SAMPLE_KEY); } catch { /* The current tab still resets. */ }
+  $('openingSampleMessage').textContent = 'Using the public Lichess sample.';
+  renderOpeningReplies();
+  renderOpeningCoach();
+});
 document.querySelectorAll('.elo-choice').forEach(button => button.addEventListener('click', () => {
   progress.elo = Number(button.dataset.elo);
   saveProgress();
