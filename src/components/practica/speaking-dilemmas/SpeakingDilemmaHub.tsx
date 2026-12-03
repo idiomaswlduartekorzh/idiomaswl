@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { LANGUAGE_NAMES, type ImprovisaLanguage, type ImprovisaLevel } from '@/data/practica/improvisa/config'
 import { dilemmaCollectionPath, speakingHubPath } from '@/lib/practica/speaking-dilemma-routes'
 import { DILEMMA_COPY } from './copy'
@@ -14,7 +15,11 @@ export function speakingDilemmaHubMetadata(level: ImprovisaLevel, language: Impr
   }
 }
 
-export default function SpeakingDilemmaHub({ level, language = 'ingles' }: { level: ImprovisaLevel; language?: ImprovisaLanguage }) {
+export default function SpeakingDilemmaHub({ level, language = 'ingles', worksheet }: {
+  level: ImprovisaLevel
+  language?: ImprovisaLanguage
+  worksheet?: ReactNode
+}) {
   const label = level.toUpperCase()
   const copy = DILEMMA_COPY[language]
   const locale = LANGUAGE_NAMES[language]
@@ -42,6 +47,7 @@ export default function SpeakingDilemmaHub({ level, language = 'ingles' }: { lev
         <header className="wlp-hero wlp-hero--compact">
           <h1>{copy.speaking} {label}</h1>
           <p className="wlp-hero-lead">{copy.chooseMode}</p>
+          {worksheet}
         </header>
         <ul className={`${styles.grid} ${styles.exerciseGrid}`}>
           {exercises.map(({ title, description, href }) => (
