@@ -406,7 +406,11 @@ Fecha de corte: 25 de agosto de 2026.
   rival, 44 líneas de Italiana y Caro-Kann con flechas y riesgos, y una muestra
   pública con importación opcional de recuentos personales. Pasaron 10 pruebas
   de navegador en Chrome, siete pruebas de lógica y el catálogo protegido.
-  El despliegue sigue en pausa. [Estado técnico](ajedrez-estado.md).
+  El recorrido de la Italiana también se probó en Safari. Publicación
+  autorizada desde la rama `codex/matecraft-aperturas-produccion-20261203`
+  sobre `main@7f83da7bd` de la copia pública de despliegue, siguiendo el
+  flujo de los PR #2 y #3. Estado `EN_VALIDACION`.
+  [Estado técnico](ajedrez-estado.md).
 
 ## Preparación con tutor desde Exámenes — 24 de noviembre de 2026
 
