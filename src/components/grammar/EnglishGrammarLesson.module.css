@@ -1,3 +1,81 @@
+.placeLesson > header {
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1.35rem, 4vw, 3rem) 0 1.5rem;
+}
+
+.placeLesson > header h1 {
+  max-width: 19ch;
+  font-size: clamp(2rem, 5.4vw, 4.55rem);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.placeReference {
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+}
+
+.placeReference h2 {
+  margin: 0 0 .75rem;
+  color: var(--kr-blue);
+  font-size: clamp(1.3rem, 3vw, 2rem);
+}
+
+.placeReference table {
+  min-width: 0;
+  table-layout: fixed;
+  overflow-wrap: break-word;
+}
+
+.placeReference thead th:first-child {
+  width: 29%;
+}
+
+.placeReference th,
+.placeReference td {
+  padding: .65rem clamp(.45rem, 2vw, 1rem);
+  vertical-align: top;
+}
+
+.placeReference tbody th {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.placeReference tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.placeReference tbody th span,
+.placeReference tbody th small {
+  display: block;
+  font-size: .88rem;
+  line-height: 1.45;
+}
+
+.placeReference tbody th span {
+  color: var(--kr-blue);
+  font-weight: 800;
+}
+
+.placeReference tbody th small {
+  color: var(--kr-muted);
+}
+
+.placeExercises {
+  scroll-margin-top: 10rem;
+}
+
+.placeExercises :global(.scene-label) {
+  border-radius: .5rem;
+  font-family: inherit;
+  font-size: .875rem;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-transform: none;
+}
+
 .mapGuide {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(300px, .88fr);
