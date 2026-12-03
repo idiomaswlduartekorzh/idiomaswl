@@ -145,3 +145,8 @@ Kids a 320 px, sin errores de página ni desbordamiento horizontal.
   de Next se comprobó a 320 y 1440 px en los tres motores. En WebKit local se
   retiró temporalmente la directiva HTTPS del servidor de desarrollo HTTP;
   dicha directiva es apropiada en producción HTTPS.
+- El 2 de diciembre se ajustaron localmente las explicaciones del Gambito de
+  Dama rehusado, Budapest, Rey, Fried Liver, Stafford, Leonhardt y Benko. Las
+  pistas describen la presión sobre d5, la columna semiabierta y el ataque a la
+  descubierta del Leonhardt. La revisión se guardó en
+  `codex/matecraft-local-review` y la publicación quedó en pausa.
