@@ -3,15 +3,10 @@
 // 210 lecturas porque lee el esquema estándar `ReadingExercise`.
 
 import type { ReadingExercise, ReadingQuestion, TutorLocale, LocalizedText } from '@/lib/reading/types'
+import { languageSlug, readingExercisePath } from '@/lib/reading/routes'
 import { createBrandedDoc, GRAY, GREEN, INK, NAVY, RED, SOFT } from '@/lib/pdf/brandedDoc'
 import { canRenderPdf, idiomaLabel, pdfFilename, scriptFontDe } from '@/lib/pdf/languages'
 import { WELEARN_PDF_BASE_URL } from '@/lib/welearn-pdf-standards'
-
-// Los códigos del esquema de lectura no son los slugs de las rutas.
-const LANG_SLUG: Record<string, string> = {
-  en: 'ingles', fr: 'frances', it: 'italiano', de: 'aleman',
-  ru: 'ruso', ja: 'japones', ko: 'coreano', pt: 'portugues',
-}
 
 const t = (text: LocalizedText | undefined, locale: TutorLocale): string =>
   text?.[locale] ?? text?.es ?? text?.en ?? ''
@@ -30,7 +25,7 @@ function answerText(q: ReadingQuestion): string {
 }
 
 export async function generateReadingPdf(exercise: ReadingExercise, locale: TutorLocale = 'es') {
-  const idioma = LANG_SLUG[exercise.language] ?? exercise.language
+  const idioma = languageSlug('es', exercise.language)
   if (!canRenderPdf(idioma)) {
     throw new Error(
       `Todavía no se pueden generar PDF en ${idiomaLabel(idioma)}: hace falta incrustar una fuente con su alfabeto.`
@@ -45,7 +40,7 @@ export async function generateReadingPdf(exercise: ReadingExercise, locale: Tuto
     title: titulo,
     subject: t(exercise.content.mission, locale),
     keywords: [exercise.classification.topic, exercise.classification.genre, `lectura ${idiomaLabel(idioma)}`],
-    sourceUrl: `${WELEARN_PDF_BASE_URL}/practica/${idioma}/${nivel}/lectura/${exercise.slug}`,
+    sourceUrl: `${WELEARN_PDF_BASE_URL}${readingExercisePath(locale, exercise.language, exercise.level.cefr, exercise.slug)}`,
     scriptFont: scriptFontDe(idioma),
   })
   const { doc, M, contentW, state, paragraph, heading, title, bullet, callout, ensure, tableMargin , S, F, familia } = api

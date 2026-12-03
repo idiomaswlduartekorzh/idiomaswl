@@ -11,17 +11,19 @@ export const LANGUAGE_NAMES: Record<TutorLocale, Record<ReadingLanguage, string>
 }
 
 export function readingHubPath(locale: TutorLocale, language: ReadingLanguage, level: CefrLevel) {
-  const languageSlug = LANGUAGE_SLUGS[locale][language]
+  const routeLocale = isAdvancedReadingLevel(level) ? 'en' : locale
+  const languageSlug = LANGUAGE_SLUGS[routeLocale][language]
   const normalizedLevel = level.toLowerCase()
-  // Todas las lecturas viven en las URLs canónicas del sitio, sin prefijo de idioma:
-  // /practica/<idioma>/<nivel>/lectura. El inglés ya era así; el resto llevaba un /es/
-  // delante que habría abierto un segundo espacio de URLs en paralelo al que se unificó
-  // en agosto de 2026. Es la misma ruta que escribe el generador en `seo.canonicalPath`,
-  // y las dos tienen que coincidir o el sitemap apuntaría a un sitio y el canonical a otro.
-  if (locale === 'es') {
+  // La interfaz publicada para B2–C2 vive en /en/practice. Las rutas antiguas
+  // de /practica redirigen allí, incluso cuando el alumno navega en español.
+  if (routeLocale === 'es') {
     return `/practica/${languageSlug}/${normalizedLevel}/lectura`
   }
   return `/en/practice/${languageSlug}/${normalizedLevel}/reading`
+}
+
+function isAdvancedReadingLevel(level: CefrLevel) {
+  return level === 'B2' || level === 'C1' || level === 'C2'
 }
 
 export function readingExercisePath(locale: TutorLocale, language: ReadingLanguage, level: CefrLevel, slug: string) {
@@ -31,9 +33,9 @@ export function readingExercisePath(locale: TutorLocale, language: ReadingLangua
 export function readingExerciseLocalePaths(
   exercise: Pick<ReadingExercise, 'language' | 'level' | 'slug' | 'tutorLocales'>
 ) {
-  return [...new Set(exercise.tutorLocales)].map((locale) => ({
+  return readingHubLocalePaths(exercise.tutorLocales, exercise.language, exercise.level.cefr).map(({ locale, path }) => ({
     locale,
-    path: readingExercisePath(locale, exercise.language, exercise.level.cefr, exercise.slug),
+    path: `${path}/${exercise.slug}`,
   }))
 }
 
@@ -42,10 +44,9 @@ export function readingHubLocalePaths(
   language: ReadingLanguage,
   level: CefrLevel
 ) {
-  return [...new Set(locales)].map((locale) => ({
-    locale,
-    path: readingHubPath(locale, language, level),
-  }))
+  return [...new Set(locales)]
+    .filter((locale) => locale === 'en' || !isAdvancedReadingLevel(level))
+    .map((locale) => ({ locale, path: readingHubPath(locale, language, level) }))
 }
 
 export function readingAlternates(paths: ReadonlyArray<{ locale: TutorLocale; path: string }>) {
