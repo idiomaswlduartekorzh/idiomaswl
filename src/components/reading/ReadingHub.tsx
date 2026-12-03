@@ -44,7 +44,7 @@ export function ReadingHub({
   return (
     <div className={styles.pageWidth}>
       <nav className={styles.breadcrumbs} aria-label={locale === 'es' ? 'Migas de pan' : 'Breadcrumbs'}>
-        <Link href={routeLocale === 'es' ? '/practica' : '/en/practice'}>{locale === 'es' ? 'Práctica' : 'Practice'}</Link>
+        <Link href="/practica">{locale === 'es' ? 'Práctica' : 'Practice'}</Link>
         <span aria-hidden="true">/</span>
         <span>{languageName}</span>
         <span aria-hidden="true">/</span>
