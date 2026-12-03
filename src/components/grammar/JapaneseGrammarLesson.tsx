@@ -6,6 +6,7 @@ import type { GrammarTopic } from '@/data/grammar/types'
 import { getJapaneseGrammarResource } from '@/data/japanese-grammar-a1'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
 import GrammarTopicVisual from '@/components/grammar/GrammarTopicVisual'
+import PdfDownloadButton from '@/components/practica/PdfDownloadButton'
 import { protectedMaterialHref } from '@/lib/material-download'
 import styles from './JapaneseGrammarLesson.module.css'
 
@@ -213,6 +214,12 @@ export default function JapaneseGrammarLesson({
               <a href={protectedMaterialHref(map)} download><span className={styles.resourceIcon}>PNG</span><div><strong>Mapa visual del tema</strong><p>La fórmula, el modelo y los errores clave.</p><em>Descargar imagen →</em></div></a>
               <a href={protectedMaterialHref(resource.audio)} download><span className={styles.resourceIcon}>MP3</span><div><strong>Modelo de pronunciación</strong><p lang="ja">{resource.audioText}</p><em>Descargar audio →</em></div></a>
             </div>
+            {topic.slug === 'particula-wa-ga' && (
+              <PdfDownloadButton label="Ficha de la práctica web · PDF" generate={async () => {
+                const { generateGrammarPdf } = await import('@/lib/pdf/generateGrammarPdf')
+                await generateGrammarPdf(topic, 'japones', 'a1')
+              }} />
+            )}
             <div className={styles.studyPlan}>
               <h3>Ruta de estudio recomendada</h3>
               <ol><li><b>5 min</b> Lee la explicación sin memorizar.</li><li><b>7 min</b> Reconstruye el mapa visual de memoria.</li><li><b>15 min</b> Completa dos niveles de práctica.</li><li><b>5 min</b> Escribe tres frases propias y léelas en voz alta.</li></ol>

@@ -356,14 +356,11 @@ export async function generateExamWorksheetPdf(mock: MockExam, scope: WorksheetS
 }
 
 /** Short candidate worksheets use the approved horizontal layout and the live mock. */
-export async function generateIeltsWritingTaskOnePdf(mock: MockExam) {
-  const question = mock.sections.find(section => section.skill === 'writing')?.questions
-    .find(question => question.type === 'write' && question.taskNumber === 1)
-  if (question?.type !== 'write' || !question.imageUrl) throw new Error('The IELTS Writing Task 1 diagram is missing.')
+export async function generateIeltsWritingTaskOnePdf(question: { text: string; minWords: number; imageUrl: string }) {
   const api = await createBrandedDoc({
     language: 'ingles', letterhead: 'horizontal', levelLabel: 'IELTS Academic',
     skillLabel: 'Writing', title: 'Writing Task 1',
-    sourceUrl: `${WELEARN_PDF_BASE_URL}/examenes/ielts/practica/${mock.id}`,
+    sourceUrl: `${WELEARN_PDF_BASE_URL}/practica/ielts/writing`,
   })
   api.title('Writing Task 1', 'IELTS ACADEMIC · SET 21')
   api.paragraph(`Spend about 20 minutes on this task. Write at least ${question.minWords} words.`)

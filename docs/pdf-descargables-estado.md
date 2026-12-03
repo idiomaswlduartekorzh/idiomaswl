@@ -142,6 +142,12 @@ la ficha de habla de francés A1 y el caso de escritura italiano B2
 `foto-evento-citta-errata`. La ficha de Celpe-Bras toma solo la Tarefa 3 del
 simulacro 2, un texto y consigna originales. Las fichas de alumno se generan
 desde los datos de práctica mediante el control de acceso existente.
+El Writing Task 1 se encuentra en `/practica/ielts/writing`. El simulacro
+IELTS 21 sigue sujeto a su aprobación de lanzamiento independiente. La ficha
+francesa está en la portada de expresión oral A1 y la ficha TOEFL está
+disponible desde la pantalla de entrada del simulacro.
+La ficha japonesa se abre en Recursos. La guía anterior conserva la misma URL
+porque incluye ejercicios distintos de la práctica web.
 
 El cuadernillo público de candidato IELTS 21 conserva su URL, sus 21 páginas
 y el contenido de cada una. Los paquetes privados de examen quedan fuera de

@@ -64,7 +64,7 @@ export async function generateFrenchSpeakingPdf(phrases: readonly Phrase[]) {
   })
   api.state.y = api.doc.lastAutoTable.finalY + 5
   api.heading('À toi de parler')
-  api.paragraph('1. Escucha las frases en la práctica y di cada una tres veces.')
+  api.paragraph('1. Lee cada frase y repítela en voz alta tres veces.')
   api.paragraph('2. Con otra persona, saluda y preséntate. Pídele que repita su nombre y despídete.')
   api.paragraph('3. Cambien de papel. Repitan la conversación con otros nombres.')
   api.callout('Si te pierdes', 'Pouvez-vous répéter ?')
