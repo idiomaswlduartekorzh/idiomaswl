@@ -1100,3 +1100,24 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   dentro de los ejercicios.
 - Estado: `DESPLEGADO`. Este asiento de release solo modifica documentación;
   el contenido publicado corresponde al commit de contenido citado arriba.
+
+### 3 de diciembre de 2026 — Preposiciones de lugar en inglés A1
+
+- La lección tiene un H1 bilingüe, una tabla inicial con ocho preposiciones y
+  acceso directo a los ejercicios. Las preguntas cerradas incluyen pistas sobre
+  la ubicación y la explicación distingue `at school`, `at the school` e
+  `in the school`.
+- El repositorio de trabajo incorporó `e359518b63baf4cfae8836872a98821dc3859038`
+  y `a8cf0f5d83c4638506f2f2ed366b3f668242283d`. La copia pública integró
+  el contenido con el [PR #6](https://github.com/welearninstitute-cloud/idiomaswl/pull/6)
+  y el ajuste de ancho móvil con el [PR #7](https://github.com/welearninstitute-cloud/idiomaswl/pull/7)
+  en `main@f144003f1c59b65941645b5960b5225caef4ad68`.
+- Pasaron el catálogo de práctica, TypeScript, ESLint de los archivos editados
+  y las comprobaciones de la tabla y los ejercicios. Los dos builds completos
+  generaron 6.455 páginas.
+- Vercel publicó ese `main` en el [deployment de idiomaswl](https://vercel.com/idiomaswl/idiomaswl/CHfU6NsiyKzQ6yQoPHhf8D2UYQp8).
+  La [URL original](https://www.idiomaswl.com/practica/ingles/a1/gramatica/prepositions-place)
+  respondió HTTP 200 directo y conservó su canónica. En producción se verificaron
+  el H1, el mapa visual, el avance del primer ejercicio al segundo y las ocho
+  filas bilingües sin desbordamiento horizontal a 390 px.
+- Estado `DESPLEGADO`.
