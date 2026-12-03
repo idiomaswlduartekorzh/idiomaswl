@@ -354,3 +354,62 @@ export async function generateExamWorksheetPdf(mock: MockExam, scope: WorksheetS
   paragraph('This PDF is original WeLearn practice material, not an official exam paper.', { size: 8.3, color: GRAY });
   save(`${exam}-${mock.id}-${scope.label ? scope.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'full'}-student-worksheet-welearn.pdf`);
 }
+
+/** Short candidate worksheets use the approved horizontal layout and the live mock. */
+export async function generateIeltsWritingTaskOnePdf(mock: MockExam) {
+  const question = mock.sections.find(section => section.skill === 'writing')?.questions
+    .find(question => question.type === 'write' && question.taskNumber === 1)
+  if (question?.type !== 'write' || !question.imageUrl) throw new Error('The IELTS Writing Task 1 diagram is missing.')
+  const api = await createBrandedDoc({
+    language: 'ingles', letterhead: 'horizontal', levelLabel: 'IELTS Academic',
+    skillLabel: 'Writing', title: 'Writing Task 1',
+    sourceUrl: `${WELEARN_PDF_BASE_URL}/examenes/ielts/practica/${mock.id}`,
+  })
+  api.title('Writing Task 1', 'IELTS ACADEMIC · SET 21')
+  api.paragraph(`Spend about 20 minutes on this task. Write at least ${question.minWords} words.`)
+  api.callout('The task', question.text)
+  if (!await printImage(api, question.imageUrl, 'Writing Task 1 diagram', 96)) {
+    throw new Error('The IELTS Writing Task 1 diagram could not be loaded.')
+  }
+  api.heading('Plan your comparisons')
+  ruledLines(api, 4)
+  api.addPage()
+  api.title('Writing Task 1 · Response')
+  api.paragraph('Use the maps to select the main features and make relevant comparisons.')
+  api.state.y += 5
+  ruledLines(api, 24)
+  api.save('welearn-ielts-set-21-writing-task-1.pdf')
+}
+
+export async function generateToeflBookshopPdf(mock: MockExam) {
+  const section = worksheetForMock(mock).find(section => section.skill === 'reading' && section.part === 2)
+  if (!section?.passage) throw new Error('The TOEFL reading notice is missing.')
+  const api = await createBrandedDoc({
+    language: 'ingles', letterhead: 'horizontal', levelLabel: 'TOEFL iBT',
+    skillLabel: 'Reading', title: 'Read in Daily Life',
+    sourceUrl: `${WELEARN_PDF_BASE_URL}/examenes/toefl/practica/${mock.id}`,
+  })
+  api.title('Read in Daily Life', 'TOEFL iBT · SET 1 · FORMATO 2026')
+  api.paragraph(section.instructions)
+  const [noticeHeading, ...notice] = section.passage.split(/\n\n+/u)
+  api.callout(noticeHeading, notice.join('\n\n'))
+  api.heading('Questions')
+  for (const [index, question] of section.questions.entries()) {
+    const [prompt, ...options] = question.lines
+    api.ensure(34)
+    api.paragraph(`${index + 1}. ${prompt}`, { style: 'bold', gap: 1.5 })
+    options.forEach(option => api.paragraph(option, { size: 9.5, lh: 4.3, gap: 0, indent: 4 }))
+    api.state.y += 4
+  }
+  api.paragraph('Original WeLearn practice. No official ETS score.', { size: 8.5 })
+  api.save('welearn-toefl-set-1-read-in-daily-life.pdf')
+}
+
+function ruledLines(api: BrandedDoc, count: number) {
+  api.ensure(count * 7)
+  api.doc.setDrawColor(...api.palette.GRAY).setLineWidth(0.16)
+  for (let i = 0; i < count; i++) {
+    api.doc.line(api.M, api.state.y, api.M + api.contentW, api.state.y)
+    api.state.y += 7
+  }
+}

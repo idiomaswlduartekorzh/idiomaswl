@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { hasMaterialDownloadAccess } from '@/lib/xpress-commerce/access.server';
 import { xpressUser } from '@/lib/xpress-commerce/payments.server';
+import { WELEARN_PDF_MARK } from '@/lib/welearn-pdf-standards';
+import { PORTUGUESE_NUMBERS_WORKSHEET } from '@/lib/pdf/portugueseNumbersWorksheet';
 
 export const runtime = 'nodejs';
 
@@ -79,7 +81,14 @@ export async function GET(
       return Response.json({ error: 'material_not_found' }, { status: 404 });
     }
 
-    const file = await readFile(absolutePath);
+    let file: Uint8Array;
+    if (materialSegments.join('/') === PORTUGUESE_NUMBERS_WORKSHEET) {
+      const { portugueseNumbersWorksheet } = await import('@/lib/pdf/portugueseNumbersWorksheet');
+      const mark = await readFile(path.join(process.cwd(), 'public', WELEARN_PDF_MARK.src));
+      file = new Uint8Array(await portugueseNumbersWorksheet(`data:image/png;base64,${mark.toString('base64')}`));
+    } else {
+      file = await readFile(absolutePath);
+    }
     const fileName = path.basename(absolutePath).replace(/["\\]/gu, '');
     return new Response(new Uint8Array(file), {
       headers: {

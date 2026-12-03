@@ -25,6 +25,8 @@
 // generador no controla cuándo se parte una tabla. Como el membrete vive en los
 // márgenes y el contenido nunca entra ahí, dibujarlo encima no tapa nada.
 
+import horizontal from '@/data/pdf/horizontal-letterhead.json'
+import { scriptFontDe } from '@/lib/pdf/languages'
 import { sanitize, pierdeCaracteres, type ScriptFont } from '@/lib/pdf/sanitize'
 import {
   WELEARN_BRAND,
@@ -51,9 +53,9 @@ export type RGB = [number, number, number]
 // ---- Medidas de la página ---------------------------------------------------
 const PAGE_W = 210
 const PAGE_H = 297
-const M = 18                    // margen lateral
-const HEADER_H = 40             // dónde empieza el contenido
-const FOOTER_TOP = PAGE_H - 22  // dónde tiene que terminar el contenido
+const DEFAULT_MARGIN = 18                    // margen lateral
+const DEFAULT_HEADER = 40             // dónde empieza el contenido
+const DEFAULT_FOOTER = PAGE_H - 22  // dónde tiene que terminar el contenido
 
 // Escala del adorno de esquina: el logo original mide 1254 px de lado y sus
 // medidas se guardaron en % de ese lado (ver measurements en el commit). 90 mm
@@ -133,6 +135,12 @@ async function loadFontBase64(script: ScriptFont, peso: number): Promise<string 
 
 // ---- Metadatos del documento ------------------------------------------------
 export interface BrandedDocMeta {
+  /** Slug del idioma de la práctica, p. ej. "portugues". */
+  language?: string
+  /** Membrete de cápsulas horizontales. Requiere un idioma de WeLearn. */
+  letterhead?: 'horizontal'
+  /** Identificador de la preparación, p. ej. "celpe-bras". */
+  exam?: string
   /** Etiqueta izquierda del membrete: "Inglés A2", "Recurso". */
   levelLabel: string
   /** Etiqueta derecha: "Gramática", "Lectura", "Vocabulario". */
@@ -151,17 +159,43 @@ export interface BrandedDocMeta {
   scriptFont?: ScriptFont
 }
 
+type HorizontalLanguage = keyof typeof horizontal.palettes
+type HorizontalPalette = (typeof horizontal.palettes)[HorizontalLanguage]
+
+function horizontalPalette({ language, letterhead, exam }: BrandedDocMeta): HorizontalPalette | undefined {
+  if (language === 'portugues' || language === 'pt-BR' || language === 'portuguese' || exam === 'celpe-bras') {
+    return horizontal.palettes.portugues
+  }
+  if (letterhead === 'horizontal') {
+    if (!language || !Object.hasOwn(horizontal.palettes, language)) {
+      throw new Error('El membrete horizontal requiere un idioma WeLearn.')
+    }
+    return horizontal.palettes[language as HorizontalLanguage]
+  }
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // jsPDF no publica tipos para todo lo que se usa aquí (triangle, roundedRect,
 // setLineCap, lastAutoTable), así que el `doc` va como `any` a propósito.
 
-export async function createBrandedDoc(meta: BrandedDocMeta) {
+export async function createBrandedDoc(meta: BrandedDocMeta, { markData }: { markData?: string } = {}) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true }) as any
+  const design = horizontalPalette(meta)
+  const scriptFont = meta.scriptFont ?? (design && meta.language ? scriptFontDe(meta.language) : undefined)
+  const scale = PAGE_W / horizontal.designWidth
+  const M = design ? horizontal.content.side * scale : DEFAULT_MARGIN
+  const HEADER_H = design ? horizontal.content.top * scale + 3 : DEFAULT_HEADER
+  const FOOTER_TOP = design ? PAGE_H - 28 : DEFAULT_FOOTER
+  const rgb = (hex: string): RGB => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16)) as RGB
+  const palette = design ? {
+    NAVY: rgb(design.top[0]), RED: rgb(design.top[0]), GREEN: rgb(design.top[1]),
+    INK: rgb(design.ink), GRAY: rgb(design.muted), SOFT: rgb(design.band),
+  } : { NAVY, RED, GREEN, INK, GRAY, SOFT }
   const contentW = PAGE_W - M * 2
   const state = { y: HEADER_H }
 
-  const mark = await loadMark()
+  const mark = markData ?? await loadMark()
 
   // ---- tipografía del documento ----
   // Si el material está en un alfabeto que Helvetica no escribe, se incrusta la
@@ -169,13 +203,13 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
   // membrete y el español), no solo para las palabras en lengua meta: partir
   // cada línea en trozos por alfabeto es frágil y se nota en el interletraje.
   let familia = 'helvetica'
-  if (meta.scriptFont) {
+  if (scriptFont) {
     const cargadas = await Promise.all(
-      PESOS.map(async ([, peso]) => loadFontBase64(meta.scriptFont!, peso))
+      PESOS.map(async ([, peso]) => loadFontBase64(scriptFont, peso))
     )
     if (cargadas.every(Boolean)) {
       PESOS.forEach(([estilo, peso], i) => {
-        const archivo = `welearn-${meta.scriptFont}-${peso}.ttf`
+        const archivo = `welearn-${scriptFont}-${peso}.ttf`
         doc.addFileToVFS(archivo, cargadas[i])
         doc.addFont(archivo, FONT_FAMILY, estilo)
       })
@@ -192,7 +226,7 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
   // Sombrea la `S` del módulo a propósito: dentro de este documento el saneado
   // sabe si hay una fuente que escribe el alfabeto, así que no lo filtra.
   const conFuente = familia !== 'helvetica'
-  const S = (text: string) => sanitize(text, conFuente ? meta.scriptFont : undefined)
+  const S = (text: string) => sanitize(text, conFuente ? scriptFont : undefined)
 
   doc.setProperties({
     title: S(meta.title),
@@ -246,6 +280,50 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     pillAt(ox + 23.0 * sx, oy + 15.5 * sy, 4.2, 2.2, color, isTop)
   }
 
+  function drawHorizontalLetterhead(page: number, pages: number, copyright: string, design: HorizontalPalette) {
+    const { x: cornerX, y: cornerY } = horizontal.corner
+    for (const [x, y, w, h, tone] of horizontal.capsules) {
+      const radius = h * scale / 2
+      doc.setFillColor(design.top[tone]).roundedRect(
+        (cornerX + x) * scale, (cornerY + y) * scale, w * scale, h * scale, radius, radius, 'F',
+      )
+      doc.setFillColor(design.bottom[tone]).roundedRect(
+        PAGE_W - (cornerX + x + w) * scale, PAGE_H - (cornerY + y + h) * scale,
+        w * scale, h * scale, radius, radius, 'F',
+      )
+    }
+    const logoW = horizontal.logo.width * scale
+    let imageDrawn = false
+    if (mark) {
+      try {
+        const logoX = PAGE_W - horizontal.logo.right * scale - logoW
+        doc.addImage(mark, 'PNG', logoX, horizontal.logo.top * scale, logoW,
+          logoW / WELEARN_PDF_MARK.ratio, 'wl-mark', 'FAST')
+        imageDrawn = true
+      } catch { /* fallback wordmark below */ }
+    }
+    if (!imageDrawn) {
+      F('bold').setFontSize(15).setTextColor(...palette.NAVY)
+      doc.text(WELEARN_BRAND.name, PAGE_W - M, 20, { align: 'right' })
+    }
+
+    const footerRight = M + horizontal.content.footerWidth * scale
+    doc.setDrawColor(design.rule).setLineWidth(0.18).line(M, PAGE_H - 24, footerRight, PAGE_H - 24)
+    F('bold').setFontSize(7.5).setTextColor(...palette.NAVY)
+    doc.text(S(`${copyright} · ${WELEARN_BRAND.site}`), M, PAGE_H - 19.2)
+    F('normal').setTextColor(...palette.GRAY)
+    doc.text(`Página ${page} de ${pages}`, footerRight, PAGE_H - 19.2, { align: 'right' })
+    doc.setFontSize(6.4)
+    doc.text(S(WELEARN_PDF_LICENSE), M, PAGE_H - 15.6)
+    if (meta.sourceUrl) {
+      const displayUrl = S(meta.sourceUrl.replace(/^https?:\/\/(?:www\.)?/u, ''))
+      doc.textWithLink(displayUrl, M, PAGE_H - 12.4, { url: meta.sourceUrl })
+    }
+    if (meta.exam === 'celpe-bras') {
+      doc.text('Material original de preparação para o Celpe-Bras.', M, PAGE_H - 9.2)
+    }
+  }
+
   // ---- membrete y pie, sobre cada página ya creada -----------------------
   function drawLetterhead() {
     const pages = doc.getNumberOfPages()
@@ -254,6 +332,10 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
 
     for (let p = 1; p <= pages; p++) {
       doc.setPage(p)
+      if (design) {
+        drawHorizontalLetterhead(p, pages, copyright, design)
+        continue
+      }
 
       cornerOrnament('tl')
       cornerOrnament('br')
@@ -302,7 +384,7 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     const size = opts.size ?? 10
     const lh = opts.lh ?? 4.9
     const indent = opts.indent ?? 0
-    F(opts.style ?? 'normal').setFontSize(size).setTextColor(...(opts.color ?? INK))
+    F(opts.style ?? 'normal').setFontSize(size).setTextColor(...(opts.color ?? palette.INK))
     const lines = doc.splitTextToSize(S(text), contentW - indent) as string[]
     for (const line of lines) {
       ensure(lh)
@@ -316,7 +398,7 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     state.y += opts.gapTop ?? 4
     ensure(10)
     const size = opts.size ?? 12
-    F('bold').setFontSize(size).setTextColor(...(opts.color ?? NAVY))
+    F('bold').setFontSize(size).setTextColor(...(opts.color ?? palette.NAVY))
     const lines = doc.splitTextToSize(S(text), contentW) as string[]
     const step = size * 0.48 + 1.4
     let lastBaseline = state.y
@@ -325,22 +407,25 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     // dibuja después de reservar el aire del párrafo siguiente cae encima de su
     // primera línea y la tacha.
     if (opts.rule !== false) {
-      doc.setDrawColor(...RED).setLineWidth(0.5).line(M, lastBaseline + 2.4, M + 14, lastBaseline + 2.4)
+      doc.setDrawColor(...palette.RED).setLineWidth(0.5).line(M, lastBaseline + 2.4, M + 14, lastBaseline + 2.4)
     }
     state.y = lastBaseline + 8.6
   }
 
   /** Título grande de la primera página. */
   function title(text: string, kicker?: string) {
-    if (kicker) {
-      F('bold').setFontSize(8).setTextColor(...RED)
+    const label = kicker ?? (design ? meta.levelLabel : undefined)
+    if (label) {
+      F('bold').setFontSize(8).setTextColor(...palette.RED)
       ensure(5)
-      doc.text(S(kicker).toUpperCase(), M, state.y)
-      state.y += 5.5
+      doc.text(S(label).toUpperCase(), M, state.y)
+      state.y += design ? 9 : 5.5
     }
-    F('bold').setFontSize(20).setTextColor(...NAVY)
+    if (design && !scriptFont) doc.setFont('times', 'bold')
+    else F('bold')
+    doc.setFontSize(design ? 28 : 20).setTextColor(...palette.NAVY)
     const lines = doc.splitTextToSize(S(text), contentW) as string[]
-    for (const line of lines) { ensure(10); doc.text(line, M, state.y); state.y += 8.6 }
+    for (const line of lines) { ensure(10); doc.text(line, M, state.y); state.y += design ? 11 : 8.6 }
     state.y += 1.5
   }
 
@@ -349,15 +434,15 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     F('normal').setFontSize(size)
     const lines = doc.splitTextToSize(S(text), contentW - 6) as string[]
     ensure(lines.length * 4.9)
-    doc.setFillColor(...(opts.color ?? RED))
+    doc.setFillColor(...(opts.color ?? palette.RED))
     doc.circle(M + 1.4, state.y - 1.2, 0.9, 'F')
-    doc.setTextColor(...INK)
+    doc.setTextColor(...palette.INK)
     for (const line of lines) { ensure(4.9); doc.text(line, M + 6, state.y); state.y += 4.9 }
     state.y += 1.4
   }
 
   /** Recuadro de color para trucos, avisos y respuestas. */
-  function callout(label: string, body: string, tint: RGB, accent: RGB) {
+  function callout(label: string, body: string, tint: RGB = palette.SOFT, accent: RGB = palette.NAVY) {
     F('normal').setFontSize(9.2)
     const lines = doc.splitTextToSize(S(body), contentW - 10) as string[]
     const boxH = lines.length * 4.6 + 11
@@ -372,11 +457,11 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     }
 
     ensure(boxH + 2)
-    doc.setFillColor(...tint).roundedRect(M, state.y, contentW, boxH, 2, 2, 'F')
+    doc.setFillColor(...(design && accent === palette.NAVY ? palette.SOFT : tint)).roundedRect(M, state.y, contentW, boxH, 2, 2, 'F')
     doc.setFillColor(...accent).rect(M, state.y, 1.6, boxH, 'F')
     F('bold').setFontSize(8).setTextColor(...accent)
     doc.text(S(label).toUpperCase(), M + 5, state.y + 5.5)
-    F('normal').setFontSize(9.2).setTextColor(...INK)
+    F('normal').setFontSize(9.2).setTextColor(...palette.INK)
     let ty = state.y + 10.5
     for (const line of lines) { doc.text(line, M + 5, ty); ty += 4.6 }
     state.y += boxH + 3.5
@@ -387,14 +472,14 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
 
   /** Cierra el documento: pinta el membrete en todas las páginas y descarga. */
   function save(filename: string) {
-    if (meta.sourceUrl) {
+    if (meta.sourceUrl && !design) {
       // Rastro de origen, para que un PDF suelto siempre sepa volver al sitio.
       ensure(14)
       state.y += 2
-      doc.setDrawColor(...SOFT).setLineWidth(0.3).roundedRect(M, state.y, contentW, 12, 2, 2, 'S')
-      F('bold').setFontSize(8).setTextColor(...NAVY)
+      doc.setDrawColor(...palette.SOFT).setLineWidth(0.3).roundedRect(M, state.y, contentW, 12, 2, 2, 'S')
+      F('bold').setFontSize(8).setTextColor(...palette.NAVY)
       doc.text('Versión viva de este material, con ejercicios interactivos:', M + 4, state.y + 5)
-      F('normal').setFontSize(8).setTextColor(...GRAY)
+      F('normal').setFontSize(8).setTextColor(...palette.GRAY)
       doc.text(S(meta.sourceUrl.replace(/^https?:\/\//, '')), M + 4, state.y + 9.2)
       state.y += 15
     }
@@ -402,9 +487,14 @@ export async function createBrandedDoc(meta: BrandedDocMeta) {
     doc.save(filename.endsWith('.pdf') ? filename : `${filename}.pdf`)
   }
 
+  function toArrayBuffer(): ArrayBuffer {
+    drawLetterhead()
+    return doc.output('arraybuffer')
+  }
+
   return {
-    doc, M, contentW, pageW: PAGE_W, pageH: PAGE_H, state, tableMargin,
-    ensure, addPage, paragraph, heading, title, bullet, callout, save,
+    doc, M, contentW, pageW: PAGE_W, pageH: PAGE_H, state, tableMargin, palette,
+    ensure, addPage, paragraph, heading, title, bullet, callout, save, toArrayBuffer,
     /** Saneado consciente de la fuente de este documento. Úsalo, no el `S` del módulo. */
     S,
     /** Fija la tipografía del documento con el estilo pedido. Devuelve el `doc` para encadenar. */
