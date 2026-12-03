@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { GrammarTopic } from '@/data/grammar/types'
+import { prepositionsPlaceReference } from '@/data/grammar/ingles/a1/prepositions-place'
 import { getEnglishGrammarResource, isAdvancedPilot, type EnglishGrammarLevel } from '@/data/english-grammar-preview'
 import { IRREGULAR_VERBS_REFERENCE_PDF } from '@/data/practica/recursos/verbos-irregulares-100'
 import GrammarTopicClient from '@/components/grammar/GrammarTopicClient'
@@ -49,10 +50,20 @@ export default function EnglishGrammarLesson({
   const formulaParts = splitFormula(topic.guide.formula)
   const practiceActivityCount = countPracticeActivities(topic)
   const irregularVerbsReference = topic.slug === 'past-simple-irregular'
+  const isPrepositionsOfPlace = level === 'a1' && topic.slug === 'prepositions-place'
+  const practiceLabel = isPrepositionsOfPlace ? 'Ir a los ejercicios' : (english ? 'Start practice' : 'Empezar práctica')
 
-  function selectSection(id: SectionId) {
+  function selectSection(id: SectionId, jumpToExercises = false) {
     setActive(id)
     requestAnimationFrame(() => {
+      if (jumpToExercises) {
+        const exercises = document.getElementById('english-grammar-exercises')
+        if (exercises) {
+          exercises.focus({ preventScroll: true })
+          exercises.scrollIntoView({ block: 'start' })
+          return
+        }
+      }
       document.getElementById('english-grammar-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       document.querySelector<HTMLButtonElement>(`[data-english-section="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
     })
@@ -60,22 +71,26 @@ export default function EnglishGrammarLesson({
 
   return (
     <section
-      className={styles.lesson}
+      className={isPrepositionsOfPlace ? `${styles.lesson} ${englishStyles.placeLesson}` : styles.lesson}
       style={{ '--kr-blue': '#012169', '--kr-red': '#c8102e', '--kr-cream': '#f5f2ea' } as React.CSSProperties}
       aria-labelledby="english-grammar-title"
     >
-      <div className={styles.previewFlag}><span>{advancedPilot ? 'Complete advanced lesson' : 'Página completa'}</span> {advancedPilot ? 'Visual map, three PDFs and extended practice ready' : 'Audio inglés nativo, PDFs y práctica listos'}</div>
-      <div className={styles.track} aria-label={english ? `English grammar route ${level.toUpperCase()}` : `Ruta de gramática inglesa ${level.toUpperCase()}`}>
-        <span>{english ? 'Foundations' : 'Fundamentos'}</span><b>→</b><strong>{english ? 'Grammar' : 'Gramática'}</strong><b>→</b><span>{english ? 'Real use' : 'Uso real'}</span><b>→</b><span>{english ? 'Production' : 'Producción'}</span>
-      </div>
+      {!isPrepositionsOfPlace ? (
+        <>
+          <div className={styles.previewFlag}><span>{advancedPilot ? 'Complete advanced lesson' : 'Página completa'}</span> {advancedPilot ? 'Visual map, three PDFs and extended practice ready' : 'Audio inglés nativo, PDFs y práctica listos'}</div>
+          <div className={styles.track} aria-label={english ? `English grammar route ${level.toUpperCase()}` : `Ruta de gramática inglesa ${level.toUpperCase()}`}>
+            <span>{english ? 'Foundations' : 'Fundamentos'}</span><b>→</b><strong>{english ? 'Grammar' : 'Gramática'}</strong><b>→</b><span>{english ? 'Real use' : 'Uso real'}</span><b>→</b><span>{english ? 'Production' : 'Producción'}</span>
+          </div>
+        </>
+      ) : null}
 
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{english ? 'English' : 'Inglés'} · {topic.category} · {level.toUpperCase()}</p>
-          <h1 id="english-grammar-title">{topic.shortTitle}</h1>
+          <h1 id="english-grammar-title">{isPrepositionsOfPlace ? topic.title : topic.shortTitle}</h1>
           <p className={styles.lead}>{topic.lead}</p>
           <div className={styles.heroActions}>
-            <button type="button" onClick={() => selectSection('practica')}>{english ? 'Start practice' : 'Empezar práctica'} <span>→</span></button>
+            <button type="button" onClick={() => selectSection('practica', isPrepositionsOfPlace)}>{practiceLabel} <span aria-hidden="true">→</span></button>
             <button type="button" className={styles.secondary} onClick={() => selectSection('mapa')}>{english ? 'View visual map' : 'Ver mapa visual'}</button>
           </div>
           <div className={styles.metrics}>
@@ -84,18 +99,40 @@ export default function EnglishGrammarLesson({
             <span><b>{resource.studyMinutes}</b> min</span>
           </div>
         </div>
-        <div className={styles.heroVisual} aria-label={english ? `Visual map for ${topic.shortTitle}` : `Mapa visual de ${topic.shortTitle}`}>
-          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 20%, #ffffff 0 2%, transparent 2.4%), linear-gradient(145deg, #eef3ff 0%, #d8e3fb 48%, #b7c9ee 100%)' }} />
-          <div style={{ position: 'absolute', inset: '12% 9% 24%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(.55rem, 2vw, 1rem)', transform: 'rotate(-2deg)' }}>
-            {heroWords(topic).map((word, index) => (
-              <span key={word} style={{ display: 'grid', placeItems: 'center', borderRadius: 18, background: index === 0 ? '#012169' : index === 3 ? '#c8102e' : 'rgba(255,255,255,.92)', color: index === 0 || index === 3 ? '#fff' : '#012169', fontWeight: 950, fontSize: 'clamp(1.05rem, 2.8vw, 2.1rem)', boxShadow: '0 14px 28px rgba(1,33,105,.14)', border: '1px solid rgba(255,255,255,.8)' }}>{word}</span>
-            ))}
+        {!isPrepositionsOfPlace ? (
+          <div className={styles.heroVisual} aria-label={english ? `Visual map for ${topic.shortTitle}` : `Mapa visual de ${topic.shortTitle}`}>
+            <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 20%, #ffffff 0 2%, transparent 2.4%), linear-gradient(145deg, #eef3ff 0%, #d8e3fb 48%, #b7c9ee 100%)' }} />
+            <div style={{ position: 'absolute', inset: '12% 9% 24%', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(.55rem, 2vw, 1rem)', transform: 'rotate(-2deg)' }}>
+              {heroWords(topic).map((word, index) => (
+                <span key={word} style={{ display: 'grid', placeItems: 'center', borderRadius: 18, background: index === 0 ? '#012169' : index === 3 ? '#c8102e' : 'rgba(255,255,255,.92)', color: index === 0 || index === 3 ? '#fff' : '#012169', fontWeight: 950, fontSize: 'clamp(1.05rem, 2.8vw, 2.1rem)', boxShadow: '0 14px 28px rgba(1,33,105,.14)', border: '1px solid rgba(255,255,255,.8)' }}>{word}</span>
+              ))}
+            </div>
+            <div className={styles.heroShade} />
+            <span className={styles.heroGlyph}>EN</span>
+            <p>{topic.guide.goal}</p>
           </div>
-          <div className={styles.heroShade} />
-          <span className={styles.heroGlyph}>EN</span>
-          <p>{topic.guide.goal}</p>
-        </div>
+        ) : null}
       </header>
+
+      {isPrepositionsOfPlace ? (
+        <section className={englishStyles.placeReference} aria-labelledby="place-reference-title">
+          <h2 id="place-reference-title">8 preposiciones de lugar con ejemplos</h2>
+          <div className={styles.tableWrap}>
+            <table aria-labelledby="place-reference-title">
+              <thead><tr><th scope="col">Preposición y uso</th><th scope="col">Inglés</th><th scope="col">Español</th></tr></thead>
+              <tbody>
+                {prepositionsPlaceReference.map(([preposition, use, example, translation]) => (
+                  <tr key={preposition}>
+                    <th scope="row"><span lang="en">{preposition}</span><small>{use}</small></th>
+                    <td lang="en">{example}</td>
+                    <td>{translation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       {verbGuide}
       <GrammarTopicVisual topic={topic} idioma="ingles" nivel={level} uiLanguage={english ? 'en' : 'es'} />
@@ -111,7 +148,7 @@ export default function EnglishGrammarLesson({
       <div className={styles.panel}>
         {active === 'comprender' ? (
           <article className={styles.article}>
-            <SectionIntro kicker={english ? 'Teacher explanation' : 'Explicación del profesor'} title={topic.title} copy={topic.description} />
+            <SectionIntro kicker={english ? 'Teacher explanation' : 'Explicación del profesor'} title={isPrepositionsOfPlace ? 'Cómo elegir una preposición de lugar' : topic.title} copy={topic.description} />
             <div className={styles.outcomeGrid}>
               {topic.outcomes.map((outcome, index) => <div key={outcome}><span>{index + 1}</span><p>{outcome}</p></div>)}
             </div>
@@ -176,7 +213,12 @@ export default function EnglishGrammarLesson({
         ) : null}
 
         {active === 'practica' ? (
-          <section className={styles.practice} aria-labelledby="practice-title">
+          <section
+            className={isPrepositionsOfPlace ? `${styles.practice} ${englishStyles.placeExercises}` : styles.practice}
+            id={isPrepositionsOfPlace ? 'english-grammar-exercises' : undefined}
+            tabIndex={isPrepositionsOfPlace ? -1 : undefined}
+            aria-labelledby="practice-title"
+          >
             <SectionIntro kicker={english ? 'Progressive practice' : 'Práctica progresiva'} title={english ? 'From recognition to production' : 'De reconocer a producir'} copy={english ? 'Score at least 65% to continue. Every stage combines context, correction and original production.' : 'Supera el 65 % para avanzar. Cada nivel combina contexto, corrección y producción propia.'} titleId="practice-title" />
             <GrammarTopicClient topic={topic} idioma="ingles" nivel={level} relatedWritingExercises={relatedWritingExercises} mode="practiceOnly" uiLanguage={english ? 'en' : 'es'} />
           </section>
