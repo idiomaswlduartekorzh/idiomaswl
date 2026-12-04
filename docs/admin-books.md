@@ -94,3 +94,57 @@ del administrador es una biblioteca editorial interna; aún no publica el PDF
 del estudiante a una cohorte matriculada. Ese acceso requiere una ruta con
 control por matrícula independiente. La lectura final del autor y la prueba
 física de imprenta siguen pendientes.
+
+## WeLearn Noruego A1 · Bokmål
+
+José David Duarte Silva y Zhanna Korzh. La ficha privada se identifica como
+«En revisión editorial». La portada del panel se renderizó de la primera página
+del PDF final del estudiante. El cierre interno está documentado en
+`book_noruego_a1/CIERRE_FINAL_20261204.md` del workspace editorial.
+
+| Recurso | Archivo privado en Drive | Fuente local |
+|---|---|---|
+| Libro del estudiante, 302 páginas | [PDF](https://drive.google.com/file/d/1riffFka9UllhTfM2wAVcvET3uoXxXL5M/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-estudiante.pdf` |
+| Soluciones y guía docente, 113 páginas | [PDF](https://drive.google.com/file/d/1ObPLdNbHQBvHUniNClD9ET3X1FTpnorb/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-soluciones-guia.pdf` |
+| Fuentes editables, manifiesto, acta y los cinco PDF | [ZIP](https://drive.google.com/file/d/1PCHeWWbxj4SUeDKWGCFabzFcbiWtoHTC/view?usp=drivesdk) | `book_noruego_a1/output/WeLearn-Noruego-A1-fuentes-editables.zip` |
+| Cubierta del estudiante | [PDF](https://drive.google.com/file/d/14xrhmGSQXxDXYXPVzcEpQemUMB9qxhlG/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-cubierta-estudiante.pdf` |
+| Cubierta de la guía | [PDF](https://drive.google.com/file/d/1-93dVKOZj7IvTl0-m8k7-LOF7Cm90hM8/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-cubierta-guia.pdf` |
+| Contraportada | [PDF](https://drive.google.com/file/d/1IGNaFuM2eVFfBfA3FRpQM36-zBViXEXU/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-contraportada.pdf` |
+
+El volumen tiene 24 unidades y 20 tareas de consulta: 1.060 tareas se localizan
+en estudiante y guía. Estudiante y guía suman 415 páginas físicas y 414 de
+contenido distinto, al descontar la cubierta docente variante. Las 49 pistas
+son guiones de lectura docente; no hay MP3 ni QR. La segunda lectura de un
+especialista externo en Bokmål y la prueba con alumnado adulto quedan para la
+revisión posterior.
+
+Los seis archivos se subieron a la carpeta privada de libros, se cotejaron
+por tamaño con los maestros locales y se verificaron los permisos: propietario
+`WeLearnInstitute@gmail.com`; lectura para
+`josedavidduartesilva@gmail.com`, `david.duartes182@gmail.com` y
+`zhanna.korzh@gmail.com`. No hay permisos de enlace público. Las concesiones
+se hicieron sin correos de notificación.
+
+## Lote de títulos para revisión interna
+
+Las ediciones de Alemán A1 v1.1, Ruso A1, Start Deutsch 1, la serie TOEFL iBT
+2026 y Celpe-Bras se registran en
+`src/app/(site)/dashboard/admin/review-books.json`. El campo `driveId` de
+cada recurso recibe el identificador del archivo de Drive. Verifica los bytes,
+las huellas y los permisos individuales antes de completar el registro. La
+tarjeta aparece solo cuando todos sus recursos tienen identificadores válidos.
+Alemán v1.1 reemplaza la tarjeta alemana anterior al completar el registro.
+
+El catálogo conserva el estado «En revisión editorial» y requiere una cuenta
+administradora verificada. El catálogo se renderiza en el servidor tras
+comprobar ese acceso. Los archivos requieren autorización individual de Drive. El repositorio contiene las portadas de referencia y los identificadores,
+mientras que las descargas permanecen en Drive privado. La cubierta de la serie
+TOEFL reúne las portadas de ambos volúmenes.
+
+Manifiestos en el workspace editorial:
+
+- Alemán: `output/aleman-a1/libro-final/ampliacion-aula-20261204/manifiesto-entrega.json`.
+- Ruso: `book_ruso_a1/logs/manifest-aula-final.json`.
+- Goethe A1: `handoff-local/goethe-a1-libro-20261204/MANIFIESTO-ENTREGA.json`.
+- TOEFL iBT: `book_toefl_ibt_2026_vol2/evidence/manifest-serie.json`.
+- Celpe-Bras: `handoff-local/celpe-bras-libro/MANIFIESTO-ENTREGA.json`.
