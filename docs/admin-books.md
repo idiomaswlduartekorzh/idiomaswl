@@ -5,6 +5,36 @@ panel exige una cuenta administradora verificada. Los archivos no se sirven desd
 `public/`: están en la carpeta privada de Drive
 [WeLearn · Libros (uso interno)](https://drive.google.com/drive/folders/1Mkn8P__Il6z52k9BtxNJMNC7I0i4y_kH).
 
+## WeLearn Noruego A1 · Bokmål
+
+José David Duarte Silva y Zhanna Korzh. La ficha privada se identifica como
+«En revisión editorial». La portada del panel se renderizó de la primera página
+del PDF final del estudiante. El cierre interno está documentado en
+`book_noruego_a1/CIERRE_FINAL_20261204.md` del workspace editorial.
+
+| Recurso | Archivo privado en Drive | Fuente local |
+|---|---|---|
+| Libro del estudiante, 302 páginas | [PDF](https://drive.google.com/file/d/1riffFka9UllhTfM2wAVcvET3uoXxXL5M/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-estudiante.pdf` |
+| Soluciones y guía docente, 113 páginas | [PDF](https://drive.google.com/file/d/1ObPLdNbHQBvHUniNClD9ET3X1FTpnorb/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-soluciones-guia.pdf` |
+| Fuentes editables, manifiesto, acta y los cinco PDF | [ZIP](https://drive.google.com/file/d/1PCHeWWbxj4SUeDKWGCFabzFcbiWtoHTC/view?usp=drivesdk) | `book_noruego_a1/output/WeLearn-Noruego-A1-fuentes-editables.zip` |
+| Cubierta del estudiante | [PDF](https://drive.google.com/file/d/14xrhmGSQXxDXYXPVzcEpQemUMB9qxhlG/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-cubierta-estudiante.pdf` |
+| Cubierta de la guía | [PDF](https://drive.google.com/file/d/1-93dVKOZj7IvTl0-m8k7-LOF7Cm90hM8/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-cubierta-guia.pdf` |
+| Contraportada | [PDF](https://drive.google.com/file/d/1IGNaFuM2eVFfBfA3FRpQM36-zBViXEXU/view?usp=drivesdk) | `book_noruego_a1/output/pdf/WeLearn-Noruego-A1-contraportada.pdf` |
+
+El volumen tiene 24 unidades y 20 tareas de consulta: 1.060 tareas se localizan
+en estudiante y guía. Estudiante y guía suman 415 páginas físicas y 414 de
+contenido distinto, al descontar la cubierta docente variante. Las 49 pistas
+son guiones de lectura docente; no hay MP3 ni QR. La segunda lectura de un
+especialista externo en Bokmål y la prueba con alumnado adulto quedan para la
+revisión posterior.
+
+Los seis archivos se subieron a la carpeta privada de libros, se cotejaron
+por tamaño con los maestros locales y se verificaron los permisos: propietario
+`WeLearnInstitute@gmail.com`; lectura para
+`josedavidduartesilva@gmail.com`, `david.duartes182@gmail.com` y
+`zhanna.korzh@gmail.com`. No hay permisos de enlace público. Las concesiones
+se hicieron sin correos de notificación.
+
 ## Progetto Italiano A1
 
 | Recurso | Archivo en Drive | Fuente local |

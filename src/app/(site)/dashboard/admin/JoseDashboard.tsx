@@ -191,6 +191,45 @@ const GERMAN_A1_FILES = [
   },
 ] as const
 
+const NORWEGIAN_A1_FILES = [
+  {
+    title: 'Libro del estudiante',
+    detail: 'PDF · 302 páginas',
+    href: 'https://drive.google.com/file/d/1riffFka9UllhTfM2wAVcvET3uoXxXL5M/view?usp=drivesdk',
+    Icon: FileText,
+  },
+  {
+    title: 'Soluciones y guía docente',
+    detail: 'PDF · 113 páginas',
+    href: 'https://drive.google.com/file/d/1ObPLdNbHQBvHUniNClD9ET3X1FTpnorb/view?usp=drivesdk',
+    Icon: BookOpen,
+  },
+  {
+    title: 'Fuentes y manifiesto',
+    detail: 'ZIP · 24 unidades y auditoría',
+    href: 'https://drive.google.com/file/d/1PCHeWWbxj4SUeDKWGCFabzFcbiWtoHTC/view?usp=drivesdk',
+    Icon: FolderArchive,
+  },
+  {
+    title: 'Cubierta del estudiante',
+    detail: 'PDF · pieza de producción',
+    href: 'https://drive.google.com/file/d/14xrhmGSQXxDXYXPVzcEpQemUMB9qxhlG/view?usp=drivesdk',
+    Icon: FileText,
+  },
+  {
+    title: 'Cubierta de la guía',
+    detail: 'PDF · pieza de producción',
+    href: 'https://drive.google.com/file/d/1-93dVKOZj7IvTl0-m8k7-LOF7Cm90hM8/view?usp=drivesdk',
+    Icon: FileText,
+  },
+  {
+    title: 'Contraportada',
+    detail: 'PDF · pieza independiente',
+    href: 'https://drive.google.com/file/d/1IGNaFuM2eVFfBfA3FRpQM36-zBViXEXU/view?usp=drivesdk',
+    Icon: FileText,
+  },
+] as const
+
 const SIDEBAR_ITEMS: { Icon: React.ElementType; tab: Tab | null; href?: string; label: string; highlight?: boolean; documentNavigation?: boolean }[] = [
   { Icon: LayoutDashboard, tab: 'overview', label: 'Centro operativo' },
   { Icon: Users,           tab: 'students', label: 'Estudiantes' },
@@ -321,7 +360,7 @@ export default function JoseDashboard({ data, viewer }: { data: DashboardData; v
                   <h1 id="admin-books-title">Libros</h1>
                   <p>Materiales de estudio y archivos de trabajo del equipo WeLearn.</p>
                 </div>
-                <span className={styles.booksCount}>3 títulos</span>
+                <span className={styles.booksCount}>4 títulos</span>
               </header>
 
               <article className={styles.bookCard} aria-labelledby="italian-a1-title">
@@ -449,6 +488,50 @@ export default function JoseDashboard({ data, viewer }: { data: DashboardData; v
                     Los archivos son privados en Drive; ábrelos con la cuenta WeLearn o
                     una cuenta del equipo con acceso. Pendientes la lectura final del autor
                     y la prueba física de imprenta.
+                  </p>
+                </div>
+              </article>
+
+              <article className={styles.bookCard} aria-labelledby="norwegian-a1-title">
+                <div className={styles.bookCover}>
+                  <Image
+                    src="/images/books/welearn-noruego-a1.png"
+                    alt="Portada de WeLearn Noruego A1, edición del estudiante"
+                    width={637}
+                    height={900}
+                  />
+                </div>
+                <div className={styles.bookDetails}>
+                  <div className={styles.bookTags}>
+                    <span>Noruego · Bokmål</span><span>A1 · MCER</span><span>En revisión editorial</span>
+                  </div>
+                  <h2 id="norwegian-a1-title">WeLearn Noruego A1</h2>
+                  <p className={styles.bookByline}>José David Duarte Silva y Zhanna Korzh · Idiomas WeLearn</p>
+                  <p className={styles.bookDescription}>
+                    Veinticuatro unidades para adultos hispanohablantes con diálogos, avisos,
+                    horarios y mensajes originales. Cada unidad une lectura, forma, escucha
+                    mediante lectura docente, interacción y recuperación. La guía contiene
+                    soluciones, guiones y criterios de evaluación.
+                  </p>
+                  <dl className={styles.bookFacts}>
+                    <div><dt>Unidades</dt><dd>24</dd></div>
+                    <div><dt>Páginas estudiante / guía</dt><dd>302 / 113</dd></div>
+                    <div><dt>Guiones docentes</dt><dd>49</dd></div>
+                  </dl>
+                  <h3>Archivos del libro</h3>
+                  <div className={`${styles.bookFiles} ${styles.bookFilesTwoColumn}`}>
+                    {NORWEGIAN_A1_FILES.map(({ title, detail, href, Icon }) => (
+                      <a key={title} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${title}: abrir archivo privado en Google Drive`}>
+                        <span className={styles.bookFileIcon}><Icon size={20} /></span>
+                        <span className={styles.bookFileText}><strong>{title}</strong><small>{detail}</small></span>
+                        <ExternalLink size={17} aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                  <p className={styles.bookAccessNote}>
+                    Revisión interna completa. Pendientes la lectura externa de Bokmål y una prueba de aula.
+                    Los archivos son privados de Drive; esta ficha no publica el libro para estudiantes.
+                    Las escuchas son lecturas docentes, sin MP3 ni QR.
                   </p>
                 </div>
               </article>

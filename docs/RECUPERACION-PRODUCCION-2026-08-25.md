@@ -1121,3 +1121,10 @@ Estado `PENDIENTE_REVISION_HUMANA`. El nuevo contrato `toefl-sectional-hr06-leng
   el H1, el mapa visual, el avance del primer ejercicio al segundo y las ocho
   filas bilingües sin desbordamiento horizontal a 390 px.
 - Estado `DESPLEGADO`.
+
+### 4 de diciembre de 2026 — ficha privada Noruego A1
+
+- El volumen completo de Noruego A1 cerró su revisión interna: 24 unidades, 302 páginas de estudiante, 113 de guía, 414 páginas de contenido distinto y 1.060 tareas ancladas. Los 49 audios son guiones de lectura docente, sin MP3 ni QR. El acta y el manifiesto están en `book_noruego_a1` del workspace editorial.
+- Se cargaron seis archivos a la carpeta privada «WeLearn · Libros (uso interno)» y se verificaron tamaño, carpeta y permisos individuales de las tres cuentas del equipo. La tarjeta propuesta para Admin → Libros usa la portada renderizada del PDF del estudiante y estado «En revisión editorial».
+- Rama de preparación: `codex/admin-noruego-a1-revision-20261204`, creada desde `origin/main@0812b29d1`. Pasaron `check:practica-catalog` (486 temas), TypeScript y `git diff --check`. El primer build completo con webpack agotó el heap de Node de 4 GiB; el reintento con 8 GiB compiló, pasó TypeScript y generó las 6.455 páginas. La versión de Next.js del repositorio mostró un aviso de seguridad y detuvo una ejecución al final; la repetición exigida por el propio build terminó con código 0. Se recomienda actualizar Next.js en una tarea aparte.
+- Estado: `PREPARADO EN RAMA`; no se declara desplegado hasta contar con integración en `main`, deployment verificado y acceso comprobado en el panel privado.
