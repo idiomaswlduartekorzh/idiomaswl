@@ -125,20 +125,20 @@ type Tab = 'overview' | 'students' | 'leads' | 'reviews' | 'books'
 const ITALIAN_A1_FILES = [
   {
     title: 'Libro del estudiante',
-    detail: 'PDF · 272 páginas',
-    href: 'https://drive.google.com/file/d/1G9HBt0GPM32nBz2mDGBI7GLlUMq-J3Qa/view?usp=drivesdk',
+    detail: 'PDF · 302 páginas',
+    href: 'https://drive.google.com/file/d/1LTVvL3YbkPCO2veHMbWvUCNIEI0X2-EM/view?usp=drivesdk',
     Icon: FileText,
   },
   {
     title: 'Edición con soluciones',
-    detail: 'PDF · 372 páginas',
-    href: 'https://drive.google.com/file/d/1FQo_3Wo48UvKoEd3xzBz1y0dvgaVMF7V/view?usp=drivesdk',
+    detail: 'PDF · 414 páginas',
+    href: 'https://drive.google.com/file/d/1lVTNHlHRbSgcosaogFTI8ytvjunpX7wN/view?usp=drivesdk',
     Icon: BookOpen,
   },
   {
     title: 'Fuente editable',
     detail: 'ZIP · 24 capítulos',
-    href: 'https://drive.google.com/file/d/15wRXJqq_aRCbakp3KF3RUgb2A4iWiArA/view?usp=drivesdk',
+    href: 'https://drive.google.com/file/d/1xWov6oUkYIDLMOsFQaBUSkbeTJPnQqG0/view?usp=drivesdk',
     Icon: FolderArchive,
   },
 ] as const
@@ -327,22 +327,21 @@ export default function JoseDashboard({ data, viewer }: { data: DashboardData; v
               <article className={styles.bookCard} aria-labelledby="italian-a1-title">
                 <div className={styles.bookCover}>
                   <Image
-                    src="/images/books/progetto-italiano-a1.png"
-                    alt="Portada de Progetto Italiano A1 de WeLearn"
+                    src="/images/books/progetto-italiano-a1-v1-1.png"
+                    alt="Portada de la versión 1.1 de Progetto Italiano A1 de WeLearn"
                     width={637}
                     height={900}
                   />
                 </div>
                 <div className={styles.bookDetails}>
                   <div className={styles.bookTags}>
-                    <span>Italiano</span><span>A1 · MCER</span><span>En revisión editorial</span>
+                    <span>Versión 1.1</span><span>Italiano</span><span>A1 · MCER</span><span>En revisión editorial</span>
                   </div>
                   <h2 id="italian-a1-title">Progetto Italiano A1</h2>
-                  <p className={styles.bookByline}>José David Duarte Silva · Idiomas WeLearn</p>
+                  <p className={styles.bookByline}>José David Duarte Silva y Zhanna Korzh · Idiomas WeLearn</p>
                   <p className={styles.bookDescription}>
-                    Un recorrido de italiano inicial con explicaciones, tablas, lectura,
-                    escucha, práctica y soluciones comentadas. Conservamos aquí la edición
-                    para estudiantes y los materiales de revisión editorial.
+                    Material de clase para hispanohablantes con explicaciones, tablas,
+                    lectura, escucha, práctica en parejas y soluciones comentadas.
                   </p>
                   <dl className={styles.bookFacts}>
                     <div><dt>Capítulos</dt><dd>24</dd></div>
@@ -360,8 +359,8 @@ export default function JoseDashboard({ data, viewer }: { data: DashboardData; v
                     ))}
                   </div>
                   <p className={styles.bookAccessNote}>
-                    Pendiente la lectura final del autor y una prueba física de imprenta. Los archivos son privados en Drive;
-                    ábrelos con la cuenta WeLearn o una cuenta del equipo con acceso.
+                    La salida comercial está pendiente de la prueba física y el pilotaje.
+                    Abre los archivos privados de Drive con la cuenta WeLearn o una cuenta del equipo con acceso.
                   </p>
                 </div>
               </article>
