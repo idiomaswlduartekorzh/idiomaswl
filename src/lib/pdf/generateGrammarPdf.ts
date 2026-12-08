@@ -46,7 +46,7 @@ export async function generateGrammarPdf(topic: GrammarTopic, idioma: string, ni
   const url = `${WELEARN_PDF_BASE_URL}/practica/${idioma}/${nivel}/gramatica/${topic.slug}`
   const api = await createBrandedDoc({
     language: idioma,
-    letterhead: idioma === 'japones' && topic.slug === 'particula-wa-ga' ? 'horizontal' : undefined,
+    letterhead: 'horizontal',
     levelLabel: levelLabel(idioma, nivel),
     skillLabel: 'Gramática',
     title: topic.title,

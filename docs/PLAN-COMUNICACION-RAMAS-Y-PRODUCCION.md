@@ -5,6 +5,30 @@ Estado: activo. La línea base, la plantilla de PR y las puertas de CI se implem
 
 Fecha de corte: 25 de agosto de 2026.
 
+## Unificación transversal de PDF WeLearn — 7 de diciembre de 2026
+
+- Trabajo `codex/pdf-format-unification-20261207`, responsable Codex. Estado
+  `EN_VALIDACION`; base privada `0812b29d1`. Falta publicar la rama aprobada
+  en `main` de `welearninstitute-cloud/idiomaswl` y verificar `www.idiomaswl.com`.
+- Alcance medido desde Git: 3.940 PDF anteriores, todos regenerados o
+  recompuestos; 3.941 PDF finales con la hoja de ejercicios portuguesa nueva.
+  Los detalles por familia, idioma, origen, bytes y URLs están en
+  [`pdf-descargables-estado.md`](pdf-descargables-estado.md).
+- La lectura directa del logo en `/api/site-materials` ahora usa una ruta fija:
+  el build local confirmó que ya no duplica los 3,48 GiB de `public/` dentro de
+  esa función. El rastro de `/api/site-materials` pesa 587,36 MiB y el de
+  `/api/exam-materials` 38,22 MiB. La primera excede el límite normal de
+  250 MB y requiere Large Functions de Vercel (beta, hasta 5 GB). Antes de
+  publicar hay que habilitar `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` para producción.
+- Validación local: catálogo, 50/50 PDF de phrasal verbs, contratos de hojas
+  de examen, claves, ocho idiomas de relojes, alfabetos, controles de dictado,
+  TypeScript y `npm run build` pasaron. El build generó 6.455 rutas estáticas.
+- Los accesos y URLs existentes se conservaron. El reglamento y la constancia
+  firmada permanecen en la excepción contractual del estándar 2.0.
+- Después de comprobar producción y el acceso privado, retirar los despliegues
+  viejos del proyecto Vercel `Idiomaswl/idiomaswl`; mantener el deployment
+  activo de `main` y el respaldo Git `archive/pdf-format-unification-20261207`.
+
 ## Primer lote de fichas WeLearn — 3 de diciembre de 2026
 
 - Trabajo `codex/welearn-pdf-lote-1`, responsable Codex. Estado
